@@ -1,0 +1,24 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+node_modules/
+.env
+.env.*
+!.env.example
+.pytest_cache/
+.ruff_cache/
+tmp/
+coverage/
+test-results/
+playwright-report/
+*.part
+*.sqlite*
+*.xml.bz2
+*.log
