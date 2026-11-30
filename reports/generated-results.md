@@ -1,4 +1,4 @@
-The editorial preview resolves 334 of 334 IDs to a card, search entry, browse entry and selectable point. A complete, independently audited map of the snapshot is pending. 48 of 48 expected lesson journeys passed at 390 and 1100 CSS pixels. The map test log records 24 passes across 24 checks and 0 logged page errors. Its cases include browser history, keyboard entry and interrupted data requests. [Saved packaging manifests](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/tree/main/reports/experiments/records) · [Saved browser journeys](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/lesson-browser.json) · [Map navigation and recovery checks](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/atlas-browser.json)
+The editorial preview resolves 334 of 334 IDs to a card, search entry, browse entry and selectable point. A complete, independently audited map of the snapshot is pending. 48 of 48 expected lesson journeys passed at 390 and 1100 CSS pixels. The map test log records 26 passes across 26 checks and 0 logged page errors. Its cases include browser history, keyboard entry and interrupted data requests. [Saved packaging manifests](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/tree/main/reports/experiments/records) · [Saved browser journeys](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/lesson-browser.json) · [Map navigation and recovery checks](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/atlas-browser.json)
 
 | Release | Input IDs | Cards | Search | Browse | Map points |
 | --- | --- | --- | --- | --- | --- |
@@ -6,6 +6,8 @@ The editorial preview resolves 334 of 334 IDs to a card, search entry, browse en
 | Snapshot map | pending | pending | pending | pending | pending |
 
 The verified download contains 19 Wikipedia XML files and 66 search shards (88.70 GB compressed). The ledger gives each file's source URL and SHA-256. [Verified source files and hashes](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/source-manifest.json)
+
+Across 12 completed workspace joins, the median elapsed time per article group was 10.45 minutes. The recorded range was 5.54 to 16.37 minutes. [Phase timings and storage conditions](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/reports/experiments/storage/experiment.md)
 
 Held-out placement agreement and its paired confidence interval await the complete audited inventory. [Atlas preregistration](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/f2a47de/reports/preregistration.md) · [Placement evaluator and bootstrap](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/src/knowledge_atlas/pack_evaluate.py)
 

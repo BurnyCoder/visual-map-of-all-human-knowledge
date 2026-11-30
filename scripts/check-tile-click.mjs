@@ -21,11 +21,14 @@ function screenPoint(page, article){
 }
 
 async function chooseOverlappingPoint(page,width,articles){
+  // Begin this independent gesture with a fresh map and a settled reference viewport.
+  await page.goto('about:blank');
   await page.goto(new URL('#/subject/reference',target).href);
-  await page.locator('#guide h1').waitFor();
+  await page.locator('#guide a[href="#/browse/reference/1"]').waitFor({state:'attached'});
   if(width<500)await page.getByRole('button',{name:'Return to map'}).click();
+  const view=await page.locator('#map-art').boundingBox();
   const pinch=await screenPoint(page,articles[0]);
-  await page.mouse.move(pinch.x,pinch.y);
+  await page.mouse.move(view.x+view.width/2,view.y+view.height/2);
   // Set a common screen scale where these two real editorial points overlap on both devices.
   await page.mouse.wheel(0,-Math.log2(4.4/pinch.scale)/.002);
   await page.waitForFunction(()=>Math.abs(document.querySelector('.world-transform').getScreenCTM().a-4.4)<.06);

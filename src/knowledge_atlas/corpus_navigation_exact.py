@@ -25,8 +25,8 @@ from knowledge_atlas.corpus import part_name, part_number, result_dir, source_pr
 from knowledge_atlas.corpus_census import REVISION_FLAG, verified_navigation_stream
 from knowledge_atlas.corpus_fetch import DEFAULT_ROOT, atomic_json, now
 from knowledge_atlas.corpus_navigation import PAIR, TAG, collect
+from knowledge_atlas.corpus_navigation_sql import EMITTED_QUERY, INDEX, PREFIX, emitted_set
 
-PREFIX = "Disambiguation page."
 PAIR_FORMAT = "Ascending page ID, ASCII decimal page ID, TAB, decimal revision ID, LF after every pair."
 
 
@@ -100,11 +100,6 @@ def expected_set(root: Path, source: Path, candidates: set) -> tuple[set, int, i
         return (*matching_rows(db.execute("SELECT id,rev,disamb FROM source ORDER BY id"), candidates), "authoritative_sqlite")
 
 
-def emitted_set(db: sqlite3.Connection) -> set:
-    # substr equality is case-sensitive, exactly matching the public reader's startswith.
-    return set(db.execute("SELECT id,rev FROM articles WHERE substr(why,1,?)=?", (len(PREFIX), PREFIX)))
-
-
 def acknowledged_partition(folder: Path, target: Path, number: int, source_digest: str) -> bool:
     """Only the primary coordinator may acknowledge ownership of a finished range."""
     manifest = folder / "corpus-manifest.json"
@@ -141,7 +136,9 @@ def certify_part(root: Path, number: int, candidates: set, cache_hash: str) -> d
                 and proof["navigation_expected_count"] == proof["navigation_emitted_count"]
                 and proof["navigation_expected_pairs_sha256"] == proof["navigation_emitted_pairs_sha256"]):
             return proof
+    started = time.perf_counter()
     expected, prior, matched, evidence = expected_set(root, stage_dir(root) / "xml" / target.name, candidates)
+    source_ready = time.perf_counter()
     if not acknowledged_partition(folder, target, number, part["source_id_sha256"]):
         return None
     with closing(sqlite3.connect(target, timeout=90)) as db:
@@ -149,23 +146,36 @@ def certify_part(root: Path, number: int, candidates: set, cache_hash: str) -> d
         # or stamp write re-reads the actual database and safely verifies it again.
         with db:
             db.execute("BEGIN IMMEDIATE")
+            plan = [entry[3] for entry in db.execute("EXPLAIN QUERY PLAN " + EMITTED_QUERY)]
+            has_index = db.execute("SELECT 1 FROM sqlite_schema WHERE type='index' AND name=?", (INDEX,)).fetchone() is not None
+            opened = time.perf_counter()
             emitted = emitted_set(db)
+            initial_read = time.perf_counter()
             missing = expected - emitted
+            updates_done = initial_read
             if emitted - expected:
                 raise ValueError(f"Unexpected navigation identity in {target.name}: {len(emitted - expected)}")
             if missing:
                 db.executemany("UPDATE articles SET why = ? || why WHERE id=? AND rev=?",
                                ((PREFIX + " ", pid, rev) for pid, rev in sorted(missing)))
+                updates_done = time.perf_counter()
                 emitted = emitted_set(db)
+            final_read = time.perf_counter()
             if expected != emitted:
                 raise ValueError(f"Navigation identity mismatch in {target.name}: {len(expected - emitted)} missing")
+    closed = time.perf_counter()
     status = target.stat()
     fields = dict(navigation_exact_set_verified=True, navigation_expected_count=len(expected), navigation_emitted_count=len(emitted),
                   navigation_expected_pairs_sha256=pair_hash(expected), navigation_emitted_pairs_sha256=pair_hash(emitted))
     proof = dict(part=target.name, source_id_sha256=part["source_id_sha256"], cache_set_sha256=cache_hash,
                  database_bytes=status.st_size, database_mtime_ns=status.st_mtime_ns,
                  source_flags_including_previously_matched_categories=prior, matching_publisher_pairs=matched,
-                 publisher_candidate_pairs=len(candidates), source_rows_read_from=evidence, **fields)
+                 publisher_candidate_pairs=len(candidates), source_rows_read_from=evidence, navigation_index_present=has_index,
+                 sql_query_plan=plan, corrected_markers=len(missing),
+                 seconds=dict(expected_source=source_ready-started, open_transaction=opened-source_ready,
+                              initial_sql_read=initial_read-opened, updates=updates_done-initial_read,
+                              final_readback=final_read-updates_done if missing else 0.0,
+                              compare_commit_and_close=closed-final_read), **fields)
     atomic_json(proof_path, proof)
     part.update(disambiguations=len(expected), publisher_navigation_checked=True, **fields)
     atomic_json(part_path, part)
@@ -258,10 +268,13 @@ def _verify_owned(root: Path, workers: int, watch: bool) -> bool:
         for number, candidates in by_number.items():
             if number in proofs:
                 continue
+            started = time.perf_counter()
             proof = certify_part(root, number, candidates, catalog["sha256"])
             if proof:
                 proofs[number] = proof
-                record(root, "partition_exactly_verified", part=proof["part"], pairs=proof["navigation_expected_count"], sha256=proof["navigation_expected_pairs_sha256"])
+                record(root, "partition_exactly_verified", part=proof["part"], pairs=proof["navigation_expected_count"],
+                       sha256=proof["navigation_expected_pairs_sha256"], elapsed_seconds=time.perf_counter()-started,
+                       navigation_index_present=proof.get("navigation_index_present"))
         if publish_global(root, catalog, by_number, proofs):
             record(root, "edition_exactly_verified", parts=len(proofs), sources=len(catalog["inputs"]))
             return True

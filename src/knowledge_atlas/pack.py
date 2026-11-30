@@ -16,7 +16,7 @@ from contextlib import ExitStack, closing
 from pathlib import Path
 from google.protobuf.message import DecodeError
 
-from .corpus_fetch import DEFAULT_ROOT
+from .corpus_fetch import DEFAULT_ROOT, now
 from .corpus_text import REFERENCE_LEAD
 from .pack_audit import audit
 from .pack_cache import RESERVE, check_authorities, file_hash, verified_inputs
@@ -164,9 +164,21 @@ def build_release(corpus, territories, output, work, *, max_zoom=10, catalog=Non
     # SQLite's process lock is automatically released after a crash or OS restart.
     with closing(sqlite3.connect(work / "pack-lock.sqlite", timeout=0)) as lock:
         lock.execute("BEGIN IMMEDIATE")
+        progress = {"snapshot":SNAPSHOT,"sourceComplete":bool(source.get("complete")),"version":None,"events":[]}
+
+        def begin(stage):
+            # A timestamp records the start of real work. Only the final event follows manifest promotion.
+            progress["events"].append({"stage":stage,"at":now()})
+            try:
+                write_json(work/"build-progress.json",progress)
+            except OSError as error:
+                LOG.warning("Could not save the optional dashboard checkpoint: %s",error)
+
+        begin("inputs")
         parts, hashes, authorities = verified_inputs(originals,work/"input-checksums.json",
             read_cache if publisher_ready(source) else None,cache_reserve,log=log)
         version, inputs = release_identity(source, originals, territories, catalog, outlines_file, hashes, max_zoom)
+        progress["version"] = version
         relative = f"versions/{version}/"
         base, scratch = output / relative, work / version
         base.mkdir(parents=True, exist_ok=True)
@@ -174,6 +186,7 @@ def build_release(corpus, territories, output, work, *, max_zoom=10, catalog=Non
         catalog_db, state_path = scratch / "catalog.sqlite", scratch / "stages.json"
         state = json.loads(state_path.read_bytes()) if state_path.exists() else {}
         if "counts" not in state or not catalog_db.exists():
+            begin("catalog")
             counts, audits = build_catalog(catalog_db, parts, TerritoryMap(territories), anchor_records(catalog), outlines,
                                            max_zoom, log)
             state.update(counts=counts, partitions=audits)
@@ -181,12 +194,15 @@ def build_release(corpus, territories, output, work, *, max_zoom=10, catalog=Non
         with closing(readonly(catalog_db,cache_mib=256)) as db:
             prior_cached = "buckets" in state or (base / "articles.pmtiles").is_file()
             if "buckets" not in state or not (base / "index").exists():
+                begin("indexes")
                 state["buckets"], state["fallbackIntroductions"], state["referenceOnly"] = write_indexes(db, parts, base, outlines, log)
                 write_json(state_path, state)
             if not (base / "articles.pmtiles").is_file():
+                begin("tiles")
                 log("Computing article tile memberships")
                 write_tiles(db, base / "articles.pmtiles", scratch, max_zoom, log)
             try:
+                begin("audit")
                 coverage = audit(db, base, state["buckets"], max_zoom, log)
                 if not coverage["artifactPass"] and prior_cached:
                     raise ValueError("Cached ID or coordinate fingerprints disagree")
@@ -196,14 +212,17 @@ def build_release(corpus, territories, output, work, *, max_zoom=10, catalog=Non
                 # A prior export can lose or truncate a file. Regenerate its fixed version
                 # atomically instead of repeatedly failing on a stale checkpoint.
                 log(f"Repairing cached data after integrity error: {error}")
+                begin("repair")
                 state["buckets"], state["fallbackIntroductions"], state["referenceOnly"] = write_indexes(db, parts, base, outlines, log)
                 write_tiles(db, base/"articles.pmtiles", scratch, max_zoom, log)
                 write_json(state_path,state)
+                begin("audit")
                 coverage = audit(db,base,state["buckets"],max_zoom,log)
         write_json(scratch / "coverage.json", coverage)
         if not coverage["artifactPass"]:
             raise ValueError(f"Published-artifact ID audit failed. See {scratch / 'coverage.json'}")
         # Preserve the primary coverage gate and build the separately verified reader index afterwards.
+        begin("families")
         with closing(readonly(catalog_db)) as db:
             linked_families, family_buckets, family_audit = publish_families(
                 catalog,db,parts,base,scratch,state.get("familyBuckets"),log)
@@ -236,6 +255,7 @@ def build_release(corpus, territories, output, work, *, max_zoom=10, catalog=Non
         write_json(base / "provenance.json", inputs)
         write_json(base / "manifest.json", {**manifest, "dataRoot": "./"})
         write_json(output / "manifest.json", manifest)
+        begin("ready")
         log(f"Published version {version}: {coverage['expected']:,} article IDs, full snapshot={manifest['complete']}")
         return manifest
 

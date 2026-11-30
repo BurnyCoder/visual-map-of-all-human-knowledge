@@ -1,0 +1,16 @@
+{
+  "at": "2026-11-30T15:55:37.639545+00:00",
+  "scope": "Exploratory regression example selected after inspecting the snapshot XML.",
+  "page_id": 19007,
+  "revision_id": 1380113383,
+  "title": "Mercury",
+  "pinned_article_url": "https://en.wikipedia.org/w/index.php?oldid=1380113383",
+  "emitted_sql_why": "Disambiguation page. Inferred from Wikimedia article-topic scores for this revision.",
+  "exact_category_pair_found": true,
+  "source_url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00015.json.bz2",
+  "source_sha256": "b15c9fd27ff9b2f71858ce457557cf419c4e6c566185baeb708acf25fb04deee",
+  "category_cache_sha256": "f31cfa6dd8a65be061818728e2bf96ea8594e66bc739e5559610153f98c2c033",
+  "partition": "part-000000010.sqlite",
+  "partition_navigation_pairs": 28793,
+  "partition_pair_set_sha256": "8339f8740ca9609cbf6266cf6f482d16339543814d831be653ba8d80174a43e2"
+}

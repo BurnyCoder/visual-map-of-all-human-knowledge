@@ -23,6 +23,7 @@ try{
     await page.goto(target);
     await page.locator('.region-title').first().waitFor();
     await page.evaluate(()=>document.fonts.ready);
+    const pointer=await (await page.request.get(new URL('data/release.json',target).href)).json();
     const root=()=>page.getByRole('link',{name:'Knowledge Atlas, home'}).click();
     await check('Accessible overview and responsive world map',async()=>{
       assert.equal(await page.locator('.region').count(),14);
@@ -131,7 +132,6 @@ try{
       await page.goto(new URL('#/evaluation',target).href);
       await page.locator('#evaluation-data').getByText('Article coverage',{exact:true}).waitFor();
       assert.ok(await page.locator('#evaluation-data progress').getAttribute('aria-label'));
-      const pointer=await (await page.request.get(new URL('data/release.json',target).href)).json();
       const status=await (await page.request.get(new URL('data/build-status.json',target).href)).json();
       if(Number.isFinite(status.corpus?.joined_articles)){
         const values=page.locator('#evaluation-data .measure-pairs');
@@ -161,6 +161,72 @@ try{
       await page.getByRole('button',{name:'Retry article'}).click();
       await page.getByText('Article unavailable',{exact:true}).waitFor();
     },width);
+    await check('A delayed title search waits for the index and opens a remote-only card',async()=>{
+      // Withhold one real article from the bundled shortcuts. Its public index and card still answer normally.
+      const catalogURL=url=>url.pathname.endsWith('/data/catalog.json');
+      await page.route(catalogURL,async route=>{
+        const response=await route.fetch(),catalog=await response.json();
+        catalog.articles=catalog.articles.filter(article=>article.id!==703078);
+        await route.fulfill({response,json:catalog});
+      });
+      const titleDirectory=url=>url.pathname.endsWith('/index/search/74.json');
+      let resume;
+      const held=new Promise(done=>{resume=done;});
+      await page.route(titleDirectory,async route=>{await held;await route.continue();});
+      try{
+        await page.reload();
+        await page.locator('[data-act="search"]').click();
+        const requested=page.waitForRequest(req=>titleDirectory(new URL(req.url())));
+        const input=page.getByRole('searchbox'),results=page.locator('#search-results');
+        await input.fill('Twill');await requested;
+        assert.equal(await results.getByText('No matching topics in the available edition.',{exact:true}).count(),0,
+          'The reader declared no match while the remote title directory was still pending');
+        await results.getByText('Searching the article index…',{exact:true}).waitFor();
+        resume();
+        await results.locator('a[href="#/article/703078"]').click();
+        await page.locator('#reader').getByRole('heading',{name:'Twill',exact:true}).waitFor();
+        assert.match(await page.locator('#reader a[href*="oldid="]').first().getAttribute('href'),/oldid=1346590391/);
+        await page.locator('[data-act="search"]').click();
+        await input.fill('twill 61423895 missing atlas title');
+        await results.getByText('No matching topics in the available edition.',{exact:true}).waitFor();
+        const weaveDirectory=url=>url.pathname.endsWith('/index/search/77.json');
+        await page.route(weaveDirectory,route=>route.abort());
+        await input.fill('Weaving');
+        const retry=results.getByRole('button',{name:'Retry search'});
+        await retry.waitFor();
+        assert.equal(await input.inputValue(),'Weaving');
+        assert.equal(await results.getByText('No matching topics in the available edition.',{exact:true}).count(),0);
+        await page.unroute(weaveDirectory);
+        const requestedAgain=page.waitForRequest(req=>weaveDirectory(new URL(req.url())));
+        await retry.click();await requestedAgain;
+        await results.getByText('Searching the article index…',{exact:true}).waitFor({state:'hidden'});
+        assert.equal(await retry.count(),0);
+        assert.ok(await results.getByRole('link',{name:/^Weaving\b/}).count()>0);
+      }finally{
+        resume();await page.unroute(titleDirectory);await page.unroute(catalogURL);
+      }
+    },width);
+    if(pointer.state==='snapshot'){
+      await check('A snapshot disambiguation page opens a named sense and a list opens its cited section',async()=>{
+        // Both pages are outside the field guide. These headings and senses come from the pinned revisions.
+        // https://en.wikipedia.org/w/index.php?oldid=1380113383 and https://en.wikipedia.org/w/index.php?oldid=1377683963
+        await page.goto('about:blank');await page.goto(new URL('#/article/19007',target).href);
+        const reader=page.locator('#reader');
+        await reader.getByRole('heading',{name:'Mercury',exact:true}).waitFor();
+        await reader.getByRole('link',{name:'Wikipedia disambiguation guideline',exact:true}).waitFor();
+        assert.match(await reader.getByRole('link',{name:'Wikipedia revision',exact:true}).getAttribute('href'),/oldid=1380113383$/);
+        await reader.locator('summary').filter({hasText:'Links from the article'}).click();
+        await reader.getByText('Mercury (planet)',{exact:true}).click();
+        await reader.getByRole('heading',{name:'Mercury (planet)',exact:true}).waitFor();
+        await page.goBack();await reader.getByRole('heading',{name:'Mercury',exact:true}).waitFor();
+        await page.goto(new URL('#/article/2152181',target).href);
+        await reader.getByRole('heading',{name:'List of chemical elements',exact:true}).waitFor();
+        await reader.locator('summary').filter({hasText:'Wikipedia sections'}).click();
+        await reader.getByRole('link',{name:'List',exact:true}).click();
+        await page.reload();await reader.getByRole('heading',{name:'List',exact:true}).waitFor();
+        assert.match(await reader.getByRole('link',{name:'Read this section on Wikipedia'}).getAttribute('href'),/oldid=1377683963#List$/);
+      },width);
+    }
     await context.close();
   }
 }finally{

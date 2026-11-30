@@ -2,7 +2,7 @@
 
 2026-11-30 · Results for the 2026-11-01 English Wikipedia edition.
 
-The editorial preview resolves 334 of 334 IDs to a card, search entry, browse entry and selectable point. A complete, independently audited map of the snapshot is pending. 48 of 48 expected lesson journeys passed at 390 and 1100 CSS pixels. The map test log records 24 passes across 24 checks and 0 logged page errors. Its cases include browser history, keyboard entry and interrupted data requests. [Saved packaging manifests](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/tree/main/reports/experiments/records) · [Saved browser journeys](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/lesson-browser.json) · [Map navigation and recovery checks](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/atlas-browser.json)
+The editorial preview resolves 334 of 334 IDs to a card, search entry, browse entry and selectable point. A complete, independently audited map of the snapshot is pending. 48 of 48 expected lesson journeys passed at 390 and 1100 CSS pixels. The map test log records 26 passes across 26 checks and 0 logged page errors. Its cases include browser history, keyboard entry and interrupted data requests. [Saved packaging manifests](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/tree/main/reports/experiments/records) · [Saved browser journeys](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/lesson-browser.json) · [Map navigation and recovery checks](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/atlas-browser.json)
 
 | Release | Input IDs | Cards | Search | Browse | Map points |
 | --- | --- | --- | --- | --- | --- |
@@ -10,6 +10,8 @@ The editorial preview resolves 334 of 334 IDs to a card, search entry, browse en
 | Snapshot map | pending | pending | pending | pending | pending |
 
 The verified download contains 19 Wikipedia XML files and 66 search shards (88.70 GB compressed). The ledger gives each file's source URL and SHA-256. [Verified source files and hashes](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/source-manifest.json)
+
+Across 12 completed workspace joins, the median elapsed time per article group was 10.45 minutes. The recorded range was 5.54 to 16.37 minutes. [Phase timings and storage conditions](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/reports/experiments/storage/experiment.md)
 
 Held-out placement agreement and its paired confidence interval await the complete audited inventory. [Atlas preregistration](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/f2a47de/reports/preregistration.md) · [Placement evaluator and bootstrap](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/src/knowledge_atlas/pack_evaluate.py)
 
@@ -41,6 +43,6 @@ Sparse and multidisciplinary audit samples await the completed corpus.
 
 ## Data delivery
 
-The published probe on 2026-11-30 matched 9 of 9 queried titles in their archived map tiles. 38 of 38 recorded byte-range requests returned HTTP 206. The probed release version is `8bd3adcea7706c4eb811`. The probe checked 8 reverse links against their source revisions and canonical targets. With Twill withheld from the bundled catalog, 2 of 2 browser viewports opened its card from a rendered tile. [Public range and tile checks](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/release-http.json)
+The published probe on 2026-11-30 matched 9 of 9 queried titles in their archived map tiles. 38 of 38 recorded byte-range requests returned HTTP 206. The probed release version is `8bd3adcea7706c4eb811`. The probe checked 8 reverse links against their source revisions and canonical targets. With Twill withheld from the bundled catalog, 2 of 2 browser viewports opened its card from a rendered tile. In 2 of 2 overlapping-pin tests the reader opened an article beneath the top pin. [Public range and tile checks](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/release-http.json)
 
 [Technical paper](paper.pdf) · [Experiment ledger](experiments/experiments.md) · [Methods review](reviews/methods.md) · [Reproduction](../docs/reproduction.md)

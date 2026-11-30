@@ -2,6 +2,8 @@
 
 The web reader, data release and scientific report can be rebuilt independently. The article source is the checksummed English Wikipedia export dated November 1, 2026. Each release has its own inventory, coverage audit and immutable version. [Wikimedia content export](https://wikitech.wikimedia.org/wiki/MediaWiki_Content_File_Exports) · [Atlas data format](data-format.md) · [Study preregistration](../reports/preregistration.md)
 
+During a full build the coverage dashboard shows when the packer began placing articles, writing the search index, drawing tiles and verifying the files. The last local stage appears after the audited map manifest has been written. The public article count comes from a separate anonymous HTTP check after upload. The phase record is `pack-work/build-progress.json` under the bulk data directory. [Packer](../src/knowledge_atlas/pack.py) · [Coverage dashboard](https://burnycoder.github.io/visual-map-of-all-human-knowledge/#/evaluation)
+
 ## Run the reader
 
 Install Node.js and uv, clone the repository, then run these commands in the checkout. Python dependencies resolve from the committed uv lock and web dependencies resolve from the npm lock. The initial application loads the bundled editorial map and its configured public data release. [uv project workflow](https://docs.astral.sh/uv/guides/projects/) · [npm ci](https://docs.npmjs.com/cli/commands/npm-ci)
@@ -44,6 +46,7 @@ Omit `--date` for an edition dated today. The default bulk location is `D:/AI/kn
 | `evaluation/reference.json.gz` under the bulk directory | Frozen reference-list revisions, extracted entries and skipped numbered lines |
 | `results/placement.json`, `placement-cases.json.gz`, `qualitative-sample.json`, `qualitative-review.json` | Combined, topic-only and permuted-control agreement, paired bootstrap interval, disagreement examples and audit status once available |
 | `results/lesson-browser.json`, `results/atlas-browser.json`, `results/release-http.json` | Actual lesson journeys, map navigation/recovery checks and requests made against a particular deployed package |
+| `results/join-assist.jsonl` | Per-partition durations, source and transfer digests, phase medians and observed ranges in the build appendix |
 | `public/data/lessons/` | Trained-model interventions, historical forecast aggregates, detector samples, conditional pathways and source links |
 
 The architecture, model and detector figures are vector outputs in `docs/figures`. The placement figure is emitted when the matching complete map evaluation exists. The PDF contains live citations and the study date. To inspect a regenerated PDF locally, render every page with Poppler. [ReportLab graphics](https://docs.reportlab.com/reportlab/graphics/) · [Poppler tools](https://poppler.freedesktop.org/)

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="496" height="166" preserveAspectRatio="xMinYMin meet" viewBox="0 0 496 166" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="496" height="166"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-166)" style="clip-path: url(#clip)">
+		<g transform="">
+			<text x="0" y="152" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(12%,23%,22%); stroke:none;" transform="translate(0,304) scale(1,-1)">Elapsed minutes per article partition</text>
+			<text x="476.0" y="152" style="font-family: Helvetica-Bold; font-size: 8px;fill: rgb(28%,36%,34%); stroke:none;" transform="translate(0,304) scale(1,-1)">Runs</text>
+			<path d="M 131,31 L 131,140 Z" style="stroke: rgb(80%,85%,83%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="128.776" y="18" style="font-family: Helvetica; font-size: 8px;fill: rgb(28%,36%,34%); stroke:none;" transform="translate(0,36) scale(1,-1)">0</text>
+			<path d="M 209.75,31 L 209.75,140 Z" style="stroke: rgb(80%,85%,83%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="207.526" y="18" style="font-family: Helvetica; font-size: 8px;fill: rgb(28%,36%,34%); stroke:none;" transform="translate(0,36) scale(1,-1)">5</text>
+			<path d="M 288.5,31 L 288.5,140 Z" style="stroke: rgb(80%,85%,83%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="284.052" y="18" style="font-family: Helvetica; font-size: 8px;fill: rgb(28%,36%,34%); stroke:none;" transform="translate(0,36) scale(1,-1)">10</text>
+			<path d="M 367.25,31 L 367.25,140 Z" style="stroke: rgb(80%,85%,83%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="362.802" y="18" style="font-family: Helvetica; font-size: 8px;fill: rgb(28%,36%,34%); stroke:none;" transform="translate(0,36) scale(1,-1)">15</text>
+			<path d="M 446,31 L 446,140 Z" style="stroke: rgb(80%,85%,83%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="441.552" y="18" style="font-family: Helvetica; font-size: 8px;fill: rgb(28%,36%,34%); stroke:none;" transform="translate(0,36) scale(1,-1)">20</text>
+			<text x="0" y="129" style="font-family: Helvetica; font-size: 9px;fill: rgb(12%,23%,22%); stroke:none;" transform="translate(0,258) scale(1,-1)">Copy source inputs</text>
+			<path d="M 191.455959,132 L 282.690982,132 Z" style="stroke: rgb(9%,47%,41%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 191.455959,128.5 L 191.455959,135.5 Z" style="stroke: rgb(9%,47%,41%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 282.690982,128.5 L 282.690982,135.5 Z" style="stroke: rgb(9%,47%,41%); stroke-linecap: butt; stroke-width: 1;"/>
+			<circle cx="202.199200283752" cy="132" r="3.2" style="stroke: rgb(29%,40%,58%); stroke-linecap: butt; stroke-width: 1; fill: rgb(29%,40%,58%); fill-rule: evenodd;"/>
+			<text x="485.992" y="129" style="font-family: Helvetica; font-size: 9px;fill: rgb(12%,23%,22%); stroke:none;" transform="translate(0,258) scale(1,-1)">12</text>
+			<text x="0" y="107" style="font-family: Helvetica; font-size: 9px;fill: rgb(12%,23%,22%); stroke:none;" transform="translate(0,214) scale(1,-1)">Join article revisions</text>
+			<path d="M 151.414288,110 L 180.650387,110 Z" style="stroke: rgb(9%,47%,41%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 151.414288,106.5 L 151.414288,113.5 Z" style="stroke: rgb(9%,47%,41%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 180.650387,106.5 L 180.650387,113.5 Z" style="stroke: rgb(9%,47%,41%); stroke-linecap: butt; stroke-width: 1;"/>
+			<circle cx="157.98362229499963" cy="110" r="3.2" style="stroke: rgb(29%,40%,58%); stroke-linecap: butt; stroke-width: 1; fill: rgb(29%,40%,58%); fill-rule: evenodd;"/>
+			<text x="485.992" y="107" style="font-family: Helvetica; font-size: 9px;fill: rgb(12%,23%,22%); stroke:none;" transform="translate(0,214) scale(1,-1)">12</text>
+			<text x="0" y="85" style="font-family: Helvetica; font-size: 9px;fill: rgb(12%,23%,22%); stroke:none;" transform="translate(0,170) scale(1,-1)">Independent XML census</text>
+			<path d="M 131.261661,88 L 177.618655,88 Z" style="stroke: rgb(9%,47%,41%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 131.261661,84.5 L 131.261661,91.5 Z" style="stroke: rgb(9%,47%,41%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 177.618655,84.5 L 177.618655,91.5 Z" style="stroke: rgb(9%,47%,41%); stroke-linecap: butt; stroke-width: 1;"/>
+			<circle cx="133.01033958125043" cy="88" r="3.2" style="stroke: rgb(29%,40%,58%); stroke-linecap: butt; stroke-width: 1; fill: rgb(29%,40%,58%); fill-rule: evenodd;"/>
+			<text x="485.992" y="85" style="font-family: Helvetica; font-size: 9px;fill: rgb(12%,23%,22%); stroke:none;" transform="translate(0,170) scale(1,-1)">11</text>
+			<text x="0" y="63" style="font-family: Helvetica; font-size: 9px;fill: rgb(12%,23%,22%); stroke:none;" transform="translate(0,126) scale(1,-1)">Transfer and verify</text>
+			<path d="M 132.225147,66 L 215.533385,66 Z" style="stroke: rgb(9%,47%,41%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 132.225147,62.5 L 132.225147,69.5 Z" style="stroke: rgb(9%,47%,41%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 215.533385,62.5 L 215.533385,69.5 Z" style="stroke: rgb(9%,47%,41%); stroke-linecap: butt; stroke-width: 1;"/>
+			<circle cx="145.20037062500177" cy="66" r="3.2" style="stroke: rgb(29%,40%,58%); stroke-linecap: butt; stroke-width: 1; fill: rgb(29%,40%,58%); fill-rule: evenodd;"/>
+			<text x="485.992" y="63" style="font-family: Helvetica; font-size: 9px;fill: rgb(12%,23%,22%); stroke:none;" transform="translate(0,126) scale(1,-1)">12</text>
+			<text x="0" y="41" style="font-family: Helvetica-Bold; font-size: 9px;fill: rgb(12%,23%,22%); stroke:none;" transform="translate(0,82) scale(1,-1)">Complete join</text>
+			<path d="M 218.271776,44 L 388.896688,44 Z" style="stroke: rgb(9%,47%,41%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 218.271776,40.5 L 218.271776,47.5 Z" style="stroke: rgb(9%,47%,41%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 388.896688,40.5 L 388.896688,47.5 Z" style="stroke: rgb(9%,47%,41%); stroke-linecap: butt; stroke-width: 1;"/>
+			<circle cx="295.61561228000244" cy="44" r="3.2" style="stroke: rgb(29%,40%,58%); stroke-linecap: butt; stroke-width: 1; fill: rgb(29%,40%,58%); fill-rule: evenodd;"/>
+			<text x="485.992" y="41" style="font-family: Helvetica; font-size: 9px;fill: rgb(12%,23%,22%); stroke:none;" transform="translate(0,82) scale(1,-1)">12</text>
+			<text x="0" y="2" style="font-family: Helvetica; font-size: 8px;fill: rgb(28%,36%,34%); stroke:none;" transform="translate(0,4) scale(1,-1)">Bars show observed minima and maxima. Dots mark medians.</text>
+		</g>
+	</g>
+</svg>

@@ -1,6 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {comparison} from '../src/evaluation.js';
+import {comparison,packingSection} from '../src/evaluation.js';
+
+test('only recorded map stages appear, with local verification identified separately',()=>{
+  assert.equal(packingSection(null),'');
+  const starts=[{stage:'inputs',at:'2026-11-30T17:00:00Z'},{stage:'tiles',at:'2026-11-30T17:40:00Z'}];
+  const active=packingSection({events:starts});
+  assert.match(active,/Drawing article map tiles/);
+  assert.match(active,/datetime="2026-11-30T17:40:00Z"/);
+  assert.doesNotMatch(active,/Local map verified/);
+  assert.match(packingSection({events:[...starts,{stage:'ready',at:'2026-11-30T18:00:00Z'}]}),/Local map verified/);
+});
 
 test('field selection shows its paired interval and its own number of pages', () => {
   const macro = {combined:0.7, topicOnly:0.6, shuffled:0.2};

@@ -28,6 +28,9 @@ def read_if_present(path):
 def snapshot(root: Path, results: Path) -> dict:
     """Read real checkpoints, preserving the distinction between absent data and zero."""
     corpus = status(root) if (root/"sources.json").is_file() else None
+    packing = read_if_present(root/"pack-work"/"build-progress.json")
+    if not (packing and packing.get("sourceComplete") is True and corpus and packing.get("snapshot")==corpus["snapshot"]):
+        packing = None
     release = read_if_present(results/"release-http.json")
     published = None
     if release is not None:
@@ -39,7 +42,7 @@ def snapshot(root: Path, results: Path) -> dict:
         if observations is not None:
             rows = observations["cases"] if isinstance(observations, dict) else observations
             checks[name] = {"passed": sum(row["status"] == "pass" for row in rows), "tested": len(rows)}
-    return {"updated": now(), "mode": "published", "corpus": corpus, "published": published,
+    return {"updated": now(), "mode": "published", "corpus": corpus, "packing": packing, "published": published,
             "checks": checks, "evaluation": read_if_present(results/"placement.json")}
 
 

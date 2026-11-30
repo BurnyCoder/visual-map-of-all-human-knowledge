@@ -10,6 +10,22 @@ def write(path: Path, value):
     path.write_text(json.dumps(value), encoding="utf-8")
 
 
+def test_only_the_dated_full_map_build_appears_as_local_progress(tmp_path):
+    data, results = tmp_path / 'bulk', tmp_path / 'results'
+    write(data / 'sources.json', {'files': []})
+    checkpoint = data / 'pack-work/build-progress.json'
+    record = {'snapshot':'2026-11-01','sourceComplete':True,'version':None,
+              'events':[{'stage':'inputs','at':'2026-11-30T17:00:00+00:00'}]}
+    write(checkpoint,dict(record,sourceComplete=False))
+    assert snapshot(data,results)['packing'] is None
+    write(checkpoint,dict(record,snapshot='2026-10-01'))
+    assert snapshot(data,results)['packing'] is None
+    write(checkpoint,record)
+    observed = snapshot(data,results)
+    assert observed['packing'] == record
+    assert observed['published'] is None
+
+
 def test_local_transfer_and_remote_release_count_separately(tmp_path):
     data, results = tmp_path/"bulk", tmp_path/"results"
     write(data/"sources.json", {"files": [
