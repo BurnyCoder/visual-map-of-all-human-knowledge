@@ -41,8 +41,21 @@ try{
     },held);
     const bounds=await page.locator('#map-art').boundingBox();
     assert.ok(xy.x>=bounds.x&&xy.x<bounds.x+bounds.width&&xy.y>=bounds.y&&xy.y<bounds.y+bounds.height,'held position is in the visible territory');
-    await page.mouse.move(xy.x,xy.y);await page.mouse.wheel(0,-500);
+    await page.mouse.move(xy.x,xy.y);
     const label=page.locator(`.town-label[data-article="${held.id}"]`).first();
+    // A populous territory can have more candidate labels than fit on one screen.
+    // Magnify around the same map landmark until its archived label becomes visible.
+    let zoomSteps=0;
+    while(zoomSteps<7){
+      await page.mouse.wheel(0,-500);
+      zoomSteps++;
+      try{
+        await label.waitFor({state:'visible',timeout:2500});
+        break;
+      }catch(error){
+        if(error.name!=='TimeoutError')throw error;
+      }
+    }
     await label.waitFor({timeout:20000});
     await label.click();
     await page.locator('#reader').getByRole('heading',{name:held.title,exact:true}).waitFor();
@@ -51,7 +64,7 @@ try{
     assert.ok(rangeCount>0&&workers.length>0,'browser fetched a tile range and started the map worker');
     assert.deepEqual(issues,[]);
     cases.push({width,input:'held out of bundled catalog',id:held.id,rev:held.rev,title:held.title,
-                worker:workers[0],tileRangeResponses:rangeCount,citation,status:'pass'});
+                worker:workers[0],tileRangeResponses:rangeCount,zoomSteps,citation,status:'pass'});
     await page.close();
   }
 }finally{await browser.close();}

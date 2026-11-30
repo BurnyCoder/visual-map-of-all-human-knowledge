@@ -16,7 +16,7 @@ from .corpus_text import canonical_title
 from .pack_geometry import earliest_zoom, world_pixel
 from .pack_store import normalized_key
 
-MODEL_SOURCE = "https://meta.wikimedia.org/wiki/Machine_learning_models/Production/Language_agnostic_link-based_article_topic"
+MODEL_SOURCE = "https://meta.wikimedia.org/w/index.php?oldid=30923401"
 NAVIGATION_PREFIX = "Disambiguation page."
 
 
@@ -137,16 +137,17 @@ def build_catalog(path, parts, atlas, anchors, outlines, max_zoom, log):
             PRAGMA temp_store=FILE;
             PRAGMA cache_size=-65536;
             CREATE TABLE pages(
-                id INTEGER PRIMARY KEY, title TEXT NOT NULL, key TEXT NOT NULL,
+                id INTEGER PRIMARY KEY, rev INTEGER NOT NULL, title TEXT NOT NULL, key TEXT NOT NULL,
                 domain TEXT NOT NULL, lon REAL NOT NULL, lat REAL NOT NULL,
                 wx INTEGER NOT NULL, wy INTEGER NOT NULL, minzoom INTEGER NOT NULL,
                 seeded INTEGER NOT NULL, why TEXT NOT NULL, navigation TEXT NOT NULL
             );
-            CREATE TABLE aliases(title TEXT PRIMARY KEY, key TEXT NOT NULL, target TEXT NOT NULL,
+            CREATE TABLE aliases(title TEXT NOT NULL, key TEXT NOT NULL, target TEXT NOT NULL,
                                  first_letter TEXT, id INTEGER);
         """)
         for srcpath, info in parts:
             digest = hashlib.sha256()
+            navigation_ids = hashlib.sha256()
             count = 0
             navigation_count = 0
             with closing(readonly(srcpath)) as source:
@@ -160,14 +161,15 @@ def build_catalog(path, parts, atlas, anchors, outlines, max_zoom, log):
                         domain, lon, lat, why, seeded, navigation = article_position(row, atlas, anchors, outlines)
                         wx, wy = world_pixel(lon, lat)
                         minzoom = min(3, max_zoom) if seeded else earliest_zoom(page_id, max_zoom, min(3, max_zoom))
-                        insert.append((page_id, row["title"], normalized_key(row["title"]), domain,
+                        insert.append((page_id, row["rev"],row["title"], normalized_key(row["title"]), domain,
                                        lon, lat, wx, wy, minzoom, int(seeded), why, navigation))
                         digest.update(f"{page_id}\n".encode("ascii"))
                         counts["anchors"] += seeded
                         if navigation:
                             navigation_count += 1
+                            navigation_ids.update(f"{page_id}\t{row['rev']}\n".encode("ascii"))
                             counts["disambiguationsWithStoredTopics"] += bool(json.loads(row["topics"] or "[]"))
-                    db.executemany("INSERT INTO pages VALUES(?,?,?,?,?,?,?,?,?,?,?,?)", insert)
+                    db.executemany("INSERT INTO pages VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)", insert)
                     count += len(rows)
                 cur = source.execute("SELECT title,target FROM redirects")
                 while rows := cur.fetchmany(4096):
@@ -181,10 +183,21 @@ def build_catalog(path, parts, atlas, anchors, outlines, max_zoom, log):
                 raise ValueError(f"Canonical row count differs from source manifest for {srcpath.name}")
             if "disambiguations" in info and navigation_count != info["disambiguations"]:
                 raise ValueError(f"Disambiguation count differs from source receipt for {srcpath.name}")
+            expected_pairs = info.get("navigation_expected_pairs_sha256")
+            emitted_pairs = info.get("navigation_emitted_pairs_sha256")
+            pair_hash = navigation_ids.hexdigest()
+            verified = info.get("navigation_exact_set_verified") is True
+            if verified and (expected_pairs != pair_hash or emitted_pairs != pair_hash or
+                    info.get("navigation_expected_count") != navigation_count or
+                    info.get("navigation_emitted_count") != navigation_count):
+                raise ValueError(f"Certified navigation pair digest or count differs from {srcpath.name} source rows")
             if (source_hash and observed != source_hash) or (sql_hash and observed != sql_hash):
                 raise ValueError(f"Article ID digest disagrees with {srcpath.name} source manifest")
             audits.append({"part": srcpath.name, "count": count, "sql_sha256": observed,
                             "source_sha256": source_hash,
+                            "navigationCount":navigation_count,"navigationReadPairsSha256":pair_hash,
+                            "navigationExpectedPairsSha256":expected_pairs,"navigationEmittedPairsSha256":emitted_pairs,
+                            "navigationExactSetVerified":verified,
                             "sourceVerified": bool(info.get("source_audit_pass") and source_hash == observed == sql_hash)})
             counts["articles"] += count
             counts["modelExcludedDisambiguations"] += navigation_count
@@ -192,10 +205,15 @@ def build_catalog(path, parts, atlas, anchors, outlines, max_zoom, log):
             log(f"Indexed {count:,} canonical pages from {srcpath.name}")
         if not counts["articles"]:
             raise ValueError("No canonical articles are available to publish")
+        # Each source partition has its own alphabetic redirect B-tree. Append the
+        # partition scans and bulk-build a globally unique title index before resolving
+        # any links. Its BINARY comparison preserves case-distinct MediaWiki titles.
+        # https://www.sqlite.org/lang_createindex.html
         db.executescript("""
             CREATE UNIQUE INDEX canonical_title ON pages(title);
             CREATE INDEX canonical_key ON pages(key,title);
             CREATE INDEX territory_browse ON pages(domain,key,title);
+            CREATE UNIQUE INDEX alias_title ON aliases(title);
             CREATE INDEX alias_target ON aliases(target);
             CREATE INDEX alias_key ON aliases(key,title);
             UPDATE aliases SET target=first_letter WHERE first_letter IS NOT NULL

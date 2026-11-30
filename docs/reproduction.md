@@ -28,7 +28,7 @@ During a long build the project publisher runs `uv run python -m knowledge_atlas
 
 ## Regenerate the report
 
-The following command regenerates the dated PDF, summary, quantitative README section, vector figures, experiment ledger and internal methods review. Node.js is needed to import the same static lesson catalog used by the reader. The report uses the checked-in empirical and browser records. If the external data directory is absent, it reads the small release and reference manifests preserved in the repository. [Saved manifests](../reports/experiments/records) · [Raw observations](../results) · [Report generator](../scripts/report_atlas.py)
+The following command regenerates the dated PDF, summary, figures, experiment ledger and internal methods review. It updates the measured results in the README and the public edition described in the Hugging Face dataset card. Node.js imports the same lesson catalog as the reader. The report reads the checked-in observations and can reproduce its tables from the saved manifests when the bulk directory is absent. [Saved manifests](../reports/experiments/records) · [Raw observations](../results) · [Report generator](../scripts/report_atlas.py)
 
 ```powershell
 uv run python scripts/report_atlas.py --date 2026-11-30 --sync-readme
@@ -55,6 +55,10 @@ pdftoppm -r 120 -png reports/paper.pdf "$qaDir/paper"
 ## Rebuild the release from the snapshot
 
 The complete acquisition and packing commands below use the project data directory on D:. Each committed source partition has a recorded input identity and ID digest. The publisher requires all input partitions, artifact coverage equality and source audit success before setting the complete flag. The held-out evaluator requires the matching complete map. [Coverage procedure and file layout](data-format.md) · [Planned runs](../reports/planned-runs.md)
+
+After XML extraction, `uv run python -m knowledge_atlas.corpus_census` independently reads the staged page IDs and redirect counts, compares each ID digest to the XML parser's own record, and verifies disjoint publisher ranges. The census identifies the exact source ledger by SHA-256. The report checks that hash before using the source count as the denominator for the map audit. [Census implementation](../src/knowledge_atlas/corpus_census.py) · [Source ledger](../results/source-manifest.json)
+
+The importer matches Wikipedia's disambiguation category entries by page and revision, combines them with the XML navigation flags, then compares those pairs with the completed article tables. The packer repeats the comparison on the cards read back from the release. `coverage.revisionPairs` also checks the cited revision for every canonical article. [Navigation audit](../src/knowledge_atlas/corpus_navigation_exact.py) · [Artifact audit](../src/knowledge_atlas/pack_audit.py)
 
 ```powershell
 uv run python -m knowledge_atlas.corpus_fetch

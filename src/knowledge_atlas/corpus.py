@@ -284,10 +284,7 @@ def finish_part(number: int, root_name: str, anchors: dict, cirrus_names: list[s
         raise ValueError(f"Inventory discrepancy in {target.name}: {count} rows, {aliases} redirects, digest {audit}")
     os.replace(partial, target)
     result = dict(file=target.name, **source, sql_id_sha256=audit, source_audit_pass=accepted, revision_matched=matched, rendered_leads=rendered, missing_leads=missing, disambiguations=disambs, uncertain=uncertain)
-    applied=stage_dir(root)/"navigation"/"applied.json"
-    if applied.is_file():
-        checked=set(json.loads(applied.read_text()))
-        result["publisher_navigation_checked"]=all(f"{name}/{number}" in checked for name in cirrus_names)
+    result.update(publisher_navigation_checked=False, navigation_exact_set_verified=False)
     atomic_json(stamp, result)
     return result
 
@@ -314,13 +311,14 @@ def status(root: Path) -> dict:
         else:
             partials = [p.stat().st_size for p in (path, path.with_suffix(path.suffix+".partial"), path.with_suffix(path.suffix+".assistant.partial")) if p.is_file()]
             acquired += min(entry["size"], max(partials, default=0))
-    xml = list((stage_dir(root)/"xml").glob("part-*.json"))
+    xml = [json.loads(path.read_bytes()) for path in (stage_dir(root)/"xml").glob("part-*.json")]
     cirrus = list((stage_dir(root)/"cirrus").glob("*/meta.json"))
     manifest = result_dir(root)/"corpus-manifest.json"
     release = json.loads(manifest.read_text(encoding="utf-8")) if manifest.is_file() else {}
     return dict(at=now(), snapshot=SNAPSHOT, input_bytes=total, acquired_bytes=acquired, verified_bytes=verified,
                 files=len(entries), verified_files=files_done, staged_xml=len(xml), staged_cirrus=len(cirrus),
-                source_canonical_ids=sum(json.loads(p.read_text())["articles"] for p in xml),
+                xml_files=sum(item["kind"]=="xml" for item in entries), cirrus_files=sum(item["kind"]=="cirrus" for item in entries),
+                source_canonical_ids=sum(part["articles"] for part in xml), source_redirects=sum(part["redirects"] for part in xml),
                 published_partitions=len(release.get("parts", [])), published_articles=release.get("articles", 0), complete=release.get("complete", False))
 
 
@@ -381,8 +379,6 @@ def orchestrate(root: Path, jobs: int, interval: float) -> None:
                 last_report = time.monotonic()
             if not pending and not finished and len(done) < len(files):
                 time.sleep(interval)
-        from knowledge_atlas.corpus_navigation import run as check_navigation
-        check_navigation(root,jobs,0,False)
         source_provenance(root)
         outlines = []
         for num in ranges:
@@ -404,9 +400,12 @@ def orchestrate(root: Path, jobs: int, interval: float) -> None:
                 results.append(job.result())
                 results.sort(key=lambda p: p["number"])
                 complete = len(results) == len(ranges)
-                doc = dict(snapshot=SNAPSHOT, complete=complete, publisher_navigation_checked=all(p.get("publisher_navigation_checked") for p in results), source_provenance="source-manifest.json", parts=results, expected_parts=len(ranges), articles=sum(r["articles"] for r in results), redirects=sum(r["redirects"] for r in results), updated=now())
+                doc = dict(snapshot=SNAPSHOT, complete=complete, publisher_navigation_checked=False, navigation_exact_set_verified=False, source_provenance="source-manifest.json", parts=results, expected_parts=len(ranges), articles=sum(r["articles"] for r in results), redirects=sum(r["redirects"] for r in results), updated=now())
                 atomic_json(folder/"corpus-manifest.json", doc)
                 log(root, "published", partitions=len(results), complete=complete, articles=doc["articles"])
+    from knowledge_atlas.corpus_navigation_exact import verify
+    if not verify(root, min(jobs, 2)):
+        raise ValueError("The complete source inventory lacks exact navigation certification")
 
 
 def main() -> None:

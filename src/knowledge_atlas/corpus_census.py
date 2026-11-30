@@ -1,0 +1,163 @@
+"""Independently replay the source census from the verified Wikipedia XML staging tables.
+
+The parser records an ID digest while walking the publisher's XML. This check
+recomputes each digest and both row counts from SQLite, then verifies each ID
+range against the publisher's disjoint filename bounds.
+"""
+
+from __future__ import annotations
+
+import argparse
+from contextlib import closing
+import hashlib
+import json
+from pathlib import Path
+import re
+import sqlite3
+import sys
+import time
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from knowledge_atlas.corpus import part_name, part_number, result_dir, stage_dir
+from knowledge_atlas.corpus_fetch import DEFAULT_ROOT, atomic_json, now
+
+MAX_RAM_FILE = 512 * 1024**2
+BLOCK_BYTES = 4 * 1024**2
+
+
+def read_ids(db: sqlite3.Connection) -> tuple[int, int | None, int | None, str]:
+    """Keyset batches release the read cursor between concurrent editorial-flag updates."""
+    digest = hashlib.sha256()
+    count, first, last = 0, None, -1
+    while True:
+        rows = db.execute("SELECT id FROM source WHERE id > ? ORDER BY id LIMIT 32768", (last,)).fetchall()
+        if not rows:
+            return count, first, last if count else None, digest.hexdigest()
+        if first is None:
+            first = rows[0][0]
+        last = rows[-1][0]
+        count += len(rows)
+        digest.update("".join(f"{row[0]}\n" for row in rows).encode("ascii"))
+
+
+def measure_database(database: Path) -> dict:
+    """Read one bounded file sequentially, then run the identical census queries in RAM.
+
+    A shared SQLite read transaction prevents changes to the main file in rollback
+    journal modes. A WAL or unsupported mode uses SQLite's native backup API.
+    https://www.sqlite.org/lockingv3.html and https://www.sqlite.org/backup.html
+    """
+    started = time.perf_counter()
+    uri = database.resolve().as_uri() + "?mode=ro"
+    with closing(sqlite3.connect(uri, uri=True, timeout=90)) as disk, closing(sqlite3.connect(":memory:")) as memory:
+        disk.execute("BEGIN")
+        disk.execute("SELECT rootpage FROM sqlite_schema LIMIT 1").fetchone()
+        size = database.stat().st_size
+        journal = disk.execute("PRAGMA journal_mode").fetchone()[0]
+        source_hash = None
+        if size > MAX_RAM_FILE or not hasattr(memory, "deserialize"):
+            mode, view = "direct_sqlite", disk
+        elif journal in {"delete", "truncate", "persist"}:
+            mode, view = "sequential_ram", memory
+            image = bytearray(size)
+            position = 0
+            with database.open("rb", buffering=0) as source:
+                while position < size:
+                    got = source.readinto(memoryview(image)[position:position + BLOCK_BYTES])
+                    if not got:
+                        raise EOFError(f"Incomplete locked SQLite image: {database.name}")
+                    position += got
+            disk.rollback()
+            source_hash = hashlib.sha256(image).hexdigest()
+            memory.deserialize(image)
+            del image
+        else:
+            mode, view = "sqlite_backup_ram", memory
+            disk.backup(memory, pages=4096)
+            disk.rollback()
+        ready = time.perf_counter()
+        count, first, last, digest = read_ids(view)
+        aliases = view.execute("SELECT COUNT(*) FROM redirects").fetchone()[0]
+    return {"canonical_ids": count, "redirects": aliases, "observed_canonical_range_inclusive": [first, last],
+            "staged_sql_id_sha256": digest, "source_sqlite_sha256": source_hash, "source_sqlite_bytes": size,
+            "io_mode": mode, "prepare_seconds": ready - started, "sql_seconds": time.perf_counter() - ready}
+
+
+def census(root: Path, *, refresh: bool = False, progress: bool = False) -> dict:
+    """Reconcile source-ordered XML identity, SQLite identity and publisher ranges."""
+    ledger_path = result_dir(root) / "source-manifest.json"
+    ledger_bytes = ledger_path.read_bytes()
+    ledger = json.loads(ledger_bytes)
+    inputs = sorted((r for r in ledger["inputs"] if r["kind"] == "xml"), key=lambda r: part_number(r["file"]))
+    if not inputs:
+        raise ValueError("The source ledger has no XML inputs")
+    checkpoints = stage_dir(root) / "census"
+    checkpoints.mkdir(parents=True, exist_ok=True)
+    if progress:
+        (root / "logs").mkdir(exist_ok=True)
+    parts = []
+    previous_bound, previous_id = -1, -1
+    for item in inputs:
+        name = item["file"]
+        match = re.search(r"-p(\d+)p(\d+)\.xml\.bz2$", name)
+        if not match or item["sha256"] != item["publisher_sha256"]:
+            raise ValueError(f"Invalid XML source evidence: {name}")
+        low, high = map(int, match.groups())
+        if low <= previous_bound or high < low:
+            raise ValueError(f"Overlapping publisher ranges: {name}")
+        database = stage_dir(root) / "xml" / part_name(low)
+        source = json.loads(database.with_suffix(".json").read_text(encoding="utf-8"))
+        file_stat = database.stat()
+        checkpoint = checkpoints / database.with_suffix(".json").name
+        fingerprint = dict(file=name, publisher_sha256=item["publisher_sha256"], source_id_sha256=source["source_id_sha256"],
+                           sqlite_bytes=file_stat.st_size, sqlite_mtime_ns=file_stat.st_mtime_ns)
+        previous = json.loads(checkpoint.read_text(encoding="utf-8")) if checkpoint.exists() and not refresh else {}
+        checked = previous.get("measurement") if previous.get("identity") == fingerprint else None
+        if checked is None:
+            checked = measure_database(database)
+        count, aliases, digest = checked["canonical_ids"], checked["redirects"], checked["staged_sql_id_sha256"]
+        first, last = checked["observed_canonical_range_inclusive"]
+        if source["input"] != name or (count, aliases, digest) != (source["articles"], source["redirects"], source["source_id_sha256"]):
+            raise ValueError(f"Staged SQL identity differs from authoritative XML enumeration: {name}")
+        if count + aliases != source["namespace_zero"] or source["future_revisions"]:
+            raise ValueError(f"XML eligibility or revision cutoff discrepancy: {name}")
+        if count and not (previous_id < first and low <= first <= last <= high):
+            raise ValueError(f"Observed IDs overlap or exceed the publisher range: {name}")
+        previous_bound = high
+        if count:
+            previous_id = last
+        atomic_json(checkpoint, {"identity": fingerprint, "measurement": checked})
+        if progress:
+            line = json.dumps(dict(at=now(), partition=database.name, checked=len(parts)+1, total=len(inputs),
+                                   canonical_ids=count, prepare_seconds=checked["prepare_seconds"], sql_seconds=checked["sql_seconds"]))
+            with (root / "logs/corpus-census.jsonl").open("a",encoding="utf-8") as report:
+                report.write(line + "\n")
+            print(line, flush=True)
+        parts.append({"source_file": name, "source_url": item["url"], "publisher_sha256": item["publisher_sha256"],
+                      "publisher_range_inclusive": [low, high], "observed_canonical_range_inclusive": [first, last],
+                      "canonical_ids": count, "redirects": aliases, "future_revisions": source["future_revisions"],
+                      "source_id_sha256": source["source_id_sha256"], "staged_sql_id_sha256": digest,
+                      "source_sqlite_bytes": checked["source_sqlite_bytes"], "source_sqlite_sha256": checked["source_sqlite_sha256"]})
+    canonical = sum(r["canonical_ids"] for r in parts)
+    aliases = sum(r["redirects"] for r in parts)
+    return {"snapshot": ledger["snapshot"], "cutoff_utc": ledger["cutoff_utc"], "checked_utc": now(),
+            "scope": "English Wikipedia namespace 0. Canonical IDs include disambiguation and other navigation pages. Redirects are counted separately.",
+            "canonical_ids": canonical, "redirects": aliases, "namespace_zero": canonical + aliases,
+            "future_revisions": sum(r["future_revisions"] for r in parts), "partition_count": len(parts),
+            "source_id_digest_format": "SHA-256 over the ascending decimal canonical page IDs, with one ASCII newline after each ID.",
+            "disjoint_ranges_verified": True, "all_source_and_sql_digests_match": True,
+            "xml_checksum_manifest_url": ledger["xml_manifest"], "source_manifest_sha256": hashlib.sha256(ledger_bytes).hexdigest(),
+            "reproduce": "uv run python src/knowledge_atlas/corpus_census.py --root <corpus-data-directory>", "parts": parts}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
+    parser.add_argument("--output", type=Path, default=Path("results/xml-census.json"))
+    parser.add_argument("--refresh", action="store_true", help="Independently reread partitions that already have verified checkpoints")
+    args = parser.parse_args()
+    receipt = census(args.root, refresh=args.refresh, progress=True)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    atomic_json(args.output, receipt)
+    print(json.dumps({key: receipt[key] for key in ("partition_count", "canonical_ids", "redirects", "future_revisions", "disjoint_ranges_verified")}))

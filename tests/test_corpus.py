@@ -8,6 +8,7 @@ import sqlite3
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from contextlib import closing
 from pathlib import Path
 
@@ -16,9 +17,54 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from knowledge_atlas import corpus, corpus_classify as classify, corpus_text as content, corpus_navigation as navigation
 from knowledge_atlas.corpus_navigation_observation import measure
 from knowledge_atlas.corpus_local_stage import stage_verified
+from knowledge_atlas.corpus_census import census, measure_database
 
 
 class CorpusTests(unittest.TestCase):
+    def test_census_replays_xml_ids_redirects_and_partition_bounds(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            (root / "stage/xml").mkdir(parents=True)
+            (root / "derived/corpus").mkdir(parents=True)
+            inputs = []
+            for low, high, ids in [(2, 9, [2, 7]), (11, 20, [11])]:
+                name = f"enwiki-2026-11-01-p{low}p{high}.xml.bz2"
+                inputs.append(dict(kind="xml", file=name, sha256="a" * 64, publisher_sha256="a" * 64, url="https://example.invalid/" + name))
+                database = root / "stage/xml" / corpus.part_name(low)
+                with closing(sqlite3.connect(database)) as db:
+                    db.execute("CREATE TABLE source(id INTEGER PRIMARY KEY)")
+                    db.execute("CREATE TABLE redirects(title TEXT PRIMARY KEY)")
+                    db.executemany("INSERT INTO source VALUES (?)", ((i,) for i in ids))
+                    db.execute("INSERT INTO redirects VALUES ('Alias')")
+                    db.commit()
+                stamp = dict(input=name, articles=len(ids), redirects=1, namespace_zero=len(ids) + 1, future_revisions=0, source_id_sha256=corpus.id_digest(ids))
+                database.with_suffix(".json").write_text(json.dumps(stamp))
+            (root / "derived/corpus/source-manifest.json").write_text(json.dumps(dict(inputs=inputs, snapshot="2026-11-01", cutoff_utc=corpus.CUTOFF, xml_manifest="https://example.invalid/SHA256SUMS")))
+            receipt = census(root)
+            self.assertEqual((receipt["canonical_ids"], receipt["redirects"], receipt["namespace_zero"]), (3, 2, 5))
+            self.assertEqual(receipt["parts"][0]["observed_canonical_range_inclusive"], [2, 7])
+            (root / "stage/census" / database.with_suffix(".json").name).unlink()
+            with patch("knowledge_atlas.corpus_census.measure_database", wraps=measure_database) as measured:
+                self.assertEqual(census(root)["canonical_ids"], 3)
+                self.assertEqual([call.args[0] for call in measured.call_args_list], [database])
+            stamp["source_id_sha256"] = "0" * 64
+            database.with_suffix(".json").write_text(json.dumps(stamp))
+            with self.assertRaisesRegex(ValueError, "identity differs"):
+                census(root)
+
+    def test_census_reads_the_committed_wal_view(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            database = Path(scratch) / "source.sqlite"
+            with closing(sqlite3.connect(database)) as writer:
+                writer.execute("PRAGMA journal_mode=WAL")
+                writer.execute("CREATE TABLE source(id INTEGER PRIMARY KEY)")
+                writer.execute("CREATE TABLE redirects(title TEXT PRIMARY KEY)")
+                writer.execute("INSERT INTO source VALUES (9)")
+                writer.commit()
+                result = measure_database(database)
+            self.assertEqual(result["io_mode"], "sqlite_backup_ram")
+            self.assertEqual(result["staged_sql_id_sha256"], hashlib.sha256(b"9\n").hexdigest())
+
     @unittest.skipUnless(os.name == "nt", "The live edition uses Windows' no-overwrite directory rename")
     def test_local_stage_adopts_complete_output_once_and_preserves_existing_owner(self):
         with tempfile.TemporaryDirectory() as scratch:

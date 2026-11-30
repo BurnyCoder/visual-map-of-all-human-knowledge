@@ -9,10 +9,14 @@ const methods={combined:'Outlines, links and topics',topicOnly:'Wikimedia topics
 function sourceProgress(info) {
   if(!info)return '<p>The next build checkpoint will report the source inventory.</p>';
   const share=info.input_bytes?info.acquired_bytes/info.input_bytes:0;
+  const parsed=(count,total)=>Number.isFinite(total)?`${countLabel(count)} / ${countLabel(total)}`:countLabel(count);
   return `<div class="measurement"><strong>${gb(info.acquired_bytes)} of ${gb(info.input_bytes)}</strong><span>Source download · ${percent(share)}</span>
     <progress max="1" value="${share}" aria-label="Source bytes acquired"></progress></div>
     <dl class="measure-pairs"><dt>Verified source files</dt><dd>${countLabel(info.verified_files)} / ${countLabel(info.files)}</dd>
+    <dt>Wikipedia XML files parsed</dt><dd>${parsed(info.staged_xml,info.xml_files)}</dd>
+    <dt>Search shards parsed</dt><dd>${parsed(info.staged_cirrus,info.cirrus_files)}</dd>
     <dt>Article IDs enumerated from XML</dt><dd>${countLabel(info.source_canonical_ids)}</dd>
+    ${Number.isFinite(info.source_redirects)?`<dt>Redirect titles enumerated from XML</dt><dd>${countLabel(info.source_redirects)}</dd>`:''}
     <dt>Article records with completed source checks</dt><dd>${countLabel(info.published_articles)}</dd></dl>`;
 }
 export function comparison(view,field) {

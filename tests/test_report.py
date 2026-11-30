@@ -1,0 +1,52 @@
+"""Exercise the populated report layout before or after the full data release."""
+from copy import deepcopy
+from datetime import date
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts import report_atlas as report
+
+
+def test_complete_report_fits_with_field_intervals_and_case_readings(tmp_path, monkeypatch):
+    # The saved editorial evidence supplies the unchanged lesson and protocol sections.
+    # The synthetic release summary and files live only inside this test.
+    evidence = report.Evidence(tmp_path)
+    evidence.full = deepcopy(evidence.preview)
+    evidence.full.update(complete=True, sourceComplete=True, sourceAuditPass=True)
+    large_count = 12_345_678
+    for key in ("expected", "card", "search", "browse", "tile", "allFourDestinations"):
+        evidence.full["coverage"][key] = large_count
+    evidence.full["coverage"]["revisionPairs"] = {"verified": True}
+    for key in ("revisionMatches", "renderedIntroductions", "xmlIntroductions", "missingSourceIntroductions",
+                "fallbackIntroductions", "referenceOnlyIntroductions", "disambiguations", "uncertainPlacements",
+                "aliasesResolved", "aliasesUnresolved", "modelExcludedDisambiguations", "disambiguationsWithStoredTopics"):
+        evidence.full["counts"][key] = large_count
+    evidence.census = {"canonical_ids": large_count, "redirects": large_count}
+    evidence.http = {**evidence.http, "complete": False, "inventory": len(evidence.catalog["articles"])}
+    assert f"public preview contains **{evidence.http['inventory']:,}" in evidence.dataset_edition()
+    evidence.http.update(complete=True, version=evidence.full["version"], inventory=large_count)
+    assert f"title index resolves {large_count:,} redirects" in evidence.dataset_edition()
+    rates = dict.fromkeys(report.METHODS, 0.5)
+    bands = {method: [0.49, 0.51] for method in rates}
+    fields = {p["field"]: {"n": 9999, **rates, "agreement95": bands, "pairedDifference95": [-0.01, 0.01]}
+              for p in evidence.ref["sources"]}
+    evidence.placement = dict(n=9999, macro=rates, macro95=bands, pageWeighted=rates, perField=fields,
+                              combinedMinusTopicOnly=0, pairedDifference95=[-0.01, 0.01], decision="inconclusive",
+                              exclusions={"layout seed": 11111, "unresolved title": 11111})
+    evidence.audit = {key: {"eligible": large_count, "cases": [{}] * 30} for key in ("lowLink", "multiDomain")}
+    source = "https://example.org/layout-test"
+    text = "A synthetic example exercises line wrapping for population counts, field names and judgments. "
+    cases = [dict(id=i, judgment=judgment, title="Lengthy example title for a layout check", stratum="lowLink",
+                  domain="reference", source=source, evidence=text * 3)
+             for i, judgment in enumerate(("misplaced", "insufficient-evidence", "supported"))]
+    strata = {key: dict(sampled=30, judgments={}, unsupportedRelations=0, missingSources=0) for key in evidence.audit}
+    evidence.review = {"cases": cases, "strata": strata}
+    monkeypatch.setattr(evidence, "placement_examples", lambda: [(text * 2, source)] * 2)
+    monkeypatch.setattr(report, "REPORTS", tmp_path / "reports")
+    monkeypatch.setattr(report, "FIGURES", tmp_path / "figures")
+    rendered = report.build_markdown(evidence, date(2026, 11, 30))
+    figures = report.save_figures(evidence)
+    assert "Whiskers" in (report.FIGURES / "placement.svg").read_text(encoding="utf-8")
+    assert "Mean across fields (95% interval)" in rendered[0]
+    assert report.build_paper(evidence, date(2026, 11, 30), figures, rendered) >= 9

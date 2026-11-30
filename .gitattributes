@@ -1,0 +1,7 @@
+# These frozen inputs are hashed byte-for-byte in release and evaluation receipts.
+docs/vital-crosswalk.json text eol=lf
+src/knowledge_atlas/*.py text eol=lf
+results/source-manifest.json -text diff
+results/xml-census.json -text diff
+results/navigation-exact-manifest.json -text diff
+*.pdf binary

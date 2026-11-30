@@ -30,6 +30,8 @@ SNAPSHOT = "2026-11-01"
 DATA_HOME = DEFAULT_ROOT
 SOURCE_COUNTS = {"revisionMatches":"revision_matched","renderedIntroductions":"rendered_leads",
                  "missingSourceIntroductions":"missing_leads","disambiguations":"disambiguations"}
+NAVIGATION_RECEIPT = ("publisher_navigation_checked","navigation_exact_set_verified","navigation_expected_count",
+                      "navigation_emitted_count","navigation_expected_pairs_sha256","navigation_emitted_pairs_sha256")
 
 
 def file_hash(path):
@@ -38,8 +40,12 @@ def file_hash(path):
 
 
 def publisher_ready(source):
-    """Official inventories complete the revision-matched navigation pass before packaging."""
-    return bool(source.get("complete")) and source.get("publisher_navigation_checked") is True
+    """Start the official build after all partitions certify their exact navigation ID/revision sets."""
+    parts = source.get("parts",[])
+    return (bool(source.get("complete")) and len(parts)==source.get("expected_parts")
+            and source.get("publisher_navigation_checked") is True and source.get("navigation_exact_set_verified") is True
+            and all(part.get("publisher_navigation_checked") is True and part.get("navigation_exact_set_verified") is True
+                    for part in parts))
 
 
 def source_inventory(corpus):
@@ -76,13 +82,14 @@ def release_identity(source, parts, territories, catalog, outlines, work, maximu
         cache[str(path)] = {"stamp": stamp, "sha256": digest}
         inputs.append([path.name, digest, info.get("source_id_sha256"), info.get("sql_id_sha256"),
                        info.get("articles"), info.get("source_audit_pass"),
-                       {key:info[key] for key in SOURCE_COUNTS.values() if key in info}])
+                       {key:info[key] for key in (*SOURCE_COUNTS.values(),*NAVIGATION_RECEIPT) if key in info}])
     write_json(cache_path, cache)
     names = ("pack.py","pack_audit.py","pack_catalog.py","pack_families.py","pack_geometry.py","pack_store.py","pack_tiles.py",
              "corpus_classify.py","corpus_text.py")
     files = [Path(__file__).parent / name for name in names]
     fingerprint = {"format": 1, "snapshot": SNAPSHOT, "sourceComplete": bool(source.get("complete")),
                    "publisherNavigationChecked": source.get("publisher_navigation_checked"),
+                   "navigationExactSetVerified": source.get("navigation_exact_set_verified"),
                    "sources": inputs, "territories": file_hash(territories), "maxZoom": maximum,
                    "editorial": file_hash(catalog) if catalog and catalog.exists() else None,
                    "outlines": file_hash(outlines) if outlines.exists() else None,
@@ -215,6 +222,7 @@ def build_release(corpus, territories, output, work, *, max_zoom=10, catalog=Non
         manifest = {"format": 1, "snapshot": SNAPSHOT, "version": version, "dataRoot": relative,
                     "sourceComplete": bool(source.get("complete")), "sourceAuditPass": source_pass,
                     "publisherNavigationChecked": source.get("publisher_navigation_checked"),
+                    "navigationExactSetVerified": source.get("navigation_exact_set_verified"),
                     "complete": bool(source.get("complete")) and source_pass and coverage["artifactPass"],
                     "counts": counts,
                     "buckets": {**state["buckets"],"families":family_buckets}, "linkedFamilies":linked_families,
