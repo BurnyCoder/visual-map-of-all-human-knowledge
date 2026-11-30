@@ -55,7 +55,7 @@ export const LESSONS = [
     'These scalar keys and values are chosen for explanation. The observed change is a direct intervention in this example.', [['Vaswani et al. · section 3.2','https://arxiv.org/abs/1706.03762']]),
   lesson('gettier', 'philosophy', 'A belief true by chance', 'Gettier problem',
     'When a reliable-looking clock gives the right time by chance, what does its reader know?',
-    'A visitor sees a clock showing two. Change the clock’s mechanism and the actual time, then inspect belief, truth, and evidence.',
+    'A visitor reads a familiar clock with no visible sign of failure. Change its mechanism and the actual time, then inspect belief, truth, and evidence.',
     'The stopped-clock case, an earlier example associated with Bertrand Russell, illustrates the role of epistemic luck in discussions of justified true belief. Justification depends on what the visitor can reasonably infer from the appearance of the clock.',
     'The judgment about knowledge is a philosophical interpretation. The cases expose assumptions that rival analyses of knowledge treat differently.', [['Stanford Encyclopedia of Philosophy · analysis of knowledge','https://plato.stanford.edu/entries/knowledge-analysis/']]),
   lesson('syllogism', 'philosophy', 'Looking for a counterexample', 'Syllogism',
