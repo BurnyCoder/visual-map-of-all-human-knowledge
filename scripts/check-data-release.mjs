@@ -78,9 +78,31 @@ for (const {query,kind,expectedId} of probes) {
     featurePoint:expectedPoint,extent:layer.extent,source:card.source});
 }
 const manifest=api.manifest;
+const familyCases=[];
+if (manifest.linkedFamilies?.length) {
+  const chosen=new Map();
+  const weave=manifest.linkedFamilies.find(f=>f.path.join("/")==="subject/culture/Textile arts/Weaving");
+  if (weave?.count) chosen.set("weaving",weave);
+  for (const entry of manifest.linkedFamilies) {
+    if (entry.path[0]==="route" && entry.count && !chosen.has(entry.path[1])) chosen.set(entry.path[1],entry);
+  }
+  for (const {path:familyPath,bucket,count} of chosen.values()) {
+    const listing=await api.family(bucket);
+    const item=listing.items[0];
+    if (!item || listing.total!==count) throw new Error(`Unavailable live family ${familyPath.join("/")}`);
+    const linking=await api.article(item.id),member=await api.article(item.memberId);
+    const resolution=await api.search(item.matched);
+    if (linking?.rev!==item.rev || linking.title!==item.title || !linking.links.includes(item.matched) ||
+        member?.title!==item.member || !resolution.some(hit=>hit.id===item.memberId)) {
+      throw new Error(`Public family link evidence does not match the source and target cards for ${item.title}`);
+    }
+    familyCases.push({path:familyPath,id:item.id,title:item.title,revision:item.rev,
+      matched:item.matched,memberId:item.memberId,member:item.member,source:linking.source});
+  }
+}
 const record={checkedAt:new Date().toISOString(),origin,base:pointer.url,version:manifest.version,
               snapshot:manifest.snapshot,complete:manifest.complete,inventory:manifest.counts.articles,
-              cases,rangeCount:ranges.length,ranges};
+              cases,familyCases,rangeCount:ranges.length,ranges};
 await fs.mkdir(path.dirname(out),{recursive:true});
 await fs.writeFile(out,JSON.stringify(record,null,2)+"\n");
-console.log(`Verified ${cases.length} public search/card/tile paths and ${ranges.length} CORS range responses · ${out}`);
+console.log(`Verified ${cases.length} public search/card/tile paths, ${familyCases.length} family links and ${ranges.length} CORS range responses · ${out}`);

@@ -1,10 +1,11 @@
 {
   "format": 1,
   "snapshot": "2026-11-01",
-  "version": "a7767ab1fb75d96185d2",
-  "dataRoot": "versions/a7767ab1fb75d96185d2/",
+  "version": "8bd3adcea7706c4eb811",
+  "dataRoot": "versions/8bd3adcea7706c4eb811/",
   "sourceComplete": false,
   "sourceAuditPass": false,
+  "publisherNavigationChecked": null,
   "complete": false,
   "counts": {
     "articles": 334,
@@ -12,7 +13,9 @@
     "anchors": 334,
     "aliasesResolved": 9,
     "aliasesUnresolved": 0,
-    "fallbackIntroductions": 0
+    "fallbackIntroductions": 0,
+    "referenceOnlyIntroductions": 0,
+    "uncertainPlacements": 0
   },
   "buckets": {
     "cards": {
@@ -90,8 +93,1249 @@
       "religion": 15,
       "society": 31,
       "technology": 38
+    },
+    "families": {
+      "f-093e2bf7ef548c95c00c": 17,
+      "f-098a0d89d1415c51d36f": 19,
+      "f-09a78e4e4e8de6194351": 4,
+      "f-0c97da862d23217e86f7": 3,
+      "f-0d8934e79932c0016ede": 7,
+      "f-0e0f463df6c66098a8e0": 2,
+      "f-0fc4d3b20c282dc3125e": 7,
+      "f-14274b1c984fef02dbf7": 16,
+      "f-148c634b206af22f1ca1": 13,
+      "f-157a6d98d2f152dae58b": 7,
+      "f-1786e30b66f69738eafb": 5,
+      "f-18c9d993f37df6aa14b4": 4,
+      "f-1995da493cff749b8d40": 1,
+      "f-1a8bb889bf7105eaacb0": 14,
+      "f-1b136c139f0dc6ee1655": 3,
+      "f-1b2245679c8c773d4b08": 3,
+      "f-1b99a88094e10e4ac623": 7,
+      "f-1de192833e491f3b5567": 2,
+      "f-21b1a857b9b8af108a4c": 2,
+      "f-230905af0b344f44a302": 5,
+      "f-2404f380256871f22449": 1,
+      "f-2464642f92134de6b9b5": 7,
+      "f-2479740bbafc68633a4b": 4,
+      "f-30b8cc0ab6ff4025ea0e": 7,
+      "f-318ff388aff500726231": 2,
+      "f-327bc0cd732060ee9694": 1,
+      "f-34dab3d41e84aabab480": 2,
+      "f-3625a1d8a2609d9ae9d4": 1,
+      "f-3a16c11eb15539469045": 6,
+      "f-3d53cb0e29a854a0b2bf": 2,
+      "f-3f3609ac2060601eada4": 13,
+      "f-43d5a1b12ee0f5f83732": 1,
+      "f-463324591cf6a1e14a86": 8,
+      "f-465debc2f811a6a505aa": 1,
+      "f-4668d625c41b6b94702b": 1,
+      "f-475c363d4ab7dfe2a431": 3,
+      "f-4ac6104337633fbdb404": 1,
+      "f-51cc9c2299c2792210d4": 2,
+      "f-52bcd6c82e770f491b5f": 8,
+      "f-54bef3d9a614862f5ead": 20,
+      "f-5bc5ebb654e9291f07c9": 19,
+      "f-635174912137f12d536c": 2,
+      "f-65d741143c29158ada1f": 1,
+      "f-6609dafd98c66ba9b85e": 1,
+      "f-661d8e77c0b74bf03124": 5,
+      "f-668002990996e1b652c1": 10,
+      "f-6a086b09d65f30b6b5f1": 2,
+      "f-6b49647a04f8d755ffdc": 4,
+      "f-6c5e789a61b9a90f0546": 7,
+      "f-6cb0a5485f5e0c79f731": 8,
+      "f-710f1b15b8294addc49a": 3,
+      "f-7158e034972a21e565e7": 2,
+      "f-721ba747eeb2104f474c": 2,
+      "f-757e893b3c9d61bd4dab": 5,
+      "f-7588c9fdf1dfbe0e73db": 4,
+      "f-7e778ee0543eaa46bcca": 13,
+      "f-801e6fb545f00b84c8e0": 5,
+      "f-82937178d0f1988ff4b7": 2,
+      "f-84333a0973d076cf52f3": 2,
+      "f-859035222ae5320d35ca": 1,
+      "f-865949d401ae925ec097": 6,
+      "f-8b00e2acdc157e0d5f2f": 3,
+      "f-8f25693f5b8925d8c499": 7,
+      "f-9134deb2af8a772c1435": 4,
+      "f-91c455f9f7f98fbc15d0": 1,
+      "f-94b946016fadbd406742": 3,
+      "f-94c6a6085d82ede88341": 2,
+      "f-957d54df75008d1b9328": 2,
+      "f-95d6a4e8629232bf8965": 4,
+      "f-968f9d0fbce9f87016d3": 12,
+      "f-975a55e293c2f78250ca": 2,
+      "f-9b2286435060c46e11ca": 11,
+      "f-9d2640f12a4d9a8c1c5d": 2,
+      "f-a6b1cd480cd08aedbc8e": 8,
+      "f-a846d53c8ac24483cf3d": 4,
+      "f-acbfc6f046fed185bad2": 1,
+      "f-b111e70bd2ca14200ad4": 1,
+      "f-b4f0445d14782616a620": 8,
+      "f-c1a709291f927c8d7517": 1,
+      "f-c3afe73d21f4ba99be9b": 1,
+      "f-c5ae24d4b3581d6f939d": 3,
+      "f-c85684ef6f37465ce6be": 1,
+      "f-ca3804ca5f45f97d5500": 10,
+      "f-cf27960d37f857c01142": 1,
+      "f-d33106988d118c98e074": 7,
+      "f-d8eea2be0d4adae1775b": 5,
+      "f-dbd43ecc4d68175fba20": 28,
+      "f-dc70454aac75df79a0e8": 7,
+      "f-e04fd817ede227dc56f5": 6,
+      "f-e7d88bf419ac4196aade": 6,
+      "f-ed9f375526feba58671e": 13,
+      "f-f1107fde9ff60a69263d": 1,
+      "f-f282489d46a62ebb8b87": 4,
+      "f-f4ed85c6d2d5c57fc6c3": 1,
+      "f-f5fe3726e14dad3baf0c": 11,
+      "f-fa758c9419ef4223f208": 2,
+      "f-fc260cfc7de7313b07ad": 6
     }
   },
+  "linkedFamilies": [
+    {
+      "path": [
+        "route",
+        "ai",
+        "Evaluation",
+        "Generalization"
+      ],
+      "bucket": "f-8dcb4f1a513babaa0daf",
+      "count": 0
+    },
+    {
+      "path": [
+        "route",
+        "ai",
+        "Evaluation",
+        "Uncertainty"
+      ],
+      "bucket": "f-2404f380256871f22449",
+      "count": 1
+    },
+    {
+      "path": [
+        "route",
+        "ai",
+        "Learning algorithms",
+        "Decisions"
+      ],
+      "bucket": "f-475c363d4ab7dfe2a431",
+      "count": 3
+    },
+    {
+      "path": [
+        "route",
+        "ai",
+        "Learning algorithms",
+        "Optimization"
+      ],
+      "bucket": "f-668002990996e1b652c1",
+      "count": 10
+    },
+    {
+      "path": [
+        "route",
+        "ai",
+        "Neural representations",
+        "Attention"
+      ],
+      "bucket": "f-865949d401ae925ec097",
+      "count": 6
+    },
+    {
+      "path": [
+        "route",
+        "ai",
+        "Neural representations",
+        "Representation"
+      ],
+      "bucket": "f-43d5a1b12ee0f5f83732",
+      "count": 1
+    },
+    {
+      "path": [
+        "route",
+        "ai",
+        "Search and planning",
+        "Heuristic search"
+      ],
+      "bucket": "f-1995da493cff749b8d40",
+      "count": 1
+    },
+    {
+      "path": [
+        "route",
+        "ai",
+        "Search and planning",
+        "Symbolic systems"
+      ],
+      "bucket": "f-4d13dfd9369962ac0b0f",
+      "count": 0
+    },
+    {
+      "path": [
+        "route",
+        "futurology",
+        "Forecasting",
+        "Judgment"
+      ],
+      "bucket": "f-f282489d46a62ebb8b87",
+      "count": 4
+    },
+    {
+      "path": [
+        "route",
+        "futurology",
+        "Forecasting",
+        "Scoring"
+      ],
+      "bucket": "f-b111e70bd2ca14200ad4",
+      "count": 1
+    },
+    {
+      "path": [
+        "route",
+        "futurology",
+        "Foresight",
+        "Methods"
+      ],
+      "bucket": "f-bba4a0c799796e840492",
+      "count": 0
+    },
+    {
+      "path": [
+        "route",
+        "futurology",
+        "Foresight",
+        "Society"
+      ],
+      "bucket": "f-f97a0ef27d6621be9e5b",
+      "count": 0
+    },
+    {
+      "path": [
+        "route",
+        "futurology",
+        "Long horizons",
+        "Climate and energy"
+      ],
+      "bucket": "f-e3d44fcc525b6e057716",
+      "count": 0
+    },
+    {
+      "path": [
+        "route",
+        "futurology",
+        "Long horizons",
+        "Space"
+      ],
+      "bucket": "f-6a086b09d65f30b6b5f1",
+      "count": 2
+    },
+    {
+      "path": [
+        "route",
+        "intelligence",
+        "Memory and learning",
+        "Learning signals"
+      ],
+      "bucket": "f-710f1b15b8294addc49a",
+      "count": 3
+    },
+    {
+      "path": [
+        "route",
+        "intelligence",
+        "Memory and learning",
+        "Memory systems"
+      ],
+      "bucket": "f-1b136c139f0dc6ee1655",
+      "count": 3
+    },
+    {
+      "path": [
+        "route",
+        "intelligence",
+        "Minds and machines",
+        "Mechanisms"
+      ],
+      "bucket": "f-8f25693f5b8925d8c499",
+      "count": 7
+    },
+    {
+      "path": [
+        "route",
+        "intelligence",
+        "Perception and attention",
+        "Cognitive control"
+      ],
+      "bucket": "f-2479740bbafc68633a4b",
+      "count": 4
+    },
+    {
+      "path": [
+        "route",
+        "intelligence",
+        "Perception and attention",
+        "Perception"
+      ],
+      "bucket": "f-1b99a88094e10e4ac623",
+      "count": 7
+    },
+    {
+      "path": [
+        "route",
+        "intelligence",
+        "Reasoning and transfer",
+        "Language"
+      ],
+      "bucket": "f-cf27960d37f857c01142",
+      "count": 1
+    },
+    {
+      "path": [
+        "route",
+        "intelligence",
+        "Reasoning and transfer",
+        "Reasoning"
+      ],
+      "bucket": "f-9b2286435060c46e11ca",
+      "count": 11
+    },
+    {
+      "path": [
+        "route",
+        "mathematics",
+        "Analysis and equations",
+        "Fluids"
+      ],
+      "bucket": "f-95d6a4e8629232bf8965",
+      "count": 4
+    },
+    {
+      "path": [
+        "route",
+        "mathematics",
+        "Analysis and equations",
+        "Frequencies"
+      ],
+      "bucket": "f-465debc2f811a6a505aa",
+      "count": 1
+    },
+    {
+      "path": [
+        "route",
+        "mathematics",
+        "Foundations and algebra",
+        "Algebra"
+      ],
+      "bucket": "f-1786e30b66f69738eafb",
+      "count": 5
+    },
+    {
+      "path": [
+        "route",
+        "mathematics",
+        "Foundations and algebra",
+        "Foundations"
+      ],
+      "bucket": "f-1b2245679c8c773d4b08",
+      "count": 3
+    },
+    {
+      "path": [
+        "route",
+        "mathematics",
+        "Probability and computation",
+        "Computation"
+      ],
+      "bucket": "f-4668d625c41b6b94702b",
+      "count": 1
+    },
+    {
+      "path": [
+        "route",
+        "mathematics",
+        "Probability and computation",
+        "Probability"
+      ],
+      "bucket": "f-968f9d0fbce9f87016d3",
+      "count": 12
+    },
+    {
+      "path": [
+        "route",
+        "mathematics",
+        "Shape and topology",
+        "Geometry"
+      ],
+      "bucket": "f-157a6d98d2f152dae58b",
+      "count": 7
+    },
+    {
+      "path": [
+        "route",
+        "mathematics",
+        "Shape and topology",
+        "Invariants"
+      ],
+      "bucket": "f-c3afe73d21f4ba99be9b",
+      "count": 1
+    },
+    {
+      "path": [
+        "route",
+        "philosophy",
+        "Knowing and being",
+        "Knowledge"
+      ],
+      "bucket": "f-757e893b3c9d61bd4dab",
+      "count": 5
+    },
+    {
+      "path": [
+        "route",
+        "philosophy",
+        "Knowing and being",
+        "Reality"
+      ],
+      "bucket": "f-7e778ee0543eaa46bcca",
+      "count": 13
+    },
+    {
+      "path": [
+        "route",
+        "philosophy",
+        "Logic and value",
+        "Inference"
+      ],
+      "bucket": "f-463324591cf6a1e14a86",
+      "count": 8
+    },
+    {
+      "path": [
+        "route",
+        "philosophy",
+        "Logic and value",
+        "Value"
+      ],
+      "bucket": "f-b4f0445d14782616a620",
+      "count": 8
+    },
+    {
+      "path": [
+        "route",
+        "philosophy",
+        "Society and inquiry",
+        "Justice"
+      ],
+      "bucket": "f-82937178d0f1988ff4b7",
+      "count": 2
+    },
+    {
+      "path": [
+        "route",
+        "philosophy",
+        "Society and inquiry",
+        "Understanding minds"
+      ],
+      "bucket": "f-94b946016fadbd406742",
+      "count": 3
+    },
+    {
+      "path": [
+        "route",
+        "philosophy",
+        "World traditions",
+        "Debates"
+      ],
+      "bucket": "f-975a55e293c2f78250ca",
+      "count": 2
+    },
+    {
+      "path": [
+        "route",
+        "physics",
+        "Heat and matter",
+        "Materials"
+      ],
+      "bucket": "f-65d741143c29158ada1f",
+      "count": 1
+    },
+    {
+      "path": [
+        "route",
+        "physics",
+        "Heat and matter",
+        "Thermal systems"
+      ],
+      "bucket": "f-661d8e77c0b74bf03124",
+      "count": 5
+    },
+    {
+      "path": [
+        "route",
+        "physics",
+        "Motion and fields",
+        "Forces and fields"
+      ],
+      "bucket": "f-dc70454aac75df79a0e8",
+      "count": 7
+    },
+    {
+      "path": [
+        "route",
+        "physics",
+        "Motion and fields",
+        "Orbits"
+      ],
+      "bucket": "f-1de192833e491f3b5567",
+      "count": 2
+    },
+    {
+      "path": [
+        "route",
+        "physics",
+        "Quantum physics",
+        "Experiments"
+      ],
+      "bucket": "f-a6b1cd480cd08aedbc8e",
+      "count": 8
+    },
+    {
+      "path": [
+        "route",
+        "physics",
+        "Quantum physics",
+        "Particles"
+      ],
+      "bucket": "f-a846d53c8ac24483cf3d",
+      "count": 4
+    },
+    {
+      "path": [
+        "route",
+        "physics",
+        "Relativity and space",
+        "Observations"
+      ],
+      "bucket": "f-24c2b783dacfed4e90dc",
+      "count": 0
+    },
+    {
+      "path": [
+        "route",
+        "physics",
+        "Relativity and space",
+        "Spacetime"
+      ],
+      "bucket": "f-0d8934e79932c0016ede",
+      "count": 7
+    },
+    {
+      "path": [
+        "route",
+        "stem",
+        "Earth and design",
+        "Earth systems"
+      ],
+      "bucket": "f-0c97da862d23217e86f7",
+      "count": 3
+    },
+    {
+      "path": [
+        "route",
+        "stem",
+        "Earth and design",
+        "Feedback"
+      ],
+      "bucket": "f-098a0d89d1415c51d36f",
+      "count": 19
+    },
+    {
+      "path": [
+        "route",
+        "stem",
+        "Mathematical models",
+        "Probability"
+      ],
+      "bucket": "f-acbfc6f046fed185bad2",
+      "count": 1
+    },
+    {
+      "path": [
+        "route",
+        "stem",
+        "Mathematical models",
+        "Waves"
+      ],
+      "bucket": "f-9134deb2af8a772c1435",
+      "count": 4
+    },
+    {
+      "path": [
+        "route",
+        "stem",
+        "Matter and life",
+        "Inheritance"
+      ],
+      "bucket": "f-3f3609ac2060601eada4",
+      "count": 13
+    },
+    {
+      "path": [
+        "route",
+        "stem",
+        "Matter and life",
+        "Molecular systems"
+      ],
+      "bucket": "f-6c5e789a61b9a90f0546",
+      "count": 7
+    },
+    {
+      "path": [
+        "route",
+        "stem",
+        "Scientific inquiry",
+        "Experiments"
+      ],
+      "bucket": "f-859035222ae5320d35ca",
+      "count": 1
+    },
+    {
+      "path": [
+        "route",
+        "stem",
+        "Scientific inquiry",
+        "Measurement"
+      ],
+      "bucket": "f-c5ae24d4b3581d6f939d",
+      "count": 3
+    },
+    {
+      "path": [
+        "subject",
+        "culture",
+        "Language and literature",
+        "Language"
+      ],
+      "bucket": "f-2464642f92134de6b9b5",
+      "count": 7
+    },
+    {
+      "path": [
+        "subject",
+        "culture",
+        "Language and literature",
+        "Written forms"
+      ],
+      "bucket": "f-fa758c9419ef4223f208",
+      "count": 2
+    },
+    {
+      "path": [
+        "subject",
+        "culture",
+        "Textile arts",
+        "Fiber crafts"
+      ],
+      "bucket": "f-21b1a857b9b8af108a4c",
+      "count": 2
+    },
+    {
+      "path": [
+        "subject",
+        "culture",
+        "Textile arts",
+        "Weaving"
+      ],
+      "bucket": "f-f1107fde9ff60a69263d",
+      "count": 1
+    },
+    {
+      "path": [
+        "subject",
+        "culture",
+        "Visual and performing arts",
+        "Image and space"
+      ],
+      "bucket": "f-6b49647a04f8d755ffdc",
+      "count": 4
+    },
+    {
+      "path": [
+        "subject",
+        "culture",
+        "Visual and performing arts",
+        "Performance"
+      ],
+      "bucket": "f-8b00e2acdc157e0d5f2f",
+      "count": 3
+    },
+    {
+      "path": [
+        "subject",
+        "geography",
+        "Human geography",
+        "Regions"
+      ],
+      "bucket": "f-5e7c39e457e69b6a4095",
+      "count": 0
+    },
+    {
+      "path": [
+        "subject",
+        "geography",
+        "Human geography",
+        "Settlement"
+      ],
+      "bucket": "f-6609dafd98c66ba9b85e",
+      "count": 1
+    },
+    {
+      "path": [
+        "subject",
+        "geography",
+        "Physical geography",
+        "Landforms"
+      ],
+      "bucket": "f-bb42c0be19659b62cab5",
+      "count": 0
+    },
+    {
+      "path": [
+        "subject",
+        "geography",
+        "Physical geography",
+        "Mapping"
+      ],
+      "bucket": "f-185798a2f8ab04d46233",
+      "count": 0
+    },
+    {
+      "path": [
+        "subject",
+        "health",
+        "Human biology",
+        "Body systems"
+      ],
+      "bucket": "f-e04fd817ede227dc56f5",
+      "count": 6
+    },
+    {
+      "path": [
+        "subject",
+        "health",
+        "Human biology",
+        "Health across life"
+      ],
+      "bucket": "f-c1a709291f927c8d7517",
+      "count": 1
+    },
+    {
+      "path": [
+        "subject",
+        "health",
+        "Population health",
+        "Care"
+      ],
+      "bucket": "f-d8eea2be0d4adae1775b",
+      "count": 5
+    },
+    {
+      "path": [
+        "subject",
+        "health",
+        "Population health",
+        "Evidence"
+      ],
+      "bucket": "f-05dd23eaca109f7a3624",
+      "count": 0
+    },
+    {
+      "path": [
+        "subject",
+        "history",
+        "Studying the past",
+        "Historical evidence"
+      ],
+      "bucket": "f-3a16c11eb15539469045",
+      "count": 6
+    },
+    {
+      "path": [
+        "subject",
+        "history",
+        "Studying the past",
+        "Time and chronology"
+      ],
+      "bucket": "f-91c455f9f7f98fbc15d0",
+      "count": 1
+    },
+    {
+      "path": [
+        "subject",
+        "history",
+        "World history",
+        "Historical change"
+      ],
+      "bucket": "f-62a6dbba68d41f1a1ef0",
+      "count": 0
+    },
+    {
+      "path": [
+        "subject",
+        "history",
+        "World history",
+        "Societies"
+      ],
+      "bucket": "f-e7d88bf419ac4196aade",
+      "count": 6
+    },
+    {
+      "path": [
+        "subject",
+        "human-activities",
+        "Food and agriculture",
+        "Growing food"
+      ],
+      "bucket": "f-0e0f463df6c66098a8e0",
+      "count": 2
+    },
+    {
+      "path": [
+        "subject",
+        "human-activities",
+        "Food and agriculture",
+        "Preparing food"
+      ],
+      "bucket": "f-49c536911ab4fb1c64cd",
+      "count": 0
+    },
+    {
+      "path": [
+        "subject",
+        "human-activities",
+        "Work and play",
+        "Craft"
+      ],
+      "bucket": "f-a6ddaec144193dd1dfab",
+      "count": 0
+    },
+    {
+      "path": [
+        "subject",
+        "human-activities",
+        "Work and play",
+        "Recreation"
+      ],
+      "bucket": "f-94c6a6085d82ede88341",
+      "count": 2
+    },
+    {
+      "path": [
+        "subject",
+        "mathematics",
+        "Algebra and number theory",
+        "Integers"
+      ],
+      "bucket": "f-9d2640f12a4d9a8c1c5d",
+      "count": 2
+    },
+    {
+      "path": [
+        "subject",
+        "mathematics",
+        "Algebra and number theory",
+        "Structure"
+      ],
+      "bucket": "f-f4ed85c6d2d5c57fc6c3",
+      "count": 1
+    },
+    {
+      "path": [
+        "subject",
+        "mathematics",
+        "Analysis and probability",
+        "Functions"
+      ],
+      "bucket": "f-fc260cfc7de7313b07ad",
+      "count": 6
+    },
+    {
+      "path": [
+        "subject",
+        "mathematics",
+        "Analysis and probability",
+        "Uncertainty"
+      ],
+      "bucket": "f-f5fe3726e14dad3baf0c",
+      "count": 11
+    },
+    {
+      "path": [
+        "subject",
+        "mathematics",
+        "Foundations",
+        "Logic and proof"
+      ],
+      "bucket": "f-34dab3d41e84aabab480",
+      "count": 2
+    },
+    {
+      "path": [
+        "subject",
+        "mathematics",
+        "Geometry and topology",
+        "Invariants"
+      ],
+      "bucket": "f-635174912137f12d536c",
+      "count": 2
+    },
+    {
+      "path": [
+        "subject",
+        "mathematics",
+        "Geometry and topology",
+        "Shape"
+      ],
+      "bucket": "f-30b8cc0ab6ff4025ea0e",
+      "count": 7
+    },
+    {
+      "path": [
+        "subject",
+        "nature",
+        "Earth sciences",
+        "Earth systems"
+      ],
+      "bucket": "f-3625a1d8a2609d9ae9d4",
+      "count": 1
+    },
+    {
+      "path": [
+        "subject",
+        "nature",
+        "Earth sciences",
+        "Geology"
+      ],
+      "bucket": "f-957d54df75008d1b9328",
+      "count": 2
+    },
+    {
+      "path": [
+        "subject",
+        "nature",
+        "Life sciences",
+        "Inheritance"
+      ],
+      "bucket": "f-7158e034972a21e565e7",
+      "count": 2
+    },
+    {
+      "path": [
+        "subject",
+        "nature",
+        "Life sciences",
+        "Organisms"
+      ],
+      "bucket": "f-1a8bb889bf7105eaacb0",
+      "count": 14
+    },
+    {
+      "path": [
+        "subject",
+        "nature",
+        "Physical sciences",
+        "Astronomy"
+      ],
+      "bucket": "f-6cb0a5485f5e0c79f731",
+      "count": 8
+    },
+    {
+      "path": [
+        "subject",
+        "nature",
+        "Physical sciences",
+        "Chemistry"
+      ],
+      "bucket": "f-0fc4d3b20c282dc3125e",
+      "count": 7
+    },
+    {
+      "path": [
+        "subject",
+        "nature",
+        "Physical sciences",
+        "Physics"
+      ],
+      "bucket": "f-dbd43ecc4d68175fba20",
+      "count": 28
+    },
+    {
+      "path": [
+        "subject",
+        "people",
+        "Mind and experience",
+        "Cognition"
+      ],
+      "bucket": "f-14274b1c984fef02dbf7",
+      "count": 16
+    },
+    {
+      "path": [
+        "subject",
+        "people",
+        "Mind and experience",
+        "Identity"
+      ],
+      "bucket": "f-318ff388aff500726231",
+      "count": 2
+    },
+    {
+      "path": [
+        "subject",
+        "people",
+        "The individual",
+        "Biography"
+      ],
+      "bucket": "f-c85684ef6f37465ce6be",
+      "count": 1
+    },
+    {
+      "path": [
+        "subject",
+        "people",
+        "The individual",
+        "Development"
+      ],
+      "bucket": "f-4c7b585335920b27631c",
+      "count": 0
+    },
+    {
+      "path": [
+        "subject",
+        "philosophy",
+        "Knowledge and reality",
+        "Epistemology"
+      ],
+      "bucket": "f-230905af0b344f44a302",
+      "count": 5
+    },
+    {
+      "path": [
+        "subject",
+        "philosophy",
+        "Knowledge and reality",
+        "Metaphysics"
+      ],
+      "bucket": "f-148c634b206af22f1ca1",
+      "count": 13
+    },
+    {
+      "path": [
+        "subject",
+        "philosophy",
+        "Philosophical traditions",
+        "Mind and science"
+      ],
+      "bucket": "f-7588c9fdf1dfbe0e73db",
+      "count": 4
+    },
+    {
+      "path": [
+        "subject",
+        "philosophy",
+        "Philosophical traditions",
+        "Traditions"
+      ],
+      "bucket": "f-84333a0973d076cf52f3",
+      "count": 2
+    },
+    {
+      "path": [
+        "subject",
+        "philosophy",
+        "Value and reasoning",
+        "Arguments"
+      ],
+      "bucket": "f-ca3804ca5f45f97d5500",
+      "count": 10
+    },
+    {
+      "path": [
+        "subject",
+        "philosophy",
+        "Value and reasoning",
+        "Ethics"
+      ],
+      "bucket": "f-801e6fb545f00b84c8e0",
+      "count": 5
+    },
+    {
+      "path": [
+        "subject",
+        "reference",
+        "Information organization",
+        "Classification"
+      ],
+      "bucket": "f-af285cd093dbecca7e32",
+      "count": 0
+    },
+    {
+      "path": [
+        "subject",
+        "reference",
+        "Information organization",
+        "Retrieval"
+      ],
+      "bucket": "f-327bc0cd732060ee9694",
+      "count": 1
+    },
+    {
+      "path": [
+        "subject",
+        "reference",
+        "Reference works",
+        "Dictionaries"
+      ],
+      "bucket": "f-3d53cb0e29a854a0b2bf",
+      "count": 2
+    },
+    {
+      "path": [
+        "subject",
+        "reference",
+        "Reference works",
+        "Encyclopedias"
+      ],
+      "bucket": "f-4ac6104337633fbdb404",
+      "count": 1
+    },
+    {
+      "path": [
+        "subject",
+        "religion",
+        "Beliefs and practice",
+        "Narratives"
+      ],
+      "bucket": "f-51cc9c2299c2792210d4",
+      "count": 2
+    },
+    {
+      "path": [
+        "subject",
+        "religion",
+        "Beliefs and practice",
+        "Practice"
+      ],
+      "bucket": "f-e29eb966f73d82ca6e00",
+      "count": 0
+    },
+    {
+      "path": [
+        "subject",
+        "religion",
+        "Religious studies",
+        "Approaches"
+      ],
+      "bucket": "f-feb6d5f34472db953207",
+      "count": 0
+    },
+    {
+      "path": [
+        "subject",
+        "religion",
+        "Religious studies",
+        "Traditions"
+      ],
+      "bucket": "f-52bcd6c82e770f491b5f",
+      "count": 8
+    },
+    {
+      "path": [
+        "subject",
+        "society",
+        "Social change",
+        "Futures"
+      ],
+      "bucket": "f-18c9d993f37df6aa14b4",
+      "count": 4
+    },
+    {
+      "path": [
+        "subject",
+        "society",
+        "Social change",
+        "Population"
+      ],
+      "bucket": "f-721ba747eeb2104f474c",
+      "count": 2
+    },
+    {
+      "path": [
+        "subject",
+        "society",
+        "Social sciences",
+        "Institutions"
+      ],
+      "bucket": "f-d33106988d118c98e074",
+      "count": 7
+    },
+    {
+      "path": [
+        "subject",
+        "society",
+        "Social sciences",
+        "Societies"
+      ],
+      "bucket": "f-093e2bf7ef548c95c00c",
+      "count": 17
+    },
+    {
+      "path": [
+        "subject",
+        "technology",
+        "Computing",
+        "Algorithms"
+      ],
+      "bucket": "f-ed9f375526feba58671e",
+      "count": 13
+    },
+    {
+      "path": [
+        "subject",
+        "technology",
+        "Computing",
+        "Artificial intelligence"
+      ],
+      "bucket": "f-54bef3d9a614862f5ead",
+      "count": 20
+    },
+    {
+      "path": [
+        "subject",
+        "technology",
+        "Engineering",
+        "Infrastructure"
+      ],
+      "bucket": "f-09a78e4e4e8de6194351",
+      "count": 4
+    },
+    {
+      "path": [
+        "subject",
+        "technology",
+        "Engineering",
+        "Systems"
+      ],
+      "bucket": "f-5bc5ebb654e9291f07c9",
+      "count": 19
+    }
+  ],
   "minZoom": 3,
   "maxZoom": 7,
   "tiles": "articles.pmtiles",
@@ -116,7 +1360,12 @@
       "card": "935404139a4432bda8b5a407f87541e0",
       "tile": "935404139a4432bda8b5a407f87541e0"
     },
-    "duplicateOrUnexpectedExamples": []
+    "duplicateOrUnexpectedExamples": [],
+    "familyLinks": {
+      "verified": true,
+      "postings": 525,
+      "families": 114
+    }
   },
   "parts": [
     {

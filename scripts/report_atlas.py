@@ -67,6 +67,7 @@ SOURCES = {
     "models": ("Equation and evidence checks", repo("tests/lessons.test.mjs")),
     "navigation": ("Map navigation and recovery checks", repo("results/atlas-browser.json")),
     "http": ("Public range and tile checks", repo("results/release-http.json")),
+    "tile_ui": ("Browser selection from real tiles", repo("results/tile-browser.json")),
     "placement": ("Placement evaluator and bootstrap", repo("src/knowledge_atlas/pack_evaluate.py")),
     "crosswalk": ("Frozen field crosswalk", repo("docs/vital-crosswalk.json")),
     "circuit": ("Olsson et al. · induction heads", "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html"),
@@ -566,6 +567,12 @@ def build_markdown(e, edition):
     http_text = (f"The published probe on {e.http['checkedAt'][:10]} matched {n_http} of {len(e.http['cases'])} "
                  f"queried titles in their archived map tiles. {n_range} of {len(e.http['ranges'])} recorded byte-range requests returned HTTP 206. "
                  f"The probed release version is `{e.http['version']}`.")
+    if e.http.get("familyCases"):
+        http_text += f" The probe checked {len(e.http['familyCases'])} reverse links against their source revisions and canonical targets."
+    tile_receipt = RESULTS / "tile-browser.json"
+    if tile_receipt.is_file():
+        tile_checks=read(tile_receipt)["cases"]
+        http_text += f" With Twill withheld from the bundled catalog, {sum(c['status']=='pass' for c in tile_checks)} of {len(tile_checks)} browser viewports opened its card from a rendered tile."
     ref_text = (f"The frozen extraction contains {pretty(e.ref['entries'])} source entries from {len(e.ref['sources'])} subject lists, "
                 f"with {e.ref['unparsed']} unparsed numbered lines. The final comparison first resolves pages, deduplicates identities and excludes layout seeds."
                 if e.ref else "The frozen reference summary is pending.")
@@ -753,7 +760,7 @@ def draw_paper(path, e, edition, figures, rendered):
         p.para(f"The editorial version {e.preview['version']} includes {pretty(c['aliasesResolved'])} resolved alternate titles "
                f"and {pretty(c['aliasesUnresolved'])} unresolved redirects. Its expected inventory comes from selected revision-pinned articles.",("pack",))
     p.heading("What was actually reachable")
-    p.para(http_text.replace("`",""),("http","map"))
+    p.para(http_text.replace("`",""),("http","tile_ui"))
     example = next((r for r in e.http["cases"] if r["title"]=="Twill"), None)
     if example:
         p.paragraph_markup(f'Following Culture, Textile arts, Weaving and Twill reaches page {example["id"]}. The probed tile contains that title in the {escape(example["domain"])} territory. The saved page revision is <link color="#196d61" href="{escape(example["source"])}">{example["revision"]}</link>.')
