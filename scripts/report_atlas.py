@@ -9,6 +9,7 @@ import argparse
 from collections import Counter
 from datetime import date
 import gzip
+import hashlib
 import json
 from pathlib import Path
 from math import ceil, sqrt
@@ -54,6 +55,7 @@ def repo(path):
 SOURCES = {
     "export": ("Wikimedia · dated export and checksums", "https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/SHA256SUMS"),
     "input_ledger": ("Verified source files and hashes", repo("results/source-manifest.json")),
+    "xml_census": ("Article and redirect census", repo("results/xml-census.json")),
     "outline": ("Wikipedia contributors · subject outlines", "https://en.wikipedia.org/wiki/Wikipedia:Contents/Outlines"),
     "permanent": ("MediaWiki · permanent revision links", "https://www.mediawiki.org/wiki/Help:PermanentLink"),
     "cartograph": ("Sen et al. · Cartograph", "https://brenthecht.com/publications/iui_cartograph.pdf"),
@@ -167,6 +169,13 @@ class Evidence:
         self.inputs = read(source_ledger) if source_ledger.is_file() else None
         if self.inputs and self.inputs["snapshot"] != self.snapshot:
             raise ValueError("Source ledger and editorial snapshot dates differ")
+        census_path = RESULTS / "xml-census.json"
+        self.census = read(census_path) if census_path.is_file() else None
+        if self.census and (self.census["snapshot"] != self.snapshot or not self.census["disjoint_ranges_verified"]
+                            or not self.census["all_source_and_sql_digests_match"]):
+            raise ValueError("The article census does not verify this snapshot")
+        if self.census and (not self.inputs or hashlib.sha256(source_ledger.read_bytes()).hexdigest() != self.census["source_manifest_sha256"]):
+            raise ValueError("The article census identifies a different source ledger")
         self.wiki = read(DATA / "lessons/wikipedia.json")
         # Import the same static ES module as the browser rather than duplicating
         # route-to-lesson assignments in report prose. It needs no npm packages.
@@ -181,6 +190,10 @@ class Evidence:
         self.subjects = len(self.catalog["subjects"])
         self.preview = capture("preview-manifest", bulk / "preview-release/manifest.json")
         self.full = capture("corpus-map-manifest", bulk / "release/manifest.json")
+        if self.census and self.complete:
+            census_counts = self.census["canonical_ids"], self.census["redirects"]
+            if (self.full["coverage"]["expected"], self.full["counts"]["redirects"]) != census_counts:
+                raise ValueError("Published population differs from the independent XML census")
         self.corpus = capture("corpus-inventory", bulk / "derived/corpus/corpus-manifest.json")
         self.ref = capture("vital-reference-summary", bulk / "evaluation/reference.json.gz", reference_summary)
         self.http = read(RESULTS / "release-http.json")
@@ -224,13 +237,20 @@ class Evidence:
         rows = self.inputs["inputs"]
         kinds = Counter(row["kind"] for row in rows)
         total = sum(row["bytes"] for row in rows)
-        return (f"The verified download contains {kinds['xml']} Wikipedia XML files and {kinds['cirrus']} search shards "
-                f"({total/1e9:.2f} GB compressed). The ledger gives each file's source URL and SHA-256.")
+        text = (f"The verified download contains {kinds['xml']} Wikipedia XML files and {kinds['cirrus']} search shards "
+                f"({total/1e9:.2f} GB compressed).")
+        if self.census:
+            return (text+f" The XML census identified {pretty(self.census['canonical_ids'])} eligible articles "
+                    f"and {pretty(self.census['redirects'])} redirect titles.")
+        return text+" The ledger gives each file's source URL and SHA-256."
 
     @property
     def release_status(self):
         if self.complete:
-            return f"The audited snapshot map covers {pretty(self.full['coverage']['allFourDestinations'])} canonical page IDs."
+            counts = self.full["counts"]
+            return (f"The audited snapshot map covers {pretty(self.full['coverage']['allFourDestinations'])} canonical page IDs. "
+                    f"Search resolves {pretty(counts['aliasesResolved'])} redirect titles. "
+                    f"{pretty(counts['aliasesUnresolved'])} redirects have no eligible destination.")
         if self.full:
             c = self.full["coverage"]
             return f"The partial corpus build maps {pretty(c['allFourDestinations'])} of its {pretty(c['expected'])} input IDs. Full-snapshot coverage is pending."
@@ -270,7 +290,8 @@ class Evidence:
         rows = []
         for label, manifest in (("Editorial preview", self.preview), ("Snapshot map", self.full)):
             if manifest is None:
-                rows.append([label, "pending", "pending", "pending", "pending", "pending"])
+                expected = pretty(self.census["canonical_ids"]) if label=="Snapshot map" and self.census else "pending"
+                rows.append([label, expected, "pending", "pending", "pending", "pending"])
                 continue
             c = manifest["coverage"]
             rows.append([label] + [pretty(c[key]) for key in ("expected", "card", "search", "browse", "tile")])
@@ -538,9 +559,18 @@ def placement_figure(e):
         rule(d, left, y, right, y)
         p = e.placement["macro"][key]
         x = left+p*(right-left)
-        d.add(Circle(x, y, 4.3, fillColor=(TEAL,BLUE,RUST)[i], strokeColor=None))
+        tone = (TEAL,BLUE,RUST)[i]
+        interval = e.placement.get("macro95", {}).get(key)
+        if interval:
+            lo, hi = (left + bound * (right-left) for bound in interval)
+            rule(d,lo,y,hi,y,tone,2)
+            for endpoint in (lo,hi):
+                rule(d,endpoint,y-4,endpoint,y+4,tone,1.2)
+        d.add(Circle(x, y, 3.3, fillColor=tone, strokeColor=None))
     for tick in (0,25,50,75,100):
         label(d, left+(right-left)*tick/100, 20, f"{tick}%", 8, FAINT, align="middle")
+    if e.placement.get("macro95"):
+        label(d, 0, 2, "Whiskers show the 95% stratified bootstrap interval for each estimate.", 8, FAINT)
     return d
 
 
@@ -571,11 +601,17 @@ def review_text(e):
 
 def make_results(e):
     rows = e.coverage_rows()
+    source_keys = ("input_ledger","xml_census") if e.census else ("input_ledger",)
+    placement_view = ""
+    if e.placement:
+        placement_view = ("\n\n" + md_table(["Placement method", "Mean across fields (95% interval)", "Mean across pages"], e.placement_rows())
+                          + "\n\n![Held-out agreement across fields with bootstrap confidence intervals]"
+                            "(https://raw.githubusercontent.com/BurnyCoder/visual-map-of-all-human-knowledge/main/docs/figures/placement.svg)")
     text = (f"{e.preview_status} {e.release_status} {e.browser_status} {e.navigation_status} "
             + links("pack", "browser","navigation") + "\n\n"
             + md_table(["Release","Input IDs","Cards","Search","Browse","Map points"],rows)
-            + ("\n\n"+e.acquisition_status+" "+links("input_ledger") if e.inputs else "")
-            + "\n\n"+e.placement_status+" "+links("protocol","placement")+"\n\n"
+            + ("\n\n"+e.acquisition_status+" "+links(*source_keys) if e.inputs else "")
+            + "\n\n"+e.placement_status+" "+links("protocol","placement")+placement_view+"\n\n"
             +e.induction_status+" "+links("replay","circuit")+"\n\n"
             +md_table(["Expected token",*CONDITIONS.values(),"Selected minus intact (pp)"],e.intervention_rows())
             +"\n\n"+e.rank_example+" "+links("replay"))
@@ -667,7 +703,7 @@ def build_markdown(e, edition):
     summary = (f"# Atlas of Human Knowledge\n\n{edition.isoformat()} · Results for the {e.snapshot} English Wikipedia edition.\n\n"
                + results+"\n## Intervention evidence\n\n"+select_text+" "+links("inference","replay")
                +"\n\n## Placement study\n\n"+ref_text+" "+links("crosswalk","vital")
-               +"\n\n"+p_table+"\n\n"+e.audit_status()+"\n\n## Data delivery\n\n"+http_text+" "+links("http")
+               +("" if e.placement else "\n\n"+p_table)+"\n\n"+e.audit_status()+"\n\n## Data delivery\n\n"+http_text+" "+links("http")
                +"\n\n[Technical paper](paper.pdf) · [Experiment ledger](experiments/experiments.md) · [Methods review](reviews/methods.md) · [Reproduction](../docs/reproduction.md)\n")
     write(REPORTS / "summary.md", summary)
     return results, select_text, ref_text, scoring_note, http_text
@@ -787,13 +823,17 @@ def draw_paper(path, e, edition, figures, rendered):
            "A nonredirect page contributes one canonical ID. A redirect supplies an alternative search title when its chain resolves. A revision ID identifies the cited historical text. "
            "The snapshot represents English Wikipedia's editorial coverage at that date.",("export","permanent","protocol"))
     p.table(["Release","Input IDs","Cards","Search","Browse","Map points"],e.coverage_rows(),[111,75,73,73,73,91])
-    p.cap("Table 1. Counts are distinct canonical IDs from the emitted artifacts. The audit independently reads the maximum-zoom tiles, range-packed cards, search index and text outline. It checks duplicate and unexpected IDs, title/domain fingerprints and encoded coordinates.",("pack","store"))
+    caption = ("Table 1. Counts are distinct canonical IDs read back from maximum-zoom tiles, article cards, "
+               "the title index and the text outline. The audit checks identities, titles, territories and encoded coordinates.")
+    if e.complete and e.full["coverage"].get("revisionPairs", {}).get("verified"):
+        caption += " Every published card also matched its source page and revision pair."
+    p.cap(caption,("pack","store"))
     if e.inputs:
-        p.cap(e.acquisition_status,("input_ledger",))
+        p.cap(e.acquisition_status,("input_ledger","xml_census") if e.census else ("input_ledger",))
     p.para(e.release_status)
     if e.corpus or (e.full and "revisionMatches" in e.full["counts"]):
         p.cap(e.source_quality(),("pack",))
-    if e.preview:
+    if e.preview and not e.complete:
         c = e.preview["counts"]
         p.para(f"The editorial version {e.preview['version']} includes {pretty(c['aliasesResolved'])} resolved alternate titles "
                f"and {pretty(c['aliasesUnresolved'])} unresolved redirects. Its expected inventory comes from selected revision-pinned articles.",("pack",))
