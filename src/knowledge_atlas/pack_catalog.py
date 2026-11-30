@@ -11,9 +11,12 @@ from pathlib import Path
 
 import shapely
 
+from .corpus_classify import topic_region
 from .corpus_text import canonical_title
 from .pack_geometry import earliest_zoom, world_pixel
 from .pack_store import normalized_key
+
+MODEL_SOURCE = "https://meta.wikimedia.org/wiki/Machine_learning_models/Production/Language_agnostic_link-based_article_topic"
 
 
 def readonly(path: Path):
@@ -41,6 +44,36 @@ def anchor_records(path):
     return {int(item["id"]): item for item in raw["articles"] if item.get("id") and item.get("rev")}
 
 
+def region_labels(tokens):
+    """Retain the strongest supported topic per atlas field, breaking ties by source label."""
+    strongest = {}
+    for token in tokens:
+        label, _, raw_score = token.rpartition("|")
+        if not raw_score.isdecimal() or int(raw_score) < 500:
+            continue
+        domain = topic_region(label)
+        if domain:
+            candidate = (-int(raw_score),label)
+            if domain not in strongest or candidate < strongest[domain]:
+                strongest[domain] = candidate
+    return strongest
+
+
+def alternate_domains(title, home, topics, outlines):
+    """Keep alternate memberships and distinguish an editor's listing from a model inference."""
+    options = {}
+    for domain, (neg_score,label) in region_labels(topics).items():
+        if domain != home:
+            options[domain] = {"domain":domain,"basis":"topic","label":label,
+                               "score":-neg_score/1000,"source":MODEL_SOURCE}
+    if outlines:
+        for domain, (page,revision) in outlines.get(canonical_title(title),{}).items():
+            if domain != home:
+                options[domain] = {"domain":domain,"basis":"outline","label":page,
+                                   "source":f"https://en.wikipedia.org/w/index.php?oldid={revision}"}
+    return sorted(options.values(),key=lambda choice:(choice["basis"]!="outline",choice["domain"]))
+
+
 def article_position(row, atlas, anchors):
     """Respect matching editorial revisions and retain a truthful fallback for unmatched labels."""
     domain = row["domain"] if row["domain"] in atlas.regions else "uncertain"
@@ -51,8 +84,9 @@ def article_position(row, atlas, anchors):
         if domain not in atlas.regions or not shapely.intersects_xy(atlas.regions[domain].geometry, lon, lat):
             raise ValueError(f"Catalog point {row['id']} is outside its declared {domain!r} territory")
         return domain, lon, lat, anchor.get("why") or "Placed on the curated subject route.", True
-    topics = json.loads(row["topics"] or "[]")
-    family = str(topics[0]).partition("|")[0] if topics else ""
+    # Cirrus weighted_tags has no ranking contract. Pick the strongest supported
+    # subject within the assigned field; alphabetical order breaks confidence ties.
+    family = region_labels(json.loads(row["topics"] or "[]")).get(domain,(0,""))[1]
     lon, lat = atlas.locate(row["id"], domain, family)
     why = row["why"] or "The source inventory gives no confident subject assignment."
     return domain, lon, lat, why, False

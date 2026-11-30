@@ -8,6 +8,7 @@ import heapq
 import importlib.metadata
 import json
 import logging
+import os
 import platform
 import sqlite3
 import time
@@ -16,7 +17,7 @@ from pathlib import Path
 from google.protobuf.message import DecodeError
 
 from .pack_audit import audit
-from .pack_catalog import anchor_records, build_catalog, readonly
+from .pack_catalog import alternate_domains, anchor_records, build_catalog, readonly
 from .pack_geometry import TerritoryMap
 from .pack_store import PackWriter, encoded, search_bucket, write_json
 from .pack_tiles import write_tiles
@@ -50,7 +51,7 @@ def source_inventory(corpus):
     return source, sorted(parts, key=lambda item: item[0].name)
 
 
-def release_identity(source, parts, territories, catalog, work, maximum):
+def release_identity(source, parts, territories, catalog, outlines, work, maximum):
     """Fingerprint actual input bytes; the local stat cache accelerates clean restarts."""
     cache_path = work / "input-checksums.json"
     cache = json.loads(cache_path.read_bytes()) if cache_path.exists() else {}
@@ -64,18 +65,20 @@ def release_identity(source, parts, territories, catalog, work, maximum):
         inputs.append([path.name, digest, info.get("source_id_sha256"), info.get("sql_id_sha256"),
                        info.get("articles"), info.get("source_audit_pass")])
     write_json(cache_path, cache)
-    names = ("pack.py","pack_audit.py","pack_catalog.py","pack_geometry.py","pack_store.py","pack_tiles.py","corpus_text.py")
+    names = ("pack.py","pack_audit.py","pack_catalog.py","pack_geometry.py","pack_store.py","pack_tiles.py",
+             "corpus_classify.py","corpus_text.py")
     files = [Path(__file__).parent / name for name in names]
     fingerprint = {"format": 1, "snapshot": SNAPSHOT, "sourceComplete": bool(source.get("complete")),
                    "sources": inputs, "territories": file_hash(territories), "maxZoom": maximum,
                    "editorial": file_hash(catalog) if catalog and catalog.exists() else None,
+                   "outlines": file_hash(outlines) if outlines.exists() else None,
                    "runtime": {"python":platform.python_version(),"sqlite":sqlite3.sqlite_version,
                                **{p:importlib.metadata.version(p) for p in ("pmtiles","mapbox-vector-tile","shapely","protobuf")}},
                    "code": [[p.name,file_hash(p)] for p in files]}
     return hashlib.sha256(encoded(fingerprint)).hexdigest()[:20], fingerprint
 
 
-def write_indexes(db, parts, base, log):
+def write_indexes(db, parts, base, outlines, log):
     cards = PackWriter(base, "cards", 256)
     fallback_leads = 0
     with ExitStack() as stack:
@@ -92,9 +95,11 @@ def write_indexes(db, parts, base, log):
             if not lead.strip():
                 fallback_leads += 1
                 lead = f'The English Wikipedia snapshot lists “{row["title"]}”. This revision has no extracted introduction.'
+            topics = json.loads(row["topics"] or "[]")
             card = {"id": page_id, "rev": row["rev"], "title": row["title"], "lead": lead,
                     "sections": json.loads(row["sections"] or "[]"), "links": json.loads(row["links"] or "[]"),
-                    "topics": json.loads(row["topics"] or "[]"), "domain": domain, "why": why,
+                    "topics": topics, "domain": domain, "why": why,
+                    "alternateDomains": alternate_domains(row["title"],domain,topics,outlines),
                     "lon": lon, "lat": lat, "source": f"https://en.wikipedia.org/w/index.php?oldid={row['rev']}"}
             cards.add(str(page_id//1048576), page_id, card)
     buckets = {"cards": cards.finish()}
@@ -123,10 +128,14 @@ def build_release(corpus, territories, output, work, *, max_zoom=10, catalog=Non
     work.mkdir(parents=True, exist_ok=True)
     output.mkdir(parents=True, exist_ok=True)
     source, parts = source_inventory(corpus)
+    outlines_file = corpus / "outline-anchors.json"
+    if source.get("complete") and source.get("expected_parts") and not outlines_file.exists():
+        raise ValueError("The full corpus must include its revision-cited outline memberships")
+    outlines = json.loads(outlines_file.read_bytes())["anchors"] if outlines_file.exists() else {}
     # SQLite's process lock is automatically released after a crash or OS restart.
     with closing(sqlite3.connect(work / "pack-lock.sqlite", timeout=0)) as lock:
         lock.execute("BEGIN IMMEDIATE")
-        version, inputs = release_identity(source, parts, territories, catalog, work, max_zoom)
+        version, inputs = release_identity(source, parts, territories, catalog, outlines_file, work, max_zoom)
         relative = f"versions/{version}/"
         base, scratch = output / relative, work / version
         base.mkdir(parents=True, exist_ok=True)
@@ -141,7 +150,7 @@ def build_release(corpus, territories, output, work, *, max_zoom=10, catalog=Non
         with closing(readonly(catalog_db)) as db:
             prior_cached = "buckets" in state or (base / "articles.pmtiles").is_file()
             if "buckets" not in state or not (base / "index").exists():
-                state["buckets"], state["fallbackIntroductions"] = write_indexes(db, parts, base, log)
+                state["buckets"], state["fallbackIntroductions"] = write_indexes(db, parts, base, outlines, log)
                 write_json(state_path, state)
             if not (base / "articles.pmtiles").is_file():
                 log("Computing article tile memberships")
@@ -156,7 +165,7 @@ def build_release(corpus, territories, output, work, *, max_zoom=10, catalog=Non
                 # A prior export can lose or truncate a file. Regenerate its fixed version
                 # atomically instead of repeatedly failing on a stale checkpoint.
                 log(f"Repairing cached data after integrity error: {error}")
-                state["buckets"], state["fallbackIntroductions"] = write_indexes(db, parts, base, log)
+                state["buckets"], state["fallbackIntroductions"] = write_indexes(db, parts, base, outlines, log)
                 write_tiles(db, base/"articles.pmtiles", scratch, max_zoom, log)
                 write_json(state_path,state)
                 coverage = audit(db,base,state["buckets"],max_zoom,log)
@@ -189,6 +198,10 @@ def main():
     parser.add_argument("--wait-complete",action="store_true",
                         help="Wait for all authoritative input partitions before beginning the full release")
     args = parser.parse_args()
+    # SQLite's external sorts and the PMTiles writer can exceed the system drive's spare space.
+    temporary = (args.work/"sqlite-tmp").resolve()
+    temporary.mkdir(parents=True,exist_ok=True)
+    os.environ.update(TMP=str(temporary),TEMP=str(temporary),TMPDIR=str(temporary),SQLITE_TMPDIR=str(temporary))
     logs = Path("logs")
     logs.mkdir(exist_ok=True)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",

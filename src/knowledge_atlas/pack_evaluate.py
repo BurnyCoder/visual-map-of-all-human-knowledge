@@ -8,6 +8,7 @@ import hashlib
 import heapq
 import json
 import random
+import re
 from collections import Counter, defaultdict
 from contextlib import closing
 from pathlib import Path
@@ -138,8 +139,24 @@ def audit_sample(parts):
                         heapq.heappush(heap,entry)
                     else:
                         heapq.heapreplace(heap,entry)
-    return {key:{"eligible":totals[key],"cases":[x[2] for x in sorted(heaps[key],reverse=True)]}
-            for key in ("lowLink","multiDomain")}
+    selected = {key:{"eligible":totals[key],"cases":[x[2] for x in sorted(heaps[key],reverse=True)]}
+                for key in ("lowLink","multiDomain")}
+    held = defaultdict(list)
+    for stratum in selected.values():
+        for record in stratum["cases"]:
+            held[record["id"]].append(record)
+    if held:
+        ids = sorted(held)
+        query = "SELECT id,lead,sections FROM articles WHERE id IN (" + ",".join("?" for _ in ids) + ")"
+        for path, _ in parts:
+            with closing(readonly(path)) as db:
+                for page_id, lead, headings in db.execute(query,ids):
+                    for record in held[page_id]:
+                        record["lead"] = lead
+                        record["firstHeadings"] = json.loads(headings or "[]")[:5]
+                        record["placementSources"] = [f"https://en.wikipedia.org/w/index.php?oldid={rev}"
+                            for rev in re.findall(r"Wikipedia revision (\d+)",record["why"])]
+    return selected
 
 
 def evaluate(corpus, release, work, reference_path, out, crosswalk=CROSSWALK):

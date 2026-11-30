@@ -22,6 +22,7 @@ import os
 from pathlib import Path
 import re
 import sqlite3
+import struct
 import sys
 import time
 import xml.etree.ElementTree as ET
@@ -173,8 +174,13 @@ def stage_cirrus(source: str, root_name: str, ranges: list[int]) -> dict:
     for stale in target.glob("p*.gz"):
         stale.unlink()
     counts = dict(primary=0, empty_lead=0, topics=0, redirects=0)
+    navigation = stage_dir(root) / "navigation"
+    navigation.mkdir(parents=True,exist_ok=True)
+    flags = navigation/(path.name+".ids")
+    flags_tmp = navigation/(path.name+f".{os.getpid()}.building")
     with ExitStack() as stack:
         stream = stack.enter_context(bz2.open(path, "rb"))
+        marked = stack.enter_context(flags_tmp.open("wb"))
         buckets = {}
         while action := stream.readline():
             if not action.strip():
@@ -187,6 +193,8 @@ def stage_cirrus(source: str, root_name: str, ranges: list[int]) -> dict:
                 counts["redirects"] += 1
                 continue
             pid, rev = int(row["page_id"]), int(row["version"])
+            if "All disambiguation pages" in row.get("category",[]):
+                marked.write(struct.pack(">QQ",pid,rev))
             i = bisect_right(ranges, pid) - 1
             if i < 0:
                 continue
@@ -205,6 +213,7 @@ def stage_cirrus(source: str, root_name: str, ranges: list[int]) -> dict:
             counts["empty_lead"] += not bool(lead)
             counts["topics"] += bool(topics)
     result = dict(input=path.name, **counts)
+    os.replace(flags_tmp,flags)
     atomic_json(stamp, result)
     return result
 
@@ -351,6 +360,8 @@ def orchestrate(root: Path, jobs: int, interval: float) -> None:
                 last_report = time.monotonic()
             if not pending and not finished and len(done) < len(files):
                 time.sleep(interval)
+        from knowledge_atlas.corpus_navigation import run as check_navigation
+        check_navigation(root,jobs,0,False)
         outlines = []
         for num in ranges:
             with closing(sqlite3.connect(stage_dir(root) / "xml" / part_name(num))) as conn:
@@ -371,7 +382,7 @@ def orchestrate(root: Path, jobs: int, interval: float) -> None:
                 results.append(job.result())
                 results.sort(key=lambda p: p["number"])
                 complete = len(results) == len(ranges)
-                doc = dict(snapshot=SNAPSHOT, complete=complete, parts=results, expected_parts=len(ranges), articles=sum(r["articles"] for r in results), redirects=sum(r["redirects"] for r in results), updated=now())
+                doc = dict(snapshot=SNAPSHOT, complete=complete, publisher_navigation_checked=True, parts=results, expected_parts=len(ranges), articles=sum(r["articles"] for r in results), redirects=sum(r["redirects"] for r in results), updated=now())
                 atomic_json(folder/"corpus-manifest.json", doc)
                 log(root, "published", partitions=len(results), complete=complete, articles=doc["articles"])
 

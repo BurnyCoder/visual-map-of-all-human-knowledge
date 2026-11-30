@@ -33,7 +33,7 @@ SENSITIVE = re.compile(
     r"gain[- ]of[- ]function|pathogen engineering|bioterrorism|viral rescue|toxin production|"
     r"DNA synthesis screening)\b", re.I)
 REFERENCE_LEAD = "This reference entry provides a high-level starting point. Its cited Wikipedia revision identifies the subject and its encyclopedic context."
-AMBIGUOUS = re.compile(r"\{\{\s*(?:disambig(?:uation)?|dab|geodis|hndis|number disambiguation|place name disambiguation|human name disambiguation)(?:\s*[|}])", re.I)
+AMBIGUOUS = re.compile(r"\{\{\s*(?:(?:[a-z][a-z -]{0,55} )?disambiguation|disambig|dab|geodis|hndis|schooldis|airportdis|roaddis)(?:\s*[|}])", re.I)
 
 
 def canonical_title(title: str, *, target: bool = True) -> str:
@@ -105,7 +105,7 @@ def wiki_fields(raw: str) -> tuple[str, list[str], list[str]]:
     # Section titles can be late in an article. Prose links are deliberately bounded
     # and ignore reference lists, which often associate unrelated sources and topics.
     content = TRAILING.split(raw, maxsplit=1)[0]
-    headings = [plain(m[2]) for m in HEADING.finditer(content) if "{{" not in m[2]]
+    headings = [plain(m[2]) for m in HEADING.finditer(raw) if "{{" not in m[2]]
     excerpt = clear_markup(content[:24576])
     lead = HEADING.split(excerpt, maxsplit=1)[0]
     paragraphs = (line.strip() for line in lead.splitlines())

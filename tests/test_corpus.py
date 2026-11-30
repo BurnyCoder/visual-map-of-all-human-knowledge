@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from knowledge_atlas import corpus, corpus_classify as classify, corpus_text as content
+from knowledge_atlas import corpus, corpus_classify as classify, corpus_text as content, corpus_navigation as navigation
 
 
 class CorpusTests(unittest.TestCase):
@@ -20,12 +20,28 @@ class CorpusTests(unittest.TestCase):
         raw = "{{Short description|test}}\n{{Infobox|a={{nested|1}}}}\n'''Optics''' is the study of [[light]]. It has many applications.\n== Geometrical optics ==\nSee [[lens (optics)|lens]].\n== References ==\n* [[Example source]]"
         lead, sections, links = content.wiki_fields(raw)
         self.assertEqual(lead, "Optics is the study of light. It has many applications.")
-        self.assertEqual(sections, ["Geometrical optics"])
+        self.assertEqual(sections, ["Geometrical optics","References"])
         self.assertEqual(links, ["Light", "Lens (optics)"])
 
     def test_repeated_sections_survive_for_mediawiki_anchor_suffixes(self):
         _, sections, _ = content.wiki_fields("An overview is available.\n== History ==\n== Geography ==\n=== History ===")
         self.assertEqual(sections, ["History", "Geography", "History"])
+
+    def test_disambiguation_category_is_revision_specific(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            directory=Path(scratch)
+            path=directory/"search.bz2"
+            rows=[{"page_id":7,"version":23,"namespace":0,"page_type":"primary","category":[navigation.TAG]}, {"page_id":9,"version":24,"namespace":0,"page_type":"primary","category":[],"text":navigation.TAG}]
+            data="".join("{}\n"+json.dumps(row)+"\n" for row in rows)
+            path.write_bytes(bz2.compress(data.encode()))
+            pairs=list(navigation.PAIR.iter_unpack(navigation.collect(path,directory).read_bytes()))
+            self.assertEqual(pairs,[(7,23)])
+            db=directory/"x.sqlite"
+            with closing(sqlite3.connect(db)) as conn:
+                conn.execute("CREATE TABLE source(id INTEGER,rev INTEGER,disamb INTEGER)")
+                conn.executemany("INSERT INTO source VALUES (?,?,0)",[(7,22),(9,24)])
+                conn.commit()
+            self.assertEqual(navigation.annotate_partial(db,pairs),0)
 
     def test_operational_topics_keep_safe_identity_and_citation(self):
         lead, sections, links = content.display_fields("Improvised explosive device", "A device.", ["Construction"], ["Example"], [])

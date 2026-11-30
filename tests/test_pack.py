@@ -16,7 +16,7 @@ from knowledge_atlas.pack_geometry import TerritoryMap
 from knowledge_atlas.pack_evaluate import calculate
 from knowledge_atlas.pack_reference import parse_entries
 from knowledge_atlas.pack_serve import server
-from knowledge_atlas.pack_store import normalized_key
+from knowledge_atlas.pack_store import normalized_key, read_blocks
 
 
 def square(key, west):
@@ -112,15 +112,41 @@ class PackTests(unittest.TestCase):
         self.assertEqual(normalized_key("  Crème__BRÛLÉE "), "creme brulee")
         self.assertEqual(normalized_key("𐐀 script"), "𐐨 script")
 
+    def test_alternate_domains_preserve_evidence_and_change_release_identity(self):
+        with closing(sqlite3.connect(self.corpus/"part-1.sqlite")) as db, db:
+            topics = ["Culture.Visual arts|1000", "STEM.Physics|800",
+                      "STEM.Chemistry|900", "STEM.Engineering|799", "STEM.Mathematics|400"]
+            db.execute("UPDATE articles SET topics=? WHERE id=11", (json.dumps(topics),))
+        anchors = self.corpus/"outline-anchors.json"
+        anchors.write_text(json.dumps({"anchors":{"Weaving":{"culture":["Outline of art",214],
+                                   "nature":["Outline of physics",333]}}}))
+        first = build_release(self.corpus,self.territories,self.out,self.work,max_zoom=5)
+        base = self.out/first["dataRoot"]
+        card = next(row for _, page in read_blocks(base,"cards",first["buckets"]["cards"])
+                    for row in page if row["id"]==11)
+        self.assertEqual([item["domain"] for item in card["alternateDomains"]],["nature","technology"])
+        self.assertEqual(card["alternateDomains"][0],{"domain":"nature","basis":"outline",
+            "label":"Outline of physics","source":"https://en.wikipedia.org/w/index.php?oldid=333"})
+        model = card["alternateDomains"][1]
+        self.assertEqual((model["basis"],model["label"],model["score"]),("topic","STEM.Engineering",0.799))
+        self.assertTrue(model["source"].startswith("https://meta.wikimedia.org/"))
+        anchors.write_text(json.dumps({"anchors":{}}))
+        second = build_release(self.corpus,self.territories,self.out,self.work,max_zoom=5)
+        self.assertNotEqual(first["version"],second["version"])
+        repaired = next(row for _, page in read_blocks(self.out/second["dataRoot"],"cards",second["buckets"]["cards"])
+                        for row in page if row["id"]==11)
+        self.assertEqual(repaired["alternateDomains"][0]["label"],"STEM.Chemistry")
+
     def test_browser_lookup_ranges_and_interruption(self):
         # A second canonical spelling gets identical normalized search bytes.
         # Each exact spelling must still be retrievable with only one result requested.
         with closing(sqlite3.connect(self.corpus/"part-0.sqlite")) as db, db:
             db.execute("INSERT INTO articles VALUES(3,103,'Cafe','Introduction','[]','[]','[]','culture','Fixture')")
+            db.execute("INSERT INTO articles VALUES(7,107,'CAFE','Introduction','[]','[]','[]','culture','Fixture')")
         source = self.corpus/"corpus-manifest.json"
         input_manifest = json.loads(source.read_bytes())
-        digest=hashlib.sha256(b"2\n3\n4\n").hexdigest()
-        input_manifest["parts"][0].update(articles=3,sql_id_sha256=digest,source_id_sha256=digest)
+        digest=hashlib.sha256(b"2\n3\n4\n7\n").hexdigest()
+        input_manifest["parts"][0].update(articles=4,sql_id_sha256=digest,source_id_sha256=digest)
         source.write_text(json.dumps(input_manifest))
         build_release(self.corpus, self.territories, self.out, self.work, max_zoom=5)
         client = (Path(__file__).resolve().parents[1]/"public"/"atlas-data.js").as_uri()
@@ -142,11 +168,13 @@ class PackTests(unittest.TestCase):
             await assert.rejects(atlas.search('cha'),/interruption/);
             assert.deepEqual(await atlas.search('cha'),[{id:11,title:'Weaving',matched:'Chain',domain:'culture'}]);
             assert.equal((await atlas.search('cafe',{limit:1}))[0].id,3);
+            assert.equal((await atlas.search('Cafe',{limit:1}))[0].id,3);
+            assert.equal((await atlas.search('CAFE',{limit:1}))[0].id,7);
             assert.equal((await atlas.search('café',{limit:1}))[0].id,2);
             assert.equal((await atlas.search('𐐨'))[0].id,4);
             assert.equal((await atlas.article(11)).rev,111);
             assert.equal(await atlas.article(7000),null);
-            assert.equal((await atlas.browse('culture')).total,3);
+            assert.equal((await atlas.browse('culture')).total,4);
             assert.equal((await atlas.browse('culture',{page:999})).items.length,0);
             assert.ok(ranged>=4);
         """

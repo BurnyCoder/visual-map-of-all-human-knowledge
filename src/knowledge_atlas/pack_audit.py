@@ -54,8 +54,13 @@ def audit(pages, base, buckets, maximum, log):
         geometry["expected"] = (geometry["expected"] + coordinate_id(page_id, wx >> shift, wy >> shift)) & MASK
     for _, block in read_blocks(base, "cards", buckets["cards"]):
         for record in block:
-            if record["rev"] < 1 or not record["lead"] or not record["why"]:
+            if (record["rev"] < 1 or not record["lead"] or not record["why"]
+                or record["source"] != f"https://en.wikipedia.org/w/index.php?oldid={record['rev']}"):
                 raise ValueError(f"Incomplete revision-cited article card {record['id']}")
+            alternate = record["alternateDomains"]
+            fields = {item["domain"] for item in alternate}
+            if len(fields) != len(alternate) or record["domain"] in fields:
+                raise ValueError(f"Duplicate or primary field among alternates for {record['id']}")
             mark("card", record["id"], record["title"], record["domain"])
             wx, wy = world_pixel(record["lon"], record["lat"])
             geometry["card"] = (geometry["card"] + coordinate_id(record["id"], wx >> shift, wy >> shift)) & MASK
