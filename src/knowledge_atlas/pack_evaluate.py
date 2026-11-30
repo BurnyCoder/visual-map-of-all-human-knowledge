@@ -123,6 +123,22 @@ def calculate(rows, all_fields):
             "pairedDifference95":interval,"decision":decision,"seed":SEED,"bootstrapDraws":DRAWS}
 
 
+def disagreement_examples(rows):
+    """Count both directions of disagreement and select examples by ascending page ID."""
+    overall,fields={},{}
+    for row in sorted(rows,key=lambda case:case['id']):
+        combined,topic=row['correct']['combined'],row['correct']['topicOnly']
+        if combined==topic:
+            continue
+        method='combined' if combined else 'topicOnly'
+        for group in (overall,fields.setdefault(row['field'],{})):
+            if method not in group:
+                article={k:row[k] for k in ('id','rev','title','accepted','combined','topicOnly','references')}
+                group[method]={'count':0,'article':article}
+            group[method]['count']+=1
+    return {'overall':overall,'perField':fields}
+
+
 def audit_sample(parts, released, outlines):
     """Sample low-link and multi-domain pages with bounded reservoirs of fixed random priorities."""
     heaps, totals = defaultdict(list), Counter()
@@ -198,6 +214,7 @@ def evaluate(corpus, release, work, reference_path, out, crosswalk=CROSSWALK, *,
     add_topic_baseline(cases,parts)
     rows = list(cases.values())
     summary = calculate(rows, json.loads(crosswalk.read_bytes())["lists"])
+    summary['disagreementExamples']=disagreement_examples(rows)
     summary.update({"version":manifest["version"],"referenceEntries":len(reference["records"]),
                     "topicOnlyAbstainedDisambiguations":sum(r["disambiguation"] and r["topicOnly"]=="uncertain" for r in rows),
                     "multipleSourceMemberships":sum(len(r["fields"])>1 for r in rows),

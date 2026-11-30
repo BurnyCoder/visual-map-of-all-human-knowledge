@@ -26,6 +26,16 @@ def test_only_the_dated_full_map_build_appears_as_local_progress(tmp_path):
     assert observed['published'] is None
 
 
+def test_individual_source_assessments_belong_to_the_evaluated_edition(tmp_path):
+    data,results=tmp_path/'bulk',tmp_path/'results'
+    write(results/'placement.json',{'version':'evaluated'})
+    review={'version':'evaluated','strata':{},'cases':[]}
+    write(results/'qualitative-review.json',dict(review,version='previous'))
+    assert snapshot(data,results)['review'] is None
+    write(results/'qualitative-review.json',review)
+    assert snapshot(data,results)['review']==review
+
+
 def test_local_transfer_and_remote_release_count_separately(tmp_path):
     data, results = tmp_path/"bulk", tmp_path/"results"
     write(data/"sources.json", {"files": [

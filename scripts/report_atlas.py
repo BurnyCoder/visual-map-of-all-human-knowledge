@@ -528,15 +528,20 @@ class Evidence:
                 if self.field_bands() else "Wilson intervals describe a binomial resampling interpretation within each purposively selected field.")
 
     def placement_examples(self):
-        path = RESULTS / "placement-cases.json.gz"
-        if not self.placement or not path.is_file():
+        if not self.placement:
             return []
-        with gzip.open(path, "rt", encoding="utf-8") as stream:
-            cases = sorted(json.load(stream), key=lambda row: row["id"])
+        examples=self.placement.get('disagreementExamples')
+        if examples is None:
+            path=RESULTS/'placement-cases.json.gz'
+            if not path.is_file():
+                return []
+            from knowledge_atlas.pack_evaluate import disagreement_examples
+            with gzip.open(path,'rt',encoding='utf8') as stream:
+                examples=disagreement_examples(json.load(stream))
         chosen = []
-        for combined, topic in ((True, False), (False, True)):
-            row = next((r for r in cases if (r["correct"]["combined"], r["correct"]["topicOnly"]) == (combined, topic)), None)
-            if row:
+        for method in ('combined','topicOnly'):
+            if method in examples['overall']:
+                row=examples['overall'][method]['article']
                 chosen.append((f"{row['title']} accepts {', '.join(row['accepted'])}. The combined method assigned {row['combined']} and topic-only assigned {row['topicOnly']}.",
                                f"https://en.wikipedia.org/w/index.php?oldid={row['rev']}"))
         return chosen

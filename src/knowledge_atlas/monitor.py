@@ -42,8 +42,12 @@ def snapshot(root: Path, results: Path) -> dict:
         if observations is not None:
             rows = observations["cases"] if isinstance(observations, dict) else observations
             checks[name] = {"passed": sum(row["status"] == "pass" for row in rows), "tested": len(rows)}
+    evaluation = read_if_present(results/"placement.json")
+    review = read_if_present(results/"qualitative-review.json")
+    if not (review and evaluation and evaluation.get('version') and review.get('version')==evaluation['version']):
+        review = None
     return {"updated": now(), "mode": "published", "corpus": corpus, "packing": packing, "published": published,
-            "checks": checks, "evaluation": read_if_present(results/"placement.json")}
+            "checks": checks, "evaluation": evaluation, "review":review}
 
 
 def serve(root: Path, results: Path, site: Path, port: int):
@@ -85,7 +89,7 @@ def publish_checkpoints(root: Path, results: Path, every: int):
         if every==0:
             result.check_returncode()
             return
-        if result.returncode==0 and (doc["published"] or {}).get("complete") and doc["evaluation"]:
+        if result.returncode==0 and (doc["published"] or {}).get("complete") and doc['review']:
             return
         time.sleep(every if result.returncode==0 else min(60,every))
 
