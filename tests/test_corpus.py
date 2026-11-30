@@ -1,0 +1,68 @@
+"""Offline regression cases for corpus identity, source extraction and placement."""
+
+import bz2
+import hashlib
+import json
+import sqlite3
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from knowledge_atlas import corpus, corpus_classify as classify, corpus_text as content
+
+
+class CorpusTests(unittest.TestCase):
+    def test_raw_lead_ignores_templates_and_protects_links(self):
+        raw = "{{Short description|test}}\n{{Infobox|a={{nested|1}}}}\n'''Optics''' is the study of [[light]]. It has many applications.\n== Geometrical optics ==\nSee [[lens (optics)|lens]].\n== References ==\n* [[Example source]]"
+        lead, sections, links = content.wiki_fields(raw)
+        self.assertEqual(lead, "Optics is the study of light. It has many applications.")
+        self.assertEqual(sections, ["Geometrical optics"])
+        self.assertEqual(links, ["Light", "Lens (optics)"])
+
+    def test_operational_topics_keep_safe_identity_and_citation(self):
+        lead, sections, links = content.display_fields("Improvised explosive device", "A device.", ["Construction"], ["Example"], [])
+        self.assertIn("reference", lead.lower())
+        self.assertEqual((sections, links), ([], []))
+
+    def test_classifier_is_distinct_from_neighbor_evidence(self):
+        topics = ["STEM.Physics|700", "Geography.Regions.Europe.Western Europe|300"]
+        self.assertEqual(classify.classifier_domain(topics), "nature")
+        evidence = {"Logic": {"philosophy": ["Outline_of_philosophy", 101]}, "Ethics": {"philosophy": ["Outline_of_philosophy", 101]}}
+        self.assertEqual(classify.place("Example", [], ["Logic", "Ethics"], evidence)[0], "philosophy")
+        self.assertEqual(classify.place("Example", [], ["Logic"], evidence)[0], "uncertain")
+
+    def test_root_and_outline_membership(self):
+        source = [("Wikipedia:Contents/Outlines", 100, "== Philosophy and thinking ==\n* [[Outline of philosophy|Philosophy]]"), ("Outline of philosophy", 101, "== Branches ==\n* [[Epistemology]]\n== References ==\n[[Book]]")]
+        anchors = classify.build_anchors(source)
+        self.assertEqual(anchors["Epistemology"]["philosophy"], ["Outline of philosophy", 101])
+        self.assertNotIn("Book", anchors)
+        self.assertEqual(classify.place("Epistemology", [], [], anchors)[0], "philosophy")
+
+    def test_snapshot_duplicate_protection_redirect_and_coverage(self):
+        xml = """<mediawiki xmlns="urn:test"><page><title>Optics</title><ns>0</ns><id>2</id><revision><id>81</id><timestamp>2026-10-20T00:00:00Z</timestamp><text>Optics studies [[light]].</text></revision></page>
+        <page><title>Optical science</title><ns>0</ns><id>3</id><redirect title="Optics"/><revision><id>82</id><timestamp>2026-10-10T00:00:00Z</timestamp><text>#REDIRECT [[Optics]]</text></revision></page>
+        <page><title>Talk:Optics</title><ns>1</ns><id>4</id><revision><id>83</id></revision></page></mediawiki>"""
+        records = [{"index": {"_id": "2"}}, {"page_id": 2, "version": 80, "namespace": 0, "page_type": "primary", "opening_text": "Other revision."}]
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            xml_file = base / "enwiki-2026-11-01-p2p4.xml.bz2"
+            xml_file.write_bytes(bz2.compress(xml.encode()))
+            ci = base / "enwiki_content-20261101-00000.json.bz2"
+            ci.write_bytes(bz2.compress(("\n".join(json.dumps(r) for r in records)+"\n").encode()))
+            corpus.stage_xml(str(xml_file), str(base))
+            corpus.stage_cirrus(str(ci), str(base), [2])
+            res = corpus.finish_part(2, str(base), {}, [ci.name])
+            self.assertEqual(res["articles"], 1)
+            self.assertEqual(res["redirects"], 1)
+            self.assertEqual(res["source_id_sha256"], hashlib.sha256(b"2\n").hexdigest())
+            self.assertTrue(res["source_audit_pass"])
+            with sqlite3.connect(base / "derived" / "corpus" / res["file"]) as dbc:
+                self.assertEqual(dbc.execute("SELECT id,rev,title,lead FROM articles").fetchone(), (2,81,"Optics","Optics studies light."))
+                self.assertEqual(dbc.execute("SELECT title,target FROM redirects").fetchone(), ("Optical science","Optics"))
+
+
+if __name__ == "__main__":
+    unittest.main()
