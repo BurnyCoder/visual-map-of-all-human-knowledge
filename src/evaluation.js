@@ -1,5 +1,6 @@
 // The Pages release and the live local build expose exactly the same checkpoint schema.
 import {countLabel, esc, source} from './ui.js';
+import {articleAudit,disagreementList} from './audit-view.js';
 
 const repo='https://github.com/BurnyCoder/visual-map-of-all-human-knowledge';
 const percent=value=>Number(value).toLocaleString('en-US',{style:'percent',maximumFractionDigits:1});
@@ -35,7 +36,7 @@ function sourceProgress(info) {
     <dt>Groups with verified disambiguation revisions</dt><dd>${parsed(info.navigation_parts,info.xml_files)}</dd>`:
     `<dt>Article records with completed source checks</dt><dd>${countLabel(info.published_articles)}</dd>`}</dl>`;
 }
-export function comparison(view,field) {
+export function comparison(view,field,domainLabel=id=>id,available=false) {
   if(!view)return '<p>The held-out comparison runs after every article passes the snapshot coverage checks. The published protocol specifies the baselines, eligible pages and decision rule.</p>';
   const fields=Object.keys(view.perField),selected=fields.includes(field)?field:'';
   const row=selected?view.perField[selected]:view.macro;
@@ -51,29 +52,38 @@ export function comparison(view,field) {
   const paired=selected?row.pairedDifference95:view.pairedDifference95;
   const change=paired?`The paired 95% interval for the change from topics alone to the combined method is ${paired.map(x=>(x*100).toFixed(2)).join(' to ')} percentage points.`:'';
   const decision=selected?'':` The preregistered improvement hypothesis was ${esc(view.decision)} on this reference set.`;
-  return selector+`<div class="comparison-bars">${bars}</div><p>${countLabel(selected?row.n:view.n)} held-out pages. ${change}${decision}</p>`;
+  const n=selected?row.n:view.n;
+  return selector+`<div class="comparison-bars">${bars}</div><p>${countLabel(n)} held-out ${n===1?'page':'pages'}. ${change}${decision}</p>`+
+    disagreementList(view.disagreementExamples,selected,domainLabel,available);
 }
 
-export function mountEvaluation(host,url,publicURL) {
-  const controller=new AbortController();let timer,field='',sample;
+export function mountEvaluation(host,url,publicURL,domainLabel=id=>id,fullEdition=false) {
+  const controller=new AbortController();let timer,field='',auditField='lowLink',judgment='',sample;
   function draw() {
     const at=new Date(sample.updated).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'});
     const pub=sample.published;
+    const available=fullEdition&&pub?.complete&&pub.version===sample.evaluation?.version;
     host.innerHTML=`<p class="list-meta">${sample.mode==='live'?'Live local build':'Published checkpoint'} · ${esc(at)} UTC</p>
       <section><h2>Article coverage</h2><p>${pub?`<b>${countLabel(pub.articles)}</b> articles verified on the public data host · ${pub.complete?'complete snapshot':'partial edition'}.`:'The public release has not yet been measured.'}</p>${sourceProgress(sample.corpus)}</section>
       ${packingSection(sample.packing)}
-      <section><h2>Placement agreement</h2>${comparison(sample.evaluation,field)}${source(repo+'/blob/main/reports/preregistration.md','Preregistered analysis')} · ${source(repo+'/blob/157dae7/reports/preregistration-disambiguation.md','Disambiguation rule')}</section>
+      <section><h2>Placement agreement</h2>${comparison(sample.evaluation,field,domainLabel,available)}${source(repo+'/blob/main/reports/preregistration.md','Preregistered analysis')} · ${source(repo+'/blob/157dae7/reports/preregistration-disambiguation.md','Disambiguation rule')}</section>
+      ${articleAudit(sample.review,auditField,judgment,domainLabel,available)}
       <section><h2>Reader checks</h2><dl class="measure-pairs">${Object.entries(sample.checks).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${countLabel(v.passed)} / ${countLabel(v.tested)} passed</dd>`).join('')}</dl>
       ${source(repo+'/tree/main/results','Measurements and test cases')}</section>`;
     host.querySelector('#eval-field')?.addEventListener('change',event=>{field=event.target.value;draw();host.querySelector('#eval-field').focus();});
+    host.querySelector('#audit-field')?.addEventListener('change',event=>{auditField=event.target.value;draw();host.querySelector('#audit-field').focus();});
+    host.querySelector('#audit-judgment')?.addEventListener('change',event=>{judgment=event.target.value;draw();host.querySelector('#audit-judgment').focus();});
   }
   async function load() {
     try {
       const response=await fetch(url,{cache:'no-store',signal:controller.signal});
       if(!response.ok)throw Error('unavailable');
-      sample=await response.json();
+      const local=await response.json();
       if(controller.signal.aborted)return;
-      draw();
+      // A temporary outage must preserve a newer checkpoint that the reader already received.
+      if(!sample||local.mode==='live'||Date.parse(local.updated)>Date.parse(sample.updated)){
+        sample=local;draw();
+      }
       if(sample.mode==='live'){timer=setTimeout(load,30000);return;}
       if(publicURL){
         try{
@@ -86,7 +96,7 @@ export function mountEvaluation(host,url,publicURL) {
             }
           }
         }catch{/* The timestamped Pages snapshot stays visible if the data host is offline. */}
-        if(!controller.signal.aborted&&!sample.published?.complete)timer=setTimeout(load,60000);
+        if(!controller.signal.aborted&&(!sample.published?.complete||!sample.review))timer=setTimeout(load,60000);
       }
     }catch{
       if(controller.signal.aborted)return;

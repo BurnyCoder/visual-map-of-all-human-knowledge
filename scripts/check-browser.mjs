@@ -148,6 +148,25 @@ try{
         const paired=stats.pairedDifference95.map(value=>(100*value).toFixed(2)).join(' to ');
         await evidence.getByText(paired+' percentage points.',{exact:false}).waitFor();
         assert.equal(await evidence.locator('.comparison-bars small').count(),3);
+        if(status.evaluation.disagreementExamples){
+          await evidence.getByText('Where the methods differed',{exact:true}).click();
+          const examples=status.evaluation.disagreementExamples.perField[field]??{};
+          for(const {article} of Object.values(examples)){
+            await evidence.locator(`.audit-examples a[href="#/article/${article.id}"]`).waitFor();
+            await evidence.locator(`.audit-examples a[href*="oldid=${article.rev}"]`).first().waitFor();
+          }
+        }
+        if(status.review?.cases.length){
+          const example=status.review.cases.find(row=>row.judgment==='misplaced')??status.review.cases[0];
+          await evidence.locator('#audit-field').selectOption(example.stratum);
+          await evidence.locator('#audit-judgment').selectOption(example.judgment);
+          const entry=evidence.locator('.audit-entry').filter({has:page.locator(`a[href="#/article/${example.id}"]`)});
+          await entry.locator('summary').click();
+          await entry.getByText(example.title,{exact:true}).waitFor();
+          await entry.getByText(example.evidence,{exact:true}).waitFor();
+          await entry.locator(`a[href="#/article/${example.id}"]`).waitFor();
+          await entry.locator(`a[href*="oldid=${example.revision}"]`).first().waitFor();
+        }
       }
       await page.goto(new URL('#/article/703078',target).href);
       await page.locator('#reader h2').getByText('Twill',{exact:true}).waitFor();
@@ -175,10 +194,10 @@ try{
       await page.route(titleDirectory,async route=>{await held;await route.continue();});
       try{
         await page.reload();
+        await page.locator('.region-title').first().waitFor();
         await page.locator('[data-act="search"]').click();
-        const requested=page.waitForRequest(req=>titleDirectory(new URL(req.url())));
         const input=page.getByRole('searchbox'),results=page.locator('#search-results');
-        await input.fill('Twill');await requested;
+        await Promise.all([page.waitForRequest(req=>titleDirectory(new URL(req.url()))),input.fill('Twill')]);
         assert.equal(await results.getByText('No matching topics in the available edition.',{exact:true}).count(),0,
           'The reader declared no match while the remote title directory was still pending');
         await results.getByText('Searching the article index…',{exact:true}).waitFor();
@@ -197,8 +216,7 @@ try{
         assert.equal(await input.inputValue(),'Weaving');
         assert.equal(await results.getByText('No matching topics in the available edition.',{exact:true}).count(),0);
         await page.unroute(weaveDirectory);
-        const requestedAgain=page.waitForRequest(req=>weaveDirectory(new URL(req.url())));
-        await retry.click();await requestedAgain;
+        await Promise.all([page.waitForRequest(req=>weaveDirectory(new URL(req.url()))),retry.click()]);
         await results.getByText('Searching the article index…',{exact:true}).waitFor({state:'hidden'});
         assert.equal(await retry.count(),0);
         assert.ok(await results.getByRole('link',{name:/^Weaving\b/}).count()>0);

@@ -3,11 +3,11 @@ The editorial preview resolves 334 of 334 IDs to a card, search entry, browse en
 | Release | Input IDs | Cards | Search | Browse | Map points |
 | --- | --- | --- | --- | --- | --- |
 | Editorial preview | 334 | 334 | 334 | 334 | 334 |
-| Snapshot map | pending | pending | pending | pending | pending |
+| Snapshot map | 7,257,042 | pending | pending | pending | pending |
 
-The verified download contains 19 Wikipedia XML files and 66 search shards (88.70 GB compressed). The ledger gives each file's source URL and SHA-256. [Verified source files and hashes](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/source-manifest.json)
+The verified download contains 19 Wikipedia XML files and 66 search shards (88.70 GB compressed). The XML census identified 7,257,042 eligible articles and 12,092,063 redirect titles. [Verified source files and hashes](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/source-manifest.json) · [Article and redirect census](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/xml-census.json)
 
-Across 12 completed workspace joins, the median elapsed time per article group was 10.45 minutes. The recorded range was 5.54 to 16.37 minutes. [Phase timings and storage conditions](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/reports/experiments/storage/experiment.md)
+Across 19 completed workspace joins, the median elapsed time per article group was 10.80 minutes. The recorded range was 5.54 to 16.37 minutes. [Phase timings and storage conditions](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/reports/experiments/storage/experiment.md)
 
 Held-out placement agreement and its paired confidence interval await the complete audited inventory. [Atlas preregistration](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/f2a47de/reports/preregistration.md) · [Placement evaluator and bootstrap](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/src/knowledge_atlas/pack_evaluate.py)
 

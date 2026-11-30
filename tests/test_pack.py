@@ -513,6 +513,21 @@ class PackTests(unittest.TestCase):
         self.assertEqual(scored["perField"]["F"]["agreement95"]["topicOnly"],[0.0,0.0])
         self.assertEqual(scored["perField"]["Empty"]["n"],0)
 
+    def test_disagreement_examples_keep_the_lowest_id_in_each_direction_and_field(self):
+        from knowledge_atlas.pack_evaluate import disagreement_examples
+        rows=[]
+        for page_id,field,combined,topic in [(9,'A',True,False),(5,'A',False,True),(3,'A',True,False),(1,'B',True,True),(7,'B',False,True)]:
+            rows.append(dict(id=page_id,title=f'Example {page_id}',rev=page_id+50,field=field,
+                             accepted=['nature'],combined='nature' if combined else 'history',
+                             topicOnly='nature' if topic else 'history',references=[[20,'Heading']],
+                             correct={'combined':combined,'topicOnly':topic}))
+        selected=disagreement_examples(rows)
+        self.assertEqual(selected['overall']['combined']['count'],2)
+        self.assertEqual(selected['overall']['combined']['article']['id'],3)
+        self.assertEqual(selected['overall']['topicOnly']['article']['id'],5)
+        self.assertEqual(selected['perField']['B']['topicOnly']['article']['references'],[[20,'Heading']])
+        self.assertNotIn('combined',selected['perField']['B'])
+
     def test_qualitative_review_requires_all_sampled_memberships(self):
         from knowledge_atlas.pack_review import compile_review
         page = {"id":42,"title":"Synthetic member","revision":92,"domain":"culture",

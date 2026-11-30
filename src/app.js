@@ -220,7 +220,7 @@ async function render(){
   if(kind==='evaluation'){
     page(listingHeader('RESEARCH RECORD','Coverage & evaluation','Follow the Wikipedia inventory, public release checks, and held-out placement comparison.')+'<div class="evaluation-view" id="evaluation-data">Reading build measurements…</div>');
     const published=location.hostname==='burnycoder.github.io'?state.data.release.dataset+'/resolve/main/status/build.json':null;
-    state.cleanup=mountEvaluation($('#evaluation-data'),local('data/build-status.json'),published);document.title='Coverage & evaluation · Knowledge Atlas';return;
+    state.cleanup=mountEvaluation($('#evaluation-data'),local('data/build-status.json'),published,id=>region(id)?.title??id,state.data.release.state==='snapshot');document.title='Coverage & evaluation · Knowledge Atlas';return;
   }
   if(kind==='lesson'){
     const l=LESSONS.find(l=>l.id===key);if(!l){notFound();return;}
@@ -356,13 +356,16 @@ async function connectBulk(){
 }
 async function start(){
   shell();
+  const initialControls=[...$('#app').querySelectorAll('button[data-act]:enabled')];
+  initialControls.forEach(control=>{control.disabled=true;});
   try{
     const [catalog,territories,land,relief,release,connections]=await Promise.all(['catalog','territories','land','relief','release','connections'].map(get));
     const byId=new Map(catalog.articles.map(a=>[a.id,a])),byTitle=new Map(catalog.articles.map(a=>[a.title,a]));
     for(const [t,n] of Object.entries(catalog.aliases))if(byId.has(n))byTitle.set(t,byId.get(n));
     state.data={catalog,territories,land,relief,release,connections,byId,byTitle,regions:new Map(territories.features.map(f=>[f.properties.id,f]))};
     state.map=new AtlasMap($('#map-area'),state.data,go,ratio=>{$('.canvas-area').dataset.scale=Math.round(ratio*10)/10;});
-    actions();$('#available').textContent=countLabel(catalog.articles.length)+' local articles';
+    actions();initialControls.forEach(control=>{control.disabled=false;});
+    $('#available').textContent=countLabel(catalog.articles.length)+' local articles';
     state.bulkReady=connectBulk();await render();
   }catch(error){
     console.error(error);$('#guide').innerHTML='<div class="guide-heading"><h1>Atlas data unavailable</h1><p>Check your connection, then reload the local map data.</p><button class="primary" id="reload-atlas">Reload atlas</button></div>';$('#reload-atlas').onclick=()=>location.reload();

@@ -26,7 +26,9 @@ To reproduce the captioned tour, install FFmpeg on the command path, run `npx pl
 
 After a static build, `uv run python -m knowledge_atlas.monitor --serve` serves that reader with live measurements from the local source receipts. Use `uv run python -m knowledge_atlas.monitor --save public/data/build-status.json` to freeze a dated checkpoint for publication. The public article count comes from the independent data-host probe.
 
-During a long build the project publisher runs `uv run python -m knowledge_atlas.monitor --publish --every 1800`. Each successful upload refreshes a small, timestamped [public status record](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/status/build.json). The public dashboard checks this record while it is open and falls back to its bundled checkpoint during outages. The loop ends when both full publication and the held-out comparison are recorded.
+During a long build the project publisher runs `uv run python -m knowledge_atlas.monitor --publish --every 1800`. Each successful upload refreshes a small, timestamped [public status record](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/status/build.json). The public dashboard checks this record while it is open and falls back to its bundled checkpoint during outages. The loop ends when the public snapshot, held-out comparison and individual source readings have been recorded.
+
+For each reference field, the dashboard counts articles that matched an accepted home under only one of the two placement methods. Each displayed example has the lowest page ID for its field and direction. The article-level review can be filtered by its original sample and the reviewer's judgment. Each entry links its cited revision and, once the edition is live, its location on the map. [Comparison](../src/knowledge_atlas/pack_evaluate.py) · [Review records](../src/knowledge_atlas/pack_review.py)
 
 The dashboard counts joined articles when the completed database has an ID audit receipt matching its source XML partition. A second counter tracks the subsequent revision-level disambiguation check. The public article count comes from the separate HTTP release test. [Source counters](../src/knowledge_atlas/corpus.py) · [HTTP release test](../scripts/check-data-release.mjs)
 
@@ -106,3 +108,9 @@ uv run python scripts/report_atlas.py --sync-readme
 ```
 
 The calibrated induction replay uses a pinned trained checkpoint and deterministic prompts. The written probability, winning token and control records can be checked without rerunning inference. The detector extractor uses the source GPS clock. The forecast extractor enforces the issue-date cutoff before exposing results. [Experiment interpretation](../reports/experiments/experiments.md) · [Data extraction and inference commands](lessons.md)
+
+Once the public snapshot and its case-level evaluation are available, the following command publishes the regenerated research package to the same Hugging Face dataset. It checks that the public inventory equals the independent XML census, that the article assessments identify the exact saved sample and that anonymous downloads match the staged report and data bytes. The resulting receipt identifies the immutable Hub commit for replication. [Publisher](../src/knowledge_atlas/publish_evidence.py) · [Hugging Face upload guide](https://huggingface.co/docs/huggingface_hub/guides/upload)
+
+~~~powershell
+uv run python -m knowledge_atlas.publish_evidence --data-root D:/AI/knowledge-atlas-20261101
+~~~

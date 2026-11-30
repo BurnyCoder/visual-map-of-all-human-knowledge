@@ -21,6 +21,8 @@ The preregistration and run matrix precede evaluation. See the [source repositor
 
 The public preview contains **334 searchable, mapped articles**. [Manifest for this verified edition](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/resolve/3721fd3d6907c4ecddb5cd1c23d51c57a1b09f20/atlas/manifest.json)
 
+The November XML inventory contains 7,257,042 eligible articles and 12,092,063 redirect titles. [XML census](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/research/xml-census.json) · [Checksummed source files](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/research/source-manifest.json)
+
 <!-- atlas-edition:end -->
 
 The public reader looks up article titles and redirect aliases in a prefix index. The territory placement uses subject outlines, Wikipedia links and available Wikimedia topic probabilities. Open the manifest to inspect the published coverage and the checks that produced it. [Release manifest](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/atlas/manifest.json) · [Data format](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/docs/data-format.md) · [Interactive atlas](https://burnycoder.github.io/visual-map-of-all-human-knowledge/)

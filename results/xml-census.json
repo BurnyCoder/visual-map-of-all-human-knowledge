@@ -1,0 +1,399 @@
+{
+  "snapshot": "2026-11-01",
+  "cutoff_utc": "2026-11-01T00:00:00Z",
+  "checked_utc": "2026-11-30T16:56:55+00:00",
+  "scope": "English Wikipedia namespace 0. Canonical IDs include disambiguation and other navigation pages. Redirects are counted separately.",
+  "canonical_ids": 7257042,
+  "redirects": 12092063,
+  "namespace_zero": 19349105,
+  "future_revisions": 0,
+  "partition_count": 19,
+  "source_id_digest_format": "SHA-256 over the ascending decimal canonical page IDs, with one ASCII newline after each ID.",
+  "disjoint_ranges_verified": true,
+  "all_source_and_sql_digests_match": true,
+  "xml_checksum_manifest_url": "https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/SHA256SUMS",
+  "source_manifest_sha256": "7454d947461100faf8605d3ef1e8730809fac2a798eac596533a304bb5636144",
+  "reproduce": "uv run python src/knowledge_atlas/corpus_census.py --root <corpus-data-directory>",
+  "parts": [
+    {
+      "source_file": "enwiki-2026-11-01-p10p1108870.xml.bz2",
+      "source_url": "https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/enwiki-2026-11-01-p10p1108870.xml.bz2",
+      "publisher_sha256": "5551a63a382156a568b08d1f4a3561190012d95301f2aaf8a06979c2e3e0c6b9",
+      "publisher_range_inclusive": [
+        10,
+        1108870
+      ],
+      "observed_canonical_range_inclusive": [
+        12,
+        1108870
+      ],
+      "canonical_ids": 346381,
+      "redirects": 265753,
+      "future_revisions": 0,
+      "source_id_sha256": "14c87e4c8d96c3a1a22285392ed87a227f16cfadb16443dc4e90b2779bd49100",
+      "staged_sql_id_sha256": "14c87e4c8d96c3a1a22285392ed87a227f16cfadb16443dc4e90b2779bd49100",
+      "source_sqlite_bytes": 367747072,
+      "source_sqlite_sha256": "44fd7b15ec5c4c03d5a380662551b357d489590cf5c0506e9eb20e57dcc2bea5"
+    },
+    {
+      "source_file": "enwiki-2026-11-01-p1108872p3856167.xml.bz2",
+      "source_url": "https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/enwiki-2026-11-01-p1108872p3856167.xml.bz2",
+      "publisher_sha256": "6def025de7a37bd14603d99e326cabb86f40efbc05ad56c59bebe128c9e420c8",
+      "publisher_range_inclusive": [
+        1108872,
+        3856167
+      ],
+      "observed_canonical_range_inclusive": [
+        1108872,
+        3856152
+      ],
+      "canonical_ids": 482500,
+      "redirects": 525968,
+      "future_revisions": 0,
+      "source_id_sha256": "c365b2775c730f859735e877d2fb36b520f1cd0c931325445fba9b0b0084cceb",
+      "staged_sql_id_sha256": "c365b2775c730f859735e877d2fb36b520f1cd0c931325445fba9b0b0084cceb",
+      "source_sqlite_bytes": 444604416,
+      "source_sqlite_sha256": "37dc3c94a04f8e218365641b378e7d9e538ef09235454efb99e76f783d8f87f9"
+    },
+    {
+      "source_file": "enwiki-2026-11-01-p3856168p7952925.xml.bz2",
+      "source_url": "https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/enwiki-2026-11-01-p3856168p7952925.xml.bz2",
+      "publisher_sha256": "b60b96abee592616472f7badf4f8bbf895b1ec49bf18739fa828d02b9ef03e63",
+      "publisher_range_inclusive": [
+        3856168,
+        7952925
+      ],
+      "observed_canonical_range_inclusive": [
+        3856169,
+        7952908
+      ],
+      "canonical_ids": 468159,
+      "redirects": 588876,
+      "future_revisions": 0,
+      "source_id_sha256": "c23c416e2cc0937af54e9c1841265f92541f0bf1889f0a1fb22b3ea87b3ae7d8",
+      "staged_sql_id_sha256": "c23c416e2cc0937af54e9c1841265f92541f0bf1889f0a1fb22b3ea87b3ae7d8",
+      "source_sqlite_bytes": 394530816,
+      "source_sqlite_sha256": "1cc0066f3fc6c3ae753c232f2a2d4e92d7e0331a777532c0246a589ef4e3de62"
+    },
+    {
+      "source_file": "enwiki-2026-11-01-p7952928p13004134.xml.bz2",
+      "source_url": "https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/enwiki-2026-11-01-p7952928p13004134.xml.bz2",
+      "publisher_sha256": "3f8566e6088e1db6a55ffe176be511dc4744a0cae489a7e2e1c7436fb6e024c5",
+      "publisher_range_inclusive": [
+        7952928,
+        13004134
+      ],
+      "observed_canonical_range_inclusive": [
+        7952928,
+        13004134
+      ],
+      "canonical_ids": 459195,
+      "redirects": 622729,
+      "future_revisions": 0,
+      "source_id_sha256": "7322feea20cca381da19ef5e3623a8f2e47a2f4077e7b333f4f5953577e191bf",
+      "staged_sql_id_sha256": "7322feea20cca381da19ef5e3623a8f2e47a2f4077e7b333f4f5953577e191bf",
+      "source_sqlite_bytes": 363544576,
+      "source_sqlite_sha256": "7a8599f04684f715c0bab5696c51530c5b492619da24da076a6dc8efb42a6e26"
+    },
+    {
+      "source_file": "enwiki-2026-11-01-p13004135p18449442.xml.bz2",
+      "source_url": "https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/enwiki-2026-11-01-p13004135p18449442.xml.bz2",
+      "publisher_sha256": "62943ccf403962679409e387d5e9d90a691e31e4b94dff241bbd4b14a9126c1d",
+      "publisher_range_inclusive": [
+        13004135,
+        18449442
+      ],
+      "observed_canonical_range_inclusive": [
+        13004137,
+        18449431
+      ],
+      "canonical_ids": 462395,
+      "redirects": 806251,
+      "future_revisions": 0,
+      "source_id_sha256": "bc5d2c619dfef258b3ea6071b66aae537de38606263cb2e224683040114d4008",
+      "staged_sql_id_sha256": "bc5d2c619dfef258b3ea6071b66aae537de38606263cb2e224683040114d4008",
+      "source_sqlite_bytes": 351473664,
+      "source_sqlite_sha256": "70229b1f7b3fa6cbd405e1b011c56b7208eee1e9518587ddd5c0d5c1ec4b9de7"
+    },
+    {
+      "source_file": "enwiki-2026-11-01-p18449444p23662496.xml.bz2",
+      "source_url": "https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/enwiki-2026-11-01-p18449444p23662496.xml.bz2",
+      "publisher_sha256": "5e5782175ce0e74eeae182218967cbe60df5b5b288a8635ecfa3d204e71f26b4",
+      "publisher_range_inclusive": [
+        18449444,
+        23662496
+      ],
+      "observed_canonical_range_inclusive": [
+        18449445,
+        23662491
+      ],
+      "canonical_ids": 494631,
+      "redirects": 724479,
+      "future_revisions": 0,
+      "source_id_sha256": "be3c0259353240cfdfe57be8557aaf67580e70a68d09ac2b9d7487d1b6516777",
+      "staged_sql_id_sha256": "be3c0259353240cfdfe57be8557aaf67580e70a68d09ac2b9d7487d1b6516777",
+      "source_sqlite_bytes": 349978624,
+      "source_sqlite_sha256": "94497938a06e41b973ab8c4c459957fd28bca8a1383500d33af3c279dd7ea5eb"
+    },
+    {
+      "source_file": "enwiki-2026-11-01-p23662497p28635110.xml.bz2",
+      "source_url": "https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/enwiki-2026-11-01-p23662497p28635110.xml.bz2",
+      "publisher_sha256": "470671f52416e3a6eb5fa896137965188b239c13ae3d259a05800d4e5926c477",
+      "publisher_range_inclusive": [
+        23662497,
+        28635110
+      ],
+      "observed_canonical_range_inclusive": [
+        23662505,
+        28635092
+      ],
+      "canonical_ids": 434571,
+      "redirects": 720716,
+      "future_revisions": 0,
+      "source_id_sha256": "36cf0c5698e425a56fb682e4033544e7babb9a70bbd3d56732523c530f30fe88",
+      "staged_sql_id_sha256": "36cf0c5698e425a56fb682e4033544e7babb9a70bbd3d56732523c530f30fe88",
+      "source_sqlite_bytes": 317366272,
+      "source_sqlite_sha256": "1eddabfbdd45496a89a16d18de5bcfb32057ac950593f7ca3ee48ae647bb4b0e"
+    },
+    {
+      "source_file": "enwiki-2026-11-01-p28635111p33726592.xml.bz2",
+      "source_url": "https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/enwiki-2026-11-01-p28635111p33726592.xml.bz2",
+      "publisher_sha256": "7d0d46c898befc8beb6947e71add12a83f3df81b62a23808f7f856501f3fb8bd",
+      "publisher_range_inclusive": [
+        28635111,
+        33726592
+      ],
+      "observed_canonical_range_inclusive": [
+        28635111,
+        33726589
+      ],
+      "canonical_ids": 404386,
+      "redirects": 705510,
+      "future_revisions": 0,
+      "source_id_sha256": "04f17b9d9aa8901bee992f63a7a962f6856378fe2e075e8b7044b14aa2119899",
+      "staged_sql_id_sha256": "04f17b9d9aa8901bee992f63a7a962f6856378fe2e075e8b7044b14aa2119899",
+      "source_sqlite_bytes": 299892736,
+      "source_sqlite_sha256": "f819ca9be9913a237afa0896930976ecef6643d8afa175a727749434b3fb054c"
+    },
+    {
+      "source_file": "enwiki-2026-11-01-p33726593p38775512.xml.bz2",
+      "source_url": "https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/enwiki-2026-11-01-p33726593p38775512.xml.bz2",
+      "publisher_sha256": "98b4942b07c0e24dc996b947119ba1559290737ae04351c192e853062a0a26f1",
+      "publisher_range_inclusive": [
+        33726593,
+        38775512
+      ],
+      "observed_canonical_range_inclusive": [
+        33726593,
+        38775512
+      ],
+      "canonical_ids": 421191,
+      "redirects": 702937,
+      "future_revisions": 0,
+      "source_id_sha256": "46e13e4adf3aadb6073b6349071088fa73323d91c4fe55bb09e2a5f974b1fa94",
+      "staged_sql_id_sha256": "46e13e4adf3aadb6073b6349071088fa73323d91c4fe55bb09e2a5f974b1fa94",
+      "source_sqlite_bytes": 299339776,
+      "source_sqlite_sha256": "a00ab682bea7242b7c297a6411570f5fad3e4adaf012f22ddeb685282275d703"
+    },
+    {
+      "source_file": "enwiki-2026-11-01-p38775513p43447715.xml.bz2",
+      "source_url": "https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/enwiki-2026-11-01-p38775513p43447715.xml.bz2",
+      "publisher_sha256": "3fbb1718cc5b3205263e10d2bfa39f00681e41c8a2993b1afa47d5b94f7eaf11",
+      "publisher_range_inclusive": [
+        38775513,
+        43447715
+      ],
+      "observed_canonical_range_inclusive": [
+        38775525,
+        43447708
+      ],
+      "canonical_ids": 416439,
+      "redirects": 623120,
+      "future_revisions": 0,
+      "source_id_sha256": "e84940b571aa41664c6bd00dc2213b676f7a9146e79a98e43db0023d8069170d",
+      "staged_sql_id_sha256": "e84940b571aa41664c6bd00dc2213b676f7a9146e79a98e43db0023d8069170d",
+      "source_sqlite_bytes": 290963456,
+      "source_sqlite_sha256": "a792b3ed3a902705d8925615b9f61c447fc7c535fcaff422022012861aa9eca4"
+    },
+    {
+      "source_file": "enwiki-2026-11-01-p43447717p48234152.xml.bz2",
+      "source_url": "https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/enwiki-2026-11-01-p43447717p48234152.xml.bz2",
+      "publisher_sha256": "caae4b3e6a285e4997ff61484f98beef71ecb6871168d174cbdbe788c60594d2",
+      "publisher_range_inclusive": [
+        43447717,
+        48234152
+      ],
+      "observed_canonical_range_inclusive": [
+        43447720,
+        48234148
+      ],
+      "canonical_ids": 350333,
+      "redirects": 548174,
+      "future_revisions": 0,
+      "source_id_sha256": "dcc54c4cf96308ff36cbcf00ff3b835985428616c5ddc4b0edf69faffa82dee3",
+      "staged_sql_id_sha256": "dcc54c4cf96308ff36cbcf00ff3b835985428616c5ddc4b0edf69faffa82dee3",
+      "source_sqlite_bytes": 251691008,
+      "source_sqlite_sha256": "ec52d96e21631574a394c1add5f9eee5c5441a7edc1d4b835b2241c05af04f4c"
+    },
+    {
+      "source_file": "enwiki-2026-11-01-p48234153p53377742.xml.bz2",
+      "source_url": "https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/enwiki-2026-11-01-p48234153p53377742.xml.bz2",
+      "publisher_sha256": "d3d8bdd8da083f4a3140cfcf9c7fca0081cd82122300c52dac066c3c57a7b485",
+      "publisher_range_inclusive": [
+        48234153,
+        53377742
+      ],
+      "observed_canonical_range_inclusive": [
+        48234186,
+        53377727
+      ],
+      "canonical_ids": 378411,
+      "redirects": 712986,
+      "future_revisions": 0,
+      "source_id_sha256": "3f8d41b23fffff9a2f52143e3ac19d616782e98beb60bc827885dc76454ffa0d",
+      "staged_sql_id_sha256": "3f8d41b23fffff9a2f52143e3ac19d616782e98beb60bc827885dc76454ffa0d",
+      "source_sqlite_bytes": 285892608,
+      "source_sqlite_sha256": "c7f06dee15227c1b879baf0bee7fd81d4af93288efa2f5410e0bd8f3bfb8965a"
+    },
+    {
+      "source_file": "enwiki-2026-11-01-p53377744p58091702.xml.bz2",
+      "source_url": "https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/enwiki-2026-11-01-p53377744p58091702.xml.bz2",
+      "publisher_sha256": "cee6022fb847d945044f8ea7f7dbd518db6b8fb4e831c7f445dba7c47a4e6fb7",
+      "publisher_range_inclusive": [
+        53377744,
+        58091702
+      ],
+      "observed_canonical_range_inclusive": [
+        53377754,
+        58091689
+      ],
+      "canonical_ids": 367346,
+      "redirects": 673036,
+      "future_revisions": 0,
+      "source_id_sha256": "6dc5dab0cca109f8b1019a4dec693b8395551d9c29129d4788166246f55c9f30",
+      "staged_sql_id_sha256": "6dc5dab0cca109f8b1019a4dec693b8395551d9c29129d4788166246f55c9f30",
+      "source_sqlite_bytes": 268443648,
+      "source_sqlite_sha256": "68a1f3be89f1828078b40500c0aa72930457508c34c10210e0733417221765e7"
+    },
+    {
+      "source_file": "enwiki-2026-11-01-p58091703p62793777.xml.bz2",
+      "source_url": "https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/enwiki-2026-11-01-p58091703p62793777.xml.bz2",
+      "publisher_sha256": "73c019136267c0196ed70aaee769c55e999564c09eee4aa190b68224a3c6aa24",
+      "publisher_range_inclusive": [
+        58091703,
+        62793777
+      ],
+      "observed_canonical_range_inclusive": [
+        58091720,
+        62793697
+      ],
+      "canonical_ids": 332911,
+      "redirects": 646764,
+      "future_revisions": 0,
+      "source_id_sha256": "63fe87924df629bdaee019f3e8fcedff92d22b0ea3e453b3e9dfbf8bca819516",
+      "staged_sql_id_sha256": "63fe87924df629bdaee019f3e8fcedff92d22b0ea3e453b3e9dfbf8bca819516",
+      "source_sqlite_bytes": 251473920,
+      "source_sqlite_sha256": "2dbf51f5b06a1e8de3c2e0f7fe5f5a0c9df604b014e989876348f9820c62fc62"
+    },
+    {
+      "source_file": "enwiki-2026-11-01-p62793778p67100832.xml.bz2",
+      "source_url": "https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/enwiki-2026-11-01-p62793778p67100832.xml.bz2",
+      "publisher_sha256": "8792ed82568042cd1f96ca044c4f010709eef27958d95ae7c93ddf7f32557c6e",
+      "publisher_range_inclusive": [
+        62793778,
+        67100832
+      ],
+      "observed_canonical_range_inclusive": [
+        62793783,
+        67100826
+      ],
+      "canonical_ids": 302833,
+      "redirects": 529483,
+      "future_revisions": 0,
+      "source_id_sha256": "4c7f4e62afd4feafdb365388006c68cbcc6e2022b6ec9fed25e5a1efdb86dd73",
+      "staged_sql_id_sha256": "4c7f4e62afd4feafdb365388006c68cbcc6e2022b6ec9fed25e5a1efdb86dd73",
+      "source_sqlite_bytes": 222314496,
+      "source_sqlite_sha256": "5fd6850ec91db5fd690bf3da2577579db47578af19b605b76cb805876d7e1e05"
+    },
+    {
+      "source_file": "enwiki-2026-11-01-p67100833p71248853.xml.bz2",
+      "source_url": "https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/enwiki-2026-11-01-p67100833p71248853.xml.bz2",
+      "publisher_sha256": "c4f743077c9b759e02f6d16705a9435064fd536d25fc292ef19ead27a3e4ae97",
+      "publisher_range_inclusive": [
+        67100833,
+        71248853
+      ],
+      "observed_canonical_range_inclusive": [
+        67100842,
+        71248813
+      ],
+      "canonical_ids": 293847,
+      "redirects": 667829,
+      "future_revisions": 0,
+      "source_id_sha256": "77fe20098da64e3c8f7fc98f33927a0da0dbe3c18153df799e7d098b26e036a1",
+      "staged_sql_id_sha256": "77fe20098da64e3c8f7fc98f33927a0da0dbe3c18153df799e7d098b26e036a1",
+      "source_sqlite_bytes": 232079360,
+      "source_sqlite_sha256": "7f3b5615f9b1d1e26ab17c8f4eb5f88fa6c098e21dc3222f3124876dd7b44ea9"
+    },
+    {
+      "source_file": "enwiki-2026-11-01-p71248854p75691483.xml.bz2",
+      "source_url": "https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/enwiki-2026-11-01-p71248854p75691483.xml.bz2",
+      "publisher_sha256": "6a62c890439f1ccb08fa9f3d86b54ae8b84c43e22a9deb678ae1e0e00efaa7d5",
+      "publisher_range_inclusive": [
+        71248854,
+        75691483
+      ],
+      "observed_canonical_range_inclusive": [
+        71248854,
+        75691473
+      ],
+      "canonical_ids": 274317,
+      "redirects": 660526,
+      "future_revisions": 0,
+      "source_id_sha256": "03577082a3666e3b5252a572f58e941e96a5c98d6b1adedd794505f0e6530439",
+      "staged_sql_id_sha256": "03577082a3666e3b5252a572f58e941e96a5c98d6b1adedd794505f0e6530439",
+      "source_sqlite_bytes": 227237888,
+      "source_sqlite_sha256": "950f23e23c5deb40bc96e28236172cc01fca21185b27b4bda2c8e7da3a9ecaac"
+    },
+    {
+      "source_file": "enwiki-2026-11-01-p75691485p80168733.xml.bz2",
+      "source_url": "https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/enwiki-2026-11-01-p75691485p80168733.xml.bz2",
+      "publisher_sha256": "c8f465d8c044df3ac98e71998469f7276c4ec44e1b45c9f19f6e8b447072db91",
+      "publisher_range_inclusive": [
+        75691485,
+        80168733
+      ],
+      "observed_canonical_range_inclusive": [
+        75691487,
+        80168714
+      ],
+      "canonical_ids": 279165,
+      "redirects": 704830,
+      "future_revisions": 0,
+      "source_id_sha256": "f6a6e033e6bb555d3185ac48c4c1cbfeed42c3d57aaa19af8d2df834be3a6c34",
+      "staged_sql_id_sha256": "f6a6e033e6bb555d3185ac48c4c1cbfeed42c3d57aaa19af8d2df834be3a6c34",
+      "source_sqlite_bytes": 236527616,
+      "source_sqlite_sha256": "1c75e31fdb0916b508e483aeac47a3be3af2ac2f3d1fd6cda5e3efa3d927667a"
+    },
+    {
+      "source_file": "enwiki-2026-11-01-p80168734p84667105.xml.bz2",
+      "source_url": "https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/enwiki-2026-11-01-p80168734p84667105.xml.bz2",
+      "publisher_sha256": "14ae29528467b4a62a3f678c30dbb5d8d66bede2d15173d8ac6780797f0dc3cb",
+      "publisher_range_inclusive": [
+        80168734,
+        84667105
+      ],
+      "observed_canonical_range_inclusive": [
+        80168754,
+        84667097
+      ],
+      "canonical_ids": 288031,
+      "redirects": 662096,
+      "future_revisions": 0,
+      "source_id_sha256": "bc6d6e0ebe7806a1ce0fc144b338893a92f83219eb8e25630303846535c088b6",
+      "staged_sql_id_sha256": "bc6d6e0ebe7806a1ce0fc144b338893a92f83219eb8e25630303846535c088b6",
+      "source_sqlite_bytes": 227328000,
+      "source_sqlite_sha256": "7e66da7aaa0f3a8c07d44dad4cebc28361ada98e785c1be1039eb9a864748c2d"
+    }
+  ]
+}
