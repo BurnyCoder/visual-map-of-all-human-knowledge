@@ -1,0 +1,16 @@
+---
+license: cc-by-sa-4.0
+language:
+  - en
+tags:
+  - wikipedia
+  - knowledge-graph
+  - cartography
+---
+# Atlas of Human Knowledge
+
+This dataset holds versioned public data for the interactive [Atlas of Human Knowledge](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge). The target population is the public article namespace of the November 1, 2026 English Wikipedia snapshot. Inventory, placement, revision metadata and release checks are part of the distribution. A release manifest states available counts and the coverage status of each published build. [Wikimedia snapshot](https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/SHA256SUMS)
+
+Article introductions are adapted or shortened from the linked revisions by Wikipedia contributors under the article's applicable reuse terms. Editorial choices, open problems, probabilistic predictions and source observations have different evidential meanings. The geographic layout is an editorial aid to navigation. Source pages and license links are available in the records and reader. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Wikimedia licensing](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use/en#7._Licensing_of_Content)
+
+The preregistration and run matrix precede evaluation. See the [source repository](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge) for reproduction and results.

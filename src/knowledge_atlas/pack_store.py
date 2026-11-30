@@ -30,7 +30,7 @@ def normalized_key(title: str) -> str:
     """Mirror the browser's NFKD, accent-insensitive prefix key in Unicode codepoint order."""
     decomposed = unicodedata.normalize("NFKD", title.replace("_", " ")).lower()
     unaccented = "".join(c for c in decomposed if not unicodedata.category(c).startswith("M"))
-    return " ".join(unaccented.split())
+    return " ".join(unaccented.split()) or " ".join(decomposed.split())
 
 
 def search_bucket(key: str) -> str:
@@ -62,15 +62,21 @@ class PackWriter:
         stored = gzip.compress(b"[" + b",".join(self.rows) + b"]", compresslevel=3, mtime=0)
         if self.file is None or self.file.tell() + len(stored) > self.file_limit:
             if self.file:
-                self.file.close()
+                self._seal_file()
             self.serial += 1
-            self.file = (self.base / "packs" / f"{self.kind}-{self.serial:04}.bin").open("wb")
+            self.file = (self.base / "packs" / f"{self.kind}-{self.serial:04}.building").open("wb")
         offset = self.file.tell()
         self.file.write(stored)
         self.pages.append([self.first, self.last, self.serial, offset, len(stored), len(self.rows)])
         self.total += len(self.rows)
         self.rows.clear()
         self.size = 0
+
+    def _seal_file(self):
+        path = Path(self.file.name)
+        self.file.close()
+        path.replace(path.with_suffix(".bin"))
+        self.file = None
 
     def _finish_bucket(self):
         if self.bucket is None:
@@ -99,9 +105,13 @@ class PackWriter:
     def finish(self):
         try:
             self._finish_bucket()
-        finally:
+        except BaseException:
             if self.file:
                 self.file.close()
+            raise
+        else:
+            if self.file:
+                self._seal_file()
         return self.buckets
 
 

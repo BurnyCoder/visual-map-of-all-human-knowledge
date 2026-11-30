@@ -1,0 +1,42 @@
+# Atlas data release format
+
+The browser reads a small release manifest first. The immutable directory it identifies contains the complete set of artifacts for that build. A release made from the editorial sample or a subset of source partitions carries `complete: false`. The full gate requires audited input partitions as well as exact agreement among downloadable article IDs.
+
+## Browser interface
+
+```js
+import {openAtlas} from "./atlas-data.js";
+const atlas = await openAtlas("https://example.org/path/to/release/");
+const choices = await atlas.search("weav", {limit: 10});
+const card = await atlas.article(choices[0].id);
+const firstPage = await atlas.browse("culture", {page: 0});
+const tileURL = atlas.url(atlas.manifest.tiles);
+```
+
+These methods accept an optional AbortSignal through `{signal}`. Search returns `{id, title, matched, domain}` records. The matched text can be a redirect title. Prefix matching uses Unicode normalization, accepts accents and underscores, and preserves each canonical ID once in a results list. `article()` returns null for an unknown ID. `browse()` returns `{items,page,pages,total}`, with complete alphabetical pagination by territory. Each article contains the exact `id` and `rev`, title, plain introduction, section headings, outgoing article titles, available Wikimedia topic labels, home territory, placement explanation, longitude, latitude, and fixed-revision Wikipedia source URL. Render source strings as text. [MediaWiki revision links](https://www.mediawiki.org/wiki/Help:PermanentLink)
+
+The archive contains a Web Mercator MVT source layer named `articles`. Every highest-zoom point carries the canonical page ID both as the numeric feature ID and as the `id` property, alongside `title` and `domain`. Earlier zooms are reproducible samples. The selection handler can use the same page-ID URL from search, outline, or map. [PMTiles for MapLibre](https://docs.protomaps.com/pmtiles/maplibre) · [MVT geometry](https://mapbox.github.io/vector-tile-spec/)
+
+## Range packs
+
+- The root `manifest.json` gives the immutable `dataRoot`, tile file, zoom limits, counts, snapshot date, source completeness, coverage audit and bucket population. It is the last file promoted locally. Publish remote clients against an immutable dataset commit.
+- `index/{kind}/{bucket}.json` gives the total and a sorted list of block descriptors. Each descriptor is `[firstKey,lastKey,packNumber,startByte,byteCount,recordCount]`.
+- Read the inclusive range `startByte..startByte+byteCount-1` from `packs/{kind}-{packNumber padded to four digits}.bin`, then decompress that one gzip member. The payload is a UTF-8 JSON array. Cards are partitioned by `floor(id / 1048576)`, search by the two-digit hex value of a normalized key's first UTF-8 byte, and browse by domain name. [HTTP byte ranges](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Range_requests)
+- A canonical search record is `[normalizedTitle, displayTitle, id, null, domain]`. An alias uses the canonical title as its fourth field. Browse records are `[title,id]`. Unresolved redirect chains, missing targets, and cycles are counted in the manifest.
+- A host for bulk files must serve cross-origin HTTP 206 single-range requests. The default block target is 256 KiB before gzip, with a one-record exception for large source articles. Adjacent blocks share packs up to 32 MiB. Local preview packs smaller than 4 MiB can also be read from basic servers returning HTTP 200.
+
+## Rebuild and verify
+
+```powershell
+uv sync
+uv run python -m knowledge_atlas.pack_preview
+uv run python -m knowledge_atlas.pack_reference
+uv run python -m knowledge_atlas.pack
+uv run python -m knowledge_atlas.pack_evaluate
+```
+
+The default bulk source is `D:\AI\knowledge-atlas-20261101\derived\corpus`. The independently checksummed input manifest lists each committed SQLite partition. Override paths with `--corpus`, `--territories`, `--catalog`, `--work`, and `--out`. Canonical names and revision-matched editorial anchors are resolved before redirect chains. A deterministic triangle sampler places other articles inside their actual territory polygons, including polygons with holes. Geography within a field is an editorial arrangement, and each card explains its field assignment.
+
+The versioned scratch area records completed catalogue and index stages. Publication compares independent XML/SQL ID digests with each partition, reads the emitted card, search, and browse blocks, and decodes every highest-zoom vector tile. Coverage requires exact ID membership without duplicates, title and domain agreement, and card-to-tile coordinate agreement at the encoding precision. Build provenance records input and software hashes. The expected ID set for an editorial preview covers its listed seed articles only. [Wikimedia content exports](https://wikitech.wikimedia.org/wiki/MediaWiki_Content_File_Exports) · [Wikimedia reuse terms](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use/en#7._Licensing_of_Content)
+
+For local range testing, run `uv run python -m knowledge_atlas.pack_serve --root D:\AI\knowledge-atlas-20261101\preview-release` and open the returned base URL with `openAtlas`. This service binds to loopback. The full-run evaluation matches the frozen subject crosswalk to the published canonical IDs, writes row-level cases and exclusions to `results/`, and samples the two preregistered audit strata. Synthetic fixtures exercise the entire client and archive code path and use their own temporary databases.

@@ -4,8 +4,9 @@ const decoder = new TextDecoder();
 
 /** Keep storage and browser prefixes identical for accents, underscores and Unicode case. */
 export function normalizeAtlasTitle(title) {
-  return title.replaceAll("_", " ").normalize("NFKD").toLowerCase()
-    .replace(/\p{M}/gu, "").trim().replace(/\s+/gu, " ");
+  const decomposed = title.replaceAll("_", " ").normalize("NFKD").toLowerCase();
+  const clean = value => value.trim().replace(/\s+/gu, " ");
+  return clean(decomposed.replace(/\p{M}/gu, "")) || clean(decomposed);
 }
 
 function compare(a, b) {
@@ -86,21 +87,31 @@ export async function openAtlas(baseURL, {signal} = {}) {
     return remember(key, records);
   }
   async function search(query, {limit = 15, signal} = {}) {
-    const key = normalizeAtlasTitle(query);
+    const raw = String(query ?? "").replaceAll("_"," ").normalize("NFC").trim().replace(/\s+/gu," ").toLowerCase();
+    const key = normalizeAtlasTitle(raw);
     if (!key || limit <= 0) return [];
     const bucket = utf8.encode(key)[0].toString(16).padStart(2, "0");
     const {pages} = await directory("search", bucket, signal);
     const found = new Map();
+    const results = () => [...found.values()].sort((a,b) => a.rank - b.rank)
+      .slice(0,limit).map(({rank,...entry}) => entry);
     for (let i = lowerPage(pages,key); i < pages.length; i++) {
       if (compare(pages[i][0], key)>0 && !pages[i][0].startsWith(key)) break;
       for (const [norm,matched,id,canonical,domain] of await block("search",pages[i],signal)) {
         if (compare(norm,key) < 0) continue;
-        if (!norm.startsWith(key)) return [...found.values()];
-        if (!found.has(id)) found.set(id,{id, title:canonical ?? matched, matched, domain});
-        if (found.size >= limit) return [...found.values()];
+        if (!norm.startsWith(key)) return results();
+        // Exact original spellings survive a crowded accent-insensitive key such as A / Å / Ā.
+        // Finish the exact-key group even when an earlier spelling has filled the visible list.
+        if (norm !== key && found.size >= limit) return results();
+        const exact = matched.normalize("NFC").toLowerCase() === raw;
+        const rank = exact ? (canonical === null ? 0 : 1) : (norm === key ? 2 : 3);
+        const before = found.get(id);
+        if ((!before && (exact || found.size < limit)) || (before && rank < before.rank)) {
+          found.set(id,{id,title:canonical ?? matched,matched,domain,rank});
+        }
       }
     }
-    return [...found.values()];
+    return results();
   }
   async function article(id, {signal} = {}) {
     const number = Number(id);

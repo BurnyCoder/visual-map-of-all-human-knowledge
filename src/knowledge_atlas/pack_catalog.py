@@ -11,6 +11,7 @@ from pathlib import Path
 
 import shapely
 
+from .corpus_text import canonical_title
 from .pack_geometry import earliest_zoom, world_pixel
 from .pack_store import normalized_key
 
@@ -24,10 +25,7 @@ def readonly(path: Path):
 
 def target_title(title):
     """Normalize namespace-zero redirect targets to the case-sensitive MediaWiki page title."""
-    title = unicodedata.normalize("NFC", title.split("#", 1)[0].replace("_", " ").strip())
-    # MediaWiki section redirects still select the canonical parent article in this index.
-    title = title.removeprefix(":").strip()
-    return title[:1].upper() + title[1:]
+    return unicodedata.normalize("NFC", canonical_title(title))
 
 
 def anchor_records(path):

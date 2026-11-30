@@ -5,11 +5,14 @@ from __future__ import annotations
 import argparse
 import hashlib
 import heapq
+import importlib.metadata
 import json
 import logging
+import platform
 import sqlite3
 from contextlib import ExitStack, closing
 from pathlib import Path
+from google.protobuf.message import DecodeError
 
 from .pack_audit import audit
 from .pack_catalog import anchor_records, build_catalog, readonly
@@ -29,6 +32,8 @@ def file_hash(path):
 
 def source_inventory(corpus):
     source = json.loads((corpus / "corpus-manifest.json").read_bytes())
+    if source.get("snapshot") != SNAPSHOT:
+        raise ValueError(f"Corpus manifest does not identify the pinned snapshot {SNAPSHOT}")
     if not source.get("parts"):
         raise ValueError("The source manifest has no finished corpus partitions")
     parts = []
@@ -39,6 +44,8 @@ def source_inventory(corpus):
             raise ValueError(f"Invalid or duplicate source partition {info['file']!r}")
         parts.append((path, info))
         seen.add(path)
+    if source.get("complete") and len(parts) != source.get("expected_parts",len(parts)):
+        raise ValueError("Completed inventory does not include its declared number of partitions")
     return source, sorted(parts, key=lambda item: item[0].name)
 
 
@@ -56,10 +63,13 @@ def release_identity(source, parts, territories, catalog, work, maximum):
         inputs.append([path.name, digest, info.get("source_id_sha256"), info.get("sql_id_sha256"),
                        info.get("articles"), info.get("source_audit_pass")])
     write_json(cache_path, cache)
-    files = sorted(Path(__file__).parent.glob("pack*.py"))
+    names = ("pack.py","pack_audit.py","pack_catalog.py","pack_geometry.py","pack_store.py","pack_tiles.py","corpus_text.py")
+    files = [Path(__file__).parent / name for name in names]
     fingerprint = {"format": 1, "snapshot": SNAPSHOT, "sourceComplete": bool(source.get("complete")),
                    "sources": inputs, "territories": file_hash(territories), "maxZoom": maximum,
                    "editorial": file_hash(catalog) if catalog and catalog.exists() else None,
+                   "runtime": {"python":platform.python_version(),"sqlite":sqlite3.sqlite_version,
+                               **{p:importlib.metadata.version(p) for p in ("pmtiles","mapbox-vector-tile","shapely","protobuf")}},
                    "code": [[p.name,file_hash(p)] for p in files]}
     return hashlib.sha256(encoded(fingerprint)).hexdigest()[:20], fingerprint
 
@@ -128,13 +138,27 @@ def build_release(corpus, territories, output, work, *, max_zoom=10, catalog=Non
             state.update(counts=counts, partitions=audits)
             write_json(state_path, state)
         with closing(readonly(catalog_db)) as db:
+            prior_cached = "buckets" in state or (base / "articles.pmtiles").is_file()
             if "buckets" not in state or not (base / "index").exists():
                 state["buckets"], state["fallbackIntroductions"] = write_indexes(db, parts, base, log)
                 write_json(state_path, state)
             if not (base / "articles.pmtiles").is_file():
                 log("Computing article tile memberships")
                 write_tiles(db, base / "articles.pmtiles", scratch, max_zoom, log)
-            coverage = audit(db, base, state["buckets"], max_zoom, log)
+            try:
+                coverage = audit(db, base, state["buckets"], max_zoom, log)
+                if not coverage["artifactPass"] and prior_cached:
+                    raise ValueError("Cached ID or coordinate fingerprints disagree")
+            except (OSError, ValueError, EOFError, DecodeError, IndexError, KeyError) as error:
+                if not prior_cached:
+                    raise
+                # A prior export can lose or truncate a file. Regenerate its fixed version
+                # atomically instead of repeatedly failing on a stale checkpoint.
+                log(f"Repairing cached data after integrity error: {error}")
+                state["buckets"], state["fallbackIntroductions"] = write_indexes(db, parts, base, log)
+                write_tiles(db, base/"articles.pmtiles", scratch, max_zoom, log)
+                write_json(state_path,state)
+                coverage = audit(db,base,state["buckets"],max_zoom,log)
         write_json(scratch / "coverage.json", coverage)
         if not coverage["artifactPass"]:
             raise ValueError(f"Published-artifact ID audit failed. See {scratch / 'coverage.json'}")

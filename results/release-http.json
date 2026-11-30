@@ -1,0 +1,253 @@
+{
+  "checkedAt": "2026-11-30T09:25:38.322Z",
+  "origin": "https://burnycoder.github.io",
+  "base": "https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/resolve/480b18abe8b2de8b2aa58db37323af643194a944/atlas/",
+  "version": "a7767ab1fb75d96185d2",
+  "snapshot": "2026-11-01",
+  "complete": false,
+  "inventory": 334,
+  "cases": [
+    {
+      "query": "Bayes' theorem",
+      "id": 49569,
+      "title": "Bayes' theorem",
+      "revision": 1381079899,
+      "domain": "mathematics",
+      "location": [
+        26.541847,
+        34.880921
+      ],
+      "tile": [
+        7,
+        73,
+        50
+      ],
+      "tileContainsTitle": true,
+      "source": "https://en.wikipedia.org/w/index.php?oldid=1381079899"
+    },
+    {
+      "query": "Artificial intelligence",
+      "id": 1164,
+      "title": "Artificial intelligence",
+      "revision": 1382961533,
+      "domain": "technology",
+      "location": [
+        118.14892,
+        25.749685
+      ],
+      "tile": [
+        7,
+        106,
+        54
+      ],
+      "tileContainsTitle": true,
+      "source": "https://en.wikipedia.org/w/index.php?oldid=1382961533"
+    },
+    {
+      "query": "Gettier problem",
+      "id": 246176,
+      "title": "Gettier problem",
+      "revision": 1376993432,
+      "domain": "philosophy",
+      "location": [
+        -38.659975,
+        4.914108
+      ],
+      "tile": [
+        7,
+        50,
+        62
+      ],
+      "tileContainsTitle": true,
+      "source": "https://en.wikipedia.org/w/index.php?oldid=1376993432"
+    },
+    {
+      "query": "Cognitive science",
+      "id": 5626,
+      "title": "Cognitive science",
+      "revision": 1382603603,
+      "domain": "people",
+      "location": [
+        -119.992715,
+        12.863257
+      ],
+      "tile": [
+        7,
+        21,
+        59
+      ],
+      "tileContainsTitle": true,
+      "source": "https://en.wikipedia.org/w/index.php?oldid=1382603603"
+    },
+    {
+      "query": "Physics",
+      "id": 22939,
+      "title": "Physics",
+      "revision": 1381045695,
+      "domain": "nature",
+      "location": [
+        92.343546,
+        -21.121214
+      ],
+      "tile": [
+        7,
+        96,
+        71
+      ],
+      "tileContainsTitle": true,
+      "source": "https://en.wikipedia.org/w/index.php?oldid=1381045695"
+    },
+    {
+      "query": "Fourier analysis",
+      "id": 11659,
+      "title": "Fourier analysis",
+      "revision": 1368880793,
+      "domain": "mathematics",
+      "location": [
+        15.037706,
+        44.234422
+      ],
+      "tile": [
+        7,
+        69,
+        46
+      ],
+      "tileContainsTitle": true,
+      "source": "https://en.wikipedia.org/w/index.php?oldid=1368880793"
+    },
+    {
+      "query": "Futures studies",
+      "id": 1508301,
+      "title": "Futures studies",
+      "revision": 1378278559,
+      "domain": "society",
+      "location": [
+        -62.78386,
+        30.054125
+      ],
+      "tile": [
+        7,
+        41,
+        52
+      ],
+      "tileContainsTitle": true,
+      "source": "https://en.wikipedia.org/w/index.php?oldid=1378278559"
+    },
+    {
+      "query": "Twill",
+      "id": 703078,
+      "title": "Twill",
+      "revision": 1346590391,
+      "domain": "culture",
+      "location": [
+        -87.142182,
+        -11.598512
+      ],
+      "tile": [
+        7,
+        33,
+        68
+      ],
+      "tileContainsTitle": true,
+      "source": "https://en.wikipedia.org/w/index.php?oldid=1346590391"
+    }
+  ],
+  "rangeCount": 19,
+  "ranges": [
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 0-16383/115028"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 621-941/8493"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 91454-142177/207418"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 112380-112494/115028"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 0-620/8493"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 0-91453/207418"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 106078-106199/115028"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 2763-3164/8493"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 84277-84393/115028"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 942-1801/8493"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 89960-90193/115028"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 5425-6189/8493"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 103015-103157/115028"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 2539-2762/8493"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 113697-113813/115028"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 142178-154396/207418"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 86181-86294/115028"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 7510-8044/8493"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 95154-95257/115028"
+    }
+  ]
+}
