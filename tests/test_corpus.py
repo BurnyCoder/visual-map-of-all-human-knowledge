@@ -7,6 +7,7 @@ import sqlite3
 import sys
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -59,7 +60,7 @@ class CorpusTests(unittest.TestCase):
             self.assertEqual(res["redirects"], 1)
             self.assertEqual(res["source_id_sha256"], hashlib.sha256(b"2\n").hexdigest())
             self.assertTrue(res["source_audit_pass"])
-            with sqlite3.connect(base / "derived" / "corpus" / res["file"]) as dbc:
+            with closing(sqlite3.connect(base / "derived" / "corpus" / res["file"])) as dbc:
                 self.assertEqual(dbc.execute("SELECT id,rev,title,lead FROM articles").fetchone(), (2,81,"Optics","Optics studies light."))
                 self.assertEqual(dbc.execute("SELECT title,target FROM redirects").fetchone(), ("Optical science","Optics"))
 
