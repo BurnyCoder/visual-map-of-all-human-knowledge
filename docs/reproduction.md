@@ -78,6 +78,8 @@ uv run python -m knowledge_atlas.pack_evaluate
 uv run python scripts/report_atlas.py --sync-readme
 ```
 
+For the December edition, run `uv run python scripts/check_report_reproduction.py --date 2026-12-01`. It regenerates the paper, figures, tables and experiment summaries from the checked-in evidence with an empty bulk-data directory, then compares their SHA-256 hashes to the edition you started with. [Saved reproduction check](../results/report-reproducibility.json)
+
 For the smaller editorial build, run `uv run python scripts/catalog.py` followed by `uv run python -m knowledge_atlas.pack_preview`. The checked-in editorial catalog already contains pinned article metadata. Consult the data-format guide to serve a rebuilt archive locally or to point the reader at its public release. [Release reader and range server](data-format.md) · [Dataset](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge)
 
 On a Windows machine with a second disk, an optional worker can parse an already verified search shard while the main importer reads XML. Run `uv run python -m knowledge_atlas.corpus_local_stage enwiki_content-20261101-00038.json.bz2`, substituting a verified filename from `sources.json`. It rechecks the compressed input on the bulk disk, runs the same parser with the workspace disk holding temporary output, and verifies gzip integrity and row counts before offering the completed directory to the importer. Pass `--copy-input` to reproduce the earlier trial that also copied the compressed input. The log records working bytes and elapsed time for each shard. [Recorded staging runs](../results/staging-assist.jsonl) · [Staging implementation](../src/knowledge_atlas/corpus_local_stage.py)
@@ -111,6 +113,9 @@ The calibrated induction replay uses a pinned trained checkpoint and determinist
 
 Once the public snapshot and its case-level evaluation are available, the following command publishes the regenerated research package to the same Hugging Face dataset. It checks that the public inventory equals the independent XML census, that the article assessments identify the exact saved sample and that anonymous downloads match the staged report and data bytes. The resulting receipt identifies the immutable Hub commit for replication. [Publisher](../src/knowledge_atlas/publish_evidence.py) · [Hugging Face upload guide](https://huggingface.co/docs/huggingface_hub/guides/upload)
 
+The package includes the source tree, dependency locks, static reader, experiment records and report inputs from a Git commit. The companion provenance record identifies that commit. [Source archive](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/research/project-source.zip) · [Source commit](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/research/project-source.json)
+
 ~~~powershell
 uv run python -m knowledge_atlas.publish_evidence --data-root D:/AI/knowledge-atlas-20261101
+uv run python scripts/check_hub_contents.py
 ~~~

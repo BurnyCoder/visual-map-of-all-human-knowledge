@@ -7,6 +7,7 @@ import {chromium} from 'playwright';
 const target=process.argv[2]||'http://127.0.0.1:4174/';
 const browser=await chromium.launch({headless:true,...(process.env.ATLAS_CHROMIUM?{executablePath:process.env.ATLAS_CHROMIUM}:{})});
 const cases=[],errors=[];
+let testedEdition;
 const evidence=resolve(process.env.ATLAS_QA_FIGURES||'docs/figures');
 await mkdir(evidence,{recursive:true});
 const stamp=()=>new Date().toISOString();
@@ -24,6 +25,8 @@ try{
     await page.locator('.region-title').first().waitFor();
     await page.evaluate(()=>document.fonts.ready);
     const pointer=await (await page.request.get(new URL('data/release.json',target).href)).json();
+    if(testedEdition)assert.deepEqual(pointer,testedEdition,'Test viewports must observe the same public edition');
+    testedEdition=pointer;
     const root=()=>page.getByRole('link',{name:'Knowledge Atlas, home'}).click();
     await check('Accessible overview and responsive world map',async()=>{
       if(pointer.state==='snapshot')await page.locator('#available').filter({hasText:'full edition'}).waitFor();
@@ -268,7 +271,7 @@ try{
   }
 }finally{
   await browser.close();await mkdir('results',{recursive:true});
-  const report={recorded:stamp(),target,cases,errors};
+  const report={recorded:stamp(),target,edition:testedEdition,cases,errors};
   await writeFile(process.env.ATLAS_QA_RESULT||'results/atlas-browser.json',JSON.stringify(report,null,2)+'\n');
   console.log(JSON.stringify({target,passed:cases.filter(c=>c.status==='pass').length,failed:cases.filter(c=>c.status==='fail').length,errors}));
 }
