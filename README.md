@@ -4,6 +4,8 @@ Start in Arts & Culture, open Textile arts, follow Weaving to Twill, and see the
 
 [![World map and specialist field guide](docs/figures/atlas-world.png)](https://burnycoder.github.io/visual-map-of-all-human-knowledge/)
 
+[Watch the captioned atlas tour](https://burnycoder.github.io/visual-map-of-all-human-knowledge/media/atlas-tour.mp4)
+
 The geography follows Wikipedia’s thirteen subject outlines. A separate island holds articles whose available evidence leaves their home uncertain. Readers can follow alternate memberships to another field and return to the same article ID. The atlas combines source-linked article locations with interactive experiments, archival forecasts, and charts built from published measurements. The shapes and distances are design choices. [Wikipedia outlines](https://en.wikipedia.org/wiki/Wikipedia:Contents/Outlines) · [Cartograph](https://brenthecht.com/publications/iui_cartograph.pdf) · [Project plan](reports/plan.md)
 
 Every specialist and subject family can also lead into articles that link back to its members. In the Weaving family, for example, Tapestry links to Weaving from its own revision. Each result identifies the linking article, its revision, the exact target wording and any resolved redirect. [Explore the Weaving links](https://burnycoder.github.io/visual-map-of-all-human-knowledge/#/linked/subject/culture/Textile%20arts/Weaving/1)

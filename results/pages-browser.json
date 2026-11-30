@@ -1,5 +1,5 @@
 {
-  "recorded": "2026-11-30T09:56:04.031Z",
+  "recorded": "2026-11-30T10:19:45.072Z",
   "target": "https://burnycoder.github.io/visual-map-of-all-human-knowledge/",
   "cases": [
     {
@@ -14,6 +14,11 @@
     },
     {
       "label": "Culture to Twill and back through browser history",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "Zoomed map labels open fields and topic families",
       "width": 1420,
       "status": "pass"
     },
@@ -69,6 +74,11 @@
     },
     {
       "label": "Culture to Twill and back through browser history",
+      "width": 390,
+      "status": "pass"
+    },
+    {
+      "label": "Zoomed map labels open fields and topic families",
       "width": 390,
       "status": "pass"
     },
