@@ -1,6 +1,8 @@
 /** Probe the actual anonymous Pages → Hugging Face → PMTiles path and save measured receipts. */
 import fs from "node:fs/promises";
 import path from "node:path";
+import {VectorTile} from "@mapbox/vector-tile";
+import {PbfReader} from "pbf";
 import {PMTiles} from "pmtiles";
 import {openAtlas} from "../public/atlas-data.js";
 
@@ -38,13 +40,29 @@ for (const query of probes) {
   if (!hit) throw new Error(`No exact route from search to ${query}`);
   const card=await api.article(hit.id);
   const zoom=api.manifest.maxZoom;
-  const x=Math.floor((card.lon+180)/360*2**zoom);
-  const y=Math.floor((1-Math.asinh(Math.tan(card.lat*Math.PI/180))/Math.PI)/2*2**zoom);
+  const px=(card.lon+180)/360*2**zoom;
+  const py=(1-Math.asinh(Math.tan(card.lat*Math.PI/180))/Math.PI)/2*2**zoom;
+  const x=Math.floor(px),y=Math.floor(py);
   const response=await archive.getZxy(zoom,x,y);
-  const tileContainsTitle=response && Buffer.from(response.data).includes(Buffer.from(card.title,"utf8"));
-  if (!tileContainsTitle || !card.rev || !card.lead) throw new Error(`Incomplete public path for ${query}`);
+  if (!response) throw new Error(`No public map tile for ${query}`);
+  // Decode the point and its feature-level attributes with the public Mapbox specification.
+  // https://github.com/mapbox/vector-tile-js and https://mapbox.github.io/vector-tile-spec/
+  const layer=new VectorTile(new PbfReader(new Uint8Array(response.data))).layers[api.manifest.layer];
+  let expectedPoint;
+  for (let index=0;index<layer.length;index++) {
+    const feature=layer.feature(index);
+    if (feature.id!==card.id) continue;
+    const {id,title,domain}=feature.properties;
+    const geometry=feature.loadGeometry();
+    const point=geometry[0]?.[0];
+    if (id===card.id && title===card.title && domain===card.domain && feature.type===1 &&
+        geometry.length===1 && geometry[0].length===1 && point.x===Math.floor((px-x)*layer.extent) &&
+        point.y===Math.floor((py-y)*layer.extent)) expectedPoint=[point.x,point.y];
+  }
+  if (!expectedPoint || !card.rev || !card.lead) throw new Error(`Incomplete public path for ${query}`);
   cases.push({query,id:hit.id,title:card.title,revision:card.rev,domain:card.domain,
-    location:[card.lon,card.lat],tile:[zoom,x,y],tileContainsTitle,source:card.source});
+    location:[card.lon,card.lat],tile:[zoom,x,y],tileContainsTitle:true,featureId:card.id,
+    featurePoint:expectedPoint,extent:layer.extent,source:card.source});
 }
 const manifest=api.manifest;
 const record={checkedAt:new Date().toISOString(),origin,base:pointer.url,version:manifest.version,

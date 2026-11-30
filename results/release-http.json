@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-30T09:25:38.322Z",
+  "checkedAt": "2026-11-30T09:44:51.464Z",
   "origin": "https://burnycoder.github.io",
   "base": "https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/resolve/480b18abe8b2de8b2aa58db37323af643194a944/atlas/",
   "version": "a7767ab1fb75d96185d2",
@@ -23,6 +23,12 @@
         50
       ],
       "tileContainsTitle": true,
+      "featureId": 49569,
+      "featurePoint": [
+        1790,
+        3080
+      ],
+      "extent": 4096,
       "source": "https://en.wikipedia.org/w/index.php?oldid=1381079899"
     },
     {
@@ -41,6 +47,12 @@
         54
       ],
       "tileContainsTitle": true,
+      "featureId": 1164,
+      "featurePoint": [
+        34,
+        2129
+      ],
+      "extent": 4096,
       "source": "https://en.wikipedia.org/w/index.php?oldid=1382961533"
     },
     {
@@ -59,6 +71,12 @@
         62
       ],
       "tileContainsTitle": true,
+      "featureId": 246176,
+      "featurePoint": [
+        1041,
+        1026
+      ],
+      "extent": 4096,
       "source": "https://en.wikipedia.org/w/index.php?oldid=1376993432"
     },
     {
@@ -77,6 +95,12 @@
         59
       ],
       "tileContainsTitle": true,
+      "featureId": 5626,
+      "featurePoint": [
+        1375,
+        1587
+      ],
+      "extent": 4096,
       "source": "https://en.wikipedia.org/w/index.php?oldid=1382603603"
     },
     {
@@ -95,6 +119,12 @@
         71
       ],
       "tileContainsTitle": true,
+      "featureId": 22939,
+      "featurePoint": [
+        3413,
+        2809
+      ],
+      "extent": 4096,
       "source": "https://en.wikipedia.org/w/index.php?oldid=1381045695"
     },
     {
@@ -113,6 +143,12 @@
         46
       ],
       "tileContainsTitle": true,
+      "featureId": 11659,
+      "featurePoint": [
+        1420,
+        1749
+      ],
+      "extent": 4096,
       "source": "https://en.wikipedia.org/w/index.php?oldid=1368880793"
     },
     {
@@ -131,6 +167,12 @@
         52
       ],
       "tileContainsTitle": true,
+      "featureId": 1508301,
+      "featurePoint": [
+        2772,
+        3225
+      ],
+      "extent": 4096,
       "source": "https://en.wikipedia.org/w/index.php?oldid=1378278559"
     },
     {
@@ -149,6 +191,12 @@
         68
       ],
       "tileContainsTitle": true,
+      "featureId": 703078,
+      "featurePoint": [
+        65,
+        624
+      ],
+      "extent": 4096,
       "source": "https://en.wikipedia.org/w/index.php?oldid=1346590391"
     }
   ],

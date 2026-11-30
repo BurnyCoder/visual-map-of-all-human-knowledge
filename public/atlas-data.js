@@ -87,9 +87,11 @@ export async function openAtlas(baseURL, {signal} = {}) {
     return remember(key, records);
   }
   async function search(query, {limit = 15, signal} = {}) {
-    const raw = String(query ?? "").replaceAll("_"," ").normalize("NFC").trim().replace(/\s+/gu," ").toLowerCase();
-    const key = normalizeAtlasTitle(raw);
+    const spelling = String(query ?? "").replaceAll("_"," ").normalize("NFC").trim().replace(/\s+/gu," ");
+    const raw = spelling.toLowerCase(), key = normalizeAtlasTitle(spelling);
     if (!key || limit <= 0) return [];
+    const first = String.fromCodePoint(spelling.codePointAt(0));
+    const firstUpper = first.toUpperCase() + spelling.slice(first.length);
     const bucket = utf8.encode(key)[0].toString(16).padStart(2, "0");
     const {pages} = await directory("search", bucket, signal);
     const found = new Map();
@@ -103,8 +105,10 @@ export async function openAtlas(baseURL, {signal} = {}) {
         // Exact original spellings survive a crowded accent-insensitive key such as A / Å / Ā.
         // Finish the exact-key group even when an earlier spelling has filled the visible list.
         if (norm !== key && found.size >= limit) return results();
-        const exact = matched.normalize("NFC").toLowerCase() === raw;
-        const rank = exact ? (canonical === null ? 0 : 1) : (norm === key ? 2 : 3);
+        const candidate = matched.normalize("NFC");
+        const exact = candidate.toLowerCase() === raw;
+        const spellingRank = candidate === spelling ? 0 : candidate === firstUpper ? 1 : 2;
+        const rank = exact ? spellingRank*2 + Number(canonical !== null) : (norm === key ? 6 : 7);
         const before = found.get(id);
         if ((!before && (exact || found.size < limit)) || (before && rank < before.rank)) {
           found.set(id,{id,title:canonical ?? matched,matched,domain,rank});
