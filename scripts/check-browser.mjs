@@ -132,9 +132,16 @@ try{
       await page.locator('#evaluation-data').getByText('Article coverage',{exact:true}).waitFor();
       assert.ok(await page.locator('#evaluation-data progress').getAttribute('aria-label'));
       const pointer=await (await page.request.get(new URL('data/release.json',target).href)).json();
+      const status=await (await page.request.get(new URL('data/build-status.json',target).href)).json();
+      if(Number.isFinite(status.corpus?.joined_articles)){
+        const values=page.locator('#evaluation-data .measure-pairs');
+        const measured=await values.getByText('Joined articles with verified IDs',{exact:true}).locator('+ dd').innerText();
+        // A newer public checkpoint may arrive between the bundled status and the assertion.
+        assert.ok(Number(measured.replaceAll(',',''))>=status.corpus.joined_articles);
+        await values.getByText('Groups with verified disambiguation revisions',{exact:true}).waitFor();
+      }
       if(pointer.state==='snapshot'){
         // Compare an actual field selection with the numbers shipped in the edition's frozen status.
-        const status=await (await page.request.get(new URL('data/build-status.json',target).href)).json();
         const [field,stats]=Object.entries(status.evaluation.perField).find(([,group])=>group.n>0);
         await page.locator('#eval-field').selectOption(field);
         const evidence=page.locator('#evaluation-data');
