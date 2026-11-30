@@ -60,6 +60,8 @@ After XML extraction, `uv run python -m knowledge_atlas.corpus_census` independe
 
 The importer matches Wikipedia's disambiguation category entries by page and revision, combines them with the XML navigation flags, then compares those pairs with the completed article tables. The packer repeats the comparison on the cards read back from the release. `coverage.revisionPairs` also checks the cited revision for every canonical article. [Navigation audit](../src/knowledge_atlas/corpus_navigation_exact.py) · [Artifact audit](../src/knowledge_atlas/pack_audit.py)
 
+The archived outline lookup lists each cited article title with its subject memberships and the Wikipedia revisions that supplied them. To inspect the placement comparison independently, use the saved Vital Article reference and its frozen subject mapping. The compressed reference records the SHA-256 of that mapping. [Outline lookup](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/blob/0bbc6182a138c5fb76393e27babd16ba52136e61/research/outline-anchors.json) · [Reference rows](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/blob/55d56eaeace497fa4d0a11d6d9d4d2ace0f052fd/research/reference.json.gz) · [Frozen field mapping](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/blob/55d56eaeace497fa4d0a11d6d9d4d2ace0f052fd/research/vital-crosswalk.json)
+
 ```powershell
 uv run python -m knowledge_atlas.corpus_fetch
 uv run python -m knowledge_atlas.corpus
