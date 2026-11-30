@@ -273,13 +273,15 @@ function searchResults(value){
   const routes=Object.entries(state.data.catalog.routes).filter(([,r])=>q&&r.title.toLowerCase().includes(q.toLowerCase()));
   const lessons=LESSONS.filter(l=>q&&(l.title+' '+l.article).toLowerCase().includes(q.toLowerCase())).slice(0,4);
   const localHits=localSearch(q);
-  function display(hits,note=''){
+  function display(hits,note='',retry=false){
     if(epoch!==state.searchEpoch||!$('#search-results'))return;
     const articles=hits.map(a=>link(['article',a.id],a.title,a.matched&&a.matched!==a.title?'Alias · '+a.matched:region(a.domain)?.label??'Article',icon('file',16),'search-row')).join('');
-    box.innerHTML=q?`${routes.map(([id,r])=>link(['route',id],r.title,'Specialist route',tone(r.color,icon(r.icon,16)),'search-row')).join('')}${articles}${lessons.map(l=>link(['lesson',l.id],l.title,'Interactive lesson',icon('lesson',15),'search-row')).join('')}${!hits.length&&!routes.length&&!lessons.length?'<p>No matching topics in the available edition.</p>':''}${note?`<p class="list-meta">${esc(note)}</p>`:''}`:
+    const message=note||(!hits.length&&!routes.length&&!lessons.length?'No matching topics in the available edition.':'');
+    box.innerHTML=q?`${routes.map(([id,r])=>link(['route',id],r.title,'Specialist route',tone(r.color,icon(r.icon,16)),'search-row')).join('')}${articles}${lessons.map(l=>link(['lesson',l.id],l.title,'Interactive lesson',icon('lesson',15),'search-row')).join('')}${message?`<p class="list-meta">${esc(message)}</p>`:''}${retry?'<button type="button" class="mini-link" data-act="retry-search">Retry search</button>':''}`:
       `<div class="section-label">Start exploring</div>${['Twill','Fourier analysis','Gettier problem','Artificial intelligence','Gravitational wave'].map(t=>articleLink(t,state.data)).join('')}`;
   }
-  display(localHits);
+  // Most snapshot titles require a network lookup. Local matches can appear while that request runs.
+  display(localHits,q&&state.data.release.url?'Searching the article index…':'');
   if(q&&state.data.release.url){state.searchTimer=setTimeout(async()=>{
     try {
       const api=state.api??await state.bulkReady;if(!api)throw Error('offline');
@@ -287,7 +289,7 @@ function searchResults(value){
       const byId=new Map([...localHits,...remote].map(a=>[a.id,a]));
       const combined=[...byId.values()].sort((a,b)=>Number(b.title.toLowerCase()===q.toLowerCase())-Number(a.title.toLowerCase()===q.toLowerCase()));
       display(combined.slice(0,24));
-    }catch{display(localHits,'The remote index is unavailable. Showing local matches.');}
+    }catch{display(localHits,'The article index is temporarily unavailable.',true);}
   },170);}
 }
 function layers(){
@@ -325,6 +327,7 @@ function actions(){
     if(act==='mobile-guide'){showGuide(!state.sideOpen);return;}
     if(act==='close-dialog'){closeDialog();return;}
     if(act==='close-reader'){const last=history.state?.atlasBranch??state.lastBranch;last?go(...last):go();return;}
+    if(act==='retry-search'){if(!state.api)state.bulkReady=connectBulk();searchResults($('#topic-query').value);return;}
     if(act==='retry-page'){if(!state.api)state.bulkReady=connectBulk();render();}
     if(act==='retry-tiles'){if(state.api)attachBulkMap(state.api);else state.bulkReady=connectBulk();}
   });
