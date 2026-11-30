@@ -166,10 +166,13 @@ def checkpoint_verified_copy(root: Path, number: int, copied_sqlite: Path, sourc
     directory.mkdir(parents=True,exist_ok=True)
     checkpoint = directory/original.with_suffix(".json").name
     identity = source_fingerprint(item,source,source_stat)
+    prior_measurement = None
     if checkpoint.is_file():
         old = json.loads(checkpoint.read_text(encoding="utf-8"))
         if old.get("identity")==identity and old.get("measurement",{}).get("source_sqlite_sha256")==source_hash:
-            return old["measurement"]
+            prior_measurement = old["measurement"]
+            if prior_measurement.get("navigation_stream_sha256"):
+                return prior_measurement
     temp = checkpoint.with_suffix(f".workspace-{os.getpid()}.building")
     try:
         measured = measure_database(copied_sqlite,navigation_temp=temp)
@@ -184,6 +187,12 @@ def checkpoint_verified_copy(root: Path, number: int, copied_sqlite: Path, sourc
             raise ValueError(f"Workspace IDs exceed publisher range: {original.name}")
         measured.update(io_mode="verified_workspace_snapshot",source_sqlite_file_id=[source_stat.st_dev,source_stat.st_ino])
         if measured.get("navigation_stream_sha256"):
+            # A pre-stream census already proves the IDs. Add only the three
+            # new stream fields from the verified SSD copy and retain its timings.
+            if prior_measurement is not None:
+                stream_fields = ("navigation_stream_sha256", "navigation_stream_bytes", "source_sqlite_file_id")
+                measured = dict(prior_measurement, **{key: measured[key] for key in stream_fields},
+                                navigation_stream_io_mode="verified_workspace_snapshot")
             os.replace(temp,checkpoint.with_suffix(".revision-flags"))
         atomic_json(checkpoint,{"identity":identity,"measurement":measured})
         return measured

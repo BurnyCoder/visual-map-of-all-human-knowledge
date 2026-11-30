@@ -11,7 +11,7 @@ from __future__ import annotations
 import argparse
 from bisect import bisect_right
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from contextlib import closing
+from contextlib import closing, contextmanager
 import hashlib
 import json
 from pathlib import Path
@@ -201,9 +201,17 @@ def publish_global(root: Path, catalog: dict, by_number: dict, proofs: dict) -> 
                 or part["source_id_sha256"] != proof["source_id_sha256"] or not part["source_audit_pass"]):
             raise ValueError(f"Final partition differs from its exact navigation proof: {part['file']}")
     audit_name = "navigation-exact-manifest.json"
-    audit = dict(snapshot=doc["snapshot"], checked_utc=now(), exact_set_verified=True, pair_digest_format=PAIR_FORMAT,
-                 category_sources=catalog, partitions=[proofs[n] for n in sorted(proofs)],
-                 flagged_articles=sum(p["navigation_expected_count"] for p in parts))
+    existing_path = folder / audit_name
+    content = dict(snapshot=doc["snapshot"], exact_set_verified=True, pair_digest_format=PAIR_FORMAT,
+                   category_sources=catalog, partitions=[proofs[n] for n in sorted(proofs)],
+                   flagged_articles=sum(p["navigation_expected_count"] for p in parts))
+    if doc.get("navigation_exact_set_verified") and doc.get("publisher_navigation_checked") and existing_path.is_file():
+        existing = json.loads(existing_path.read_bytes())
+        if (doc.get("navigation_exact_audit") == audit_name and doc.get("parts") == parts
+                and doc.get("navigation_exact_verified_at") and doc.get("source_provenance") == "source-manifest.json"
+                and existing == dict(content, checked_utc=doc["navigation_exact_verified_at"])):
+            return True
+    audit = dict(content, checked_utc=now())
     atomic_json(folder / audit_name, audit)
     doc.update(parts=parts, publisher_navigation_checked=True, navigation_exact_set_verified=True, navigation_exact_verified_at=audit["checked_utc"],
                navigation_exact_audit=audit_name, source_provenance="source-manifest.json")
@@ -211,8 +219,35 @@ def publish_global(root: Path, catalog: dict, by_number: dict, proofs: dict) -> 
     return True
 
 
+@contextmanager
+def verification_owner(root: Path):
+    """Serialize the source coordinator and watcher, including after an abrupt exit.
+
+    SQLite releases an unfinished transaction when the process closes. Waiting
+    readers do not touch canonical databases until they acquire ownership.
+    https://www.sqlite.org/lockingv3.html
+    """
+    stage = stage_dir(root)
+    stage.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(stage / "navigation-verifier.sqlite", timeout=30)) as lock:
+        while True:
+            try:
+                lock.execute("BEGIN IMMEDIATE")
+                break
+            except sqlite3.OperationalError as error:
+                if error.sqlite_errorcode not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+                    raise
+        yield
+
+
 def verify(root: Path, workers: int = 2, watch: bool = False) -> bool:
-    """One coordinator writes finished partitions while the importer owns unfinished ones."""
+    """Both entry points share one crash-released lease for all SQL and proof writes."""
+    with verification_owner(root):
+        return _verify_owned(root, workers, watch)
+
+
+def _verify_owned(root: Path, workers: int, watch: bool) -> bool:
+    """Certify acknowledged partitions and publish the final complete edition."""
     (root / "logs").mkdir(parents=True, exist_ok=True)
     if not (result_dir(root) / "source-manifest.json").is_file():
         source_provenance(root)
