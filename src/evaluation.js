@@ -1,0 +1,54 @@
+// The Pages release and the live local build expose exactly the same checkpoint schema.
+import {countLabel, esc, source} from './ui.js';
+
+const repo='https://github.com/BurnyCoder/visual-map-of-all-human-knowledge';
+const percent=value=>Number(value).toLocaleString('en-US',{style:'percent',maximumFractionDigits:1});
+const gb=bytes=>(bytes/1e9).toLocaleString('en-US',{maximumFractionDigits:2})+' GB';
+const methods={combined:'Outlines, links and topics',topicOnly:'Wikimedia topics only',shuffled:'Shuffled territories'};
+
+function sourceProgress(info) {
+  if(!info)return '<p>The next build checkpoint will report the source inventory.</p>';
+  const share=info.input_bytes?info.acquired_bytes/info.input_bytes:0;
+  return `<div class="measurement"><strong>${gb(info.acquired_bytes)} of ${gb(info.input_bytes)}</strong><span>Source download · ${percent(share)}</span>
+    <progress max="1" value="${share}" aria-label="Source bytes acquired"></progress></div>
+    <dl class="measure-pairs"><dt>Verified source files</dt><dd>${countLabel(info.verified_files)} / ${countLabel(info.files)}</dd>
+    <dt>Article IDs enumerated from XML</dt><dd>${countLabel(info.source_canonical_ids)}</dd>
+    <dt>Article records with completed source checks</dt><dd>${countLabel(info.published_articles)}</dd></dl>`;
+}
+function comparison(view,field) {
+  if(!view)return '<p>The held-out comparison runs after every article passes the snapshot coverage checks. The published protocol specifies the baselines, eligible pages and decision rule.</p>';
+  const fields=Object.keys(view.perField),selected=fields.includes(field)?field:'';
+  const row=selected?view.perField[selected]:view.macro;
+  return `<label class="scope-label">Reference field <select id="eval-field"><option value="">All fields · macro average</option>${fields.map(f=>`<option value="${esc(f)}" ${f===selected?'selected':''}>${esc(f)}</option>`).join('')}</select></label>
+    <div class="comparison-bars">${Object.entries(methods).map(([key,name])=>`<div><span>${name}</span><meter aria-label="${name}" min="0" max="1" value="${row[key]??0}"></meter><strong>${row[key]===null?'No cases':percent(row[key])}</strong></div>`).join('')}</div>
+    <p>${countLabel(selected?row.n:view.n)} held-out pages. The paired 95% interval for the overall change in agreement is ${view.pairedDifference95.map(x=>(x*100).toFixed(2)).join(' to ')} percentage points. The preregistered improvement hypothesis was ${esc(view.decision)} on this reference set.</p>`;
+}
+
+export function mountEvaluation(host,url) {
+  const controller=new AbortController();let timer,field='',sample;
+  function draw() {
+    const at=new Date(sample.updated).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'});
+    const pub=sample.published;
+    host.innerHTML=`<p class="list-meta">${sample.mode==='live'?'Live local build':'Published checkpoint'} · ${esc(at)} UTC</p>
+      <section><h2>Article coverage</h2><p>${pub?`<b>${countLabel(pub.articles)}</b> articles verified on the public data host · ${pub.complete?'complete snapshot':'partial edition'}.`:'The public release has not yet been measured.'}</p>${sourceProgress(sample.corpus)}</section>
+      <section><h2>Placement agreement</h2>${comparison(sample.evaluation,field)}${source(repo+'/blob/main/reports/preregistration.md','Preregistered analysis')}</section>
+      <section><h2>Reader checks</h2><dl class="measure-pairs">${Object.entries(sample.checks).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${countLabel(v.passed)} / ${countLabel(v.tested)} passed</dd>`).join('')}</dl>
+      ${source(repo+'/tree/main/results','Measurements and test cases')}</section>`;
+    host.querySelector('#eval-field')?.addEventListener('change',event=>{field=event.target.value;draw();host.querySelector('#eval-field').focus();});
+  }
+  async function load() {
+    try {
+      const response=await fetch(url,{cache:'no-store',signal:controller.signal});
+      if(!response.ok)throw Error('unavailable');
+      sample=await response.json();
+      if(!controller.signal.aborted){draw();if(sample.mode==='live')timer=setTimeout(load,30000);}
+    }catch{
+      if(controller.signal.aborted)return;
+      if(!sample)host.textContent='Build measurements could not be loaded.';
+      const retry=document.createElement('button');retry.className='primary';retry.textContent='Retry measurements';
+      retry.onclick=()=>{retry.remove();load();};host.append(retry);
+    }
+  }
+  load();
+  return ()=>{clearTimeout(timer);controller.abort();};
+}

@@ -3,6 +3,8 @@ import '@fontsource/instrument-serif/latin-400.css';
 import '@fontsource/instrument-serif/latin-400-italic.css';
 import './style.css';
 import {AtlasMap} from './map.js';
+import {mountEvaluation} from './evaluation.js';
+import {sectionPane} from './sections.js';
 import {articleLink,articlePane,evidencePane} from './reader.js';
 import {LESSONS,mountLesson} from './lessons/index.js';
 import {compassRose,countLabel,esc,icon,pathTo,source,wiki} from './ui.js';
@@ -97,20 +99,39 @@ function localSearch(query,limit=18){
   }
   return [...hits.values()].sort((a,b)=>a.rank-b.rank||a.title.localeCompare(b.title)).slice(0,limit);
 }
-async function openArticle(id,epoch){
-  const a=state.data.byId.get(id)??state.bulkCache.get(id);
-  if(a){presentArticle(a);return;}
-  fillReader('<p class="inline-state">Loading the cited article…</p>');
+async function openArticle(id,epoch,section){
+  const cached=state.bulkCache.get(id),bundled=state.data.byId.get(id);
+  if(cached){presentArticle(cached,section,epoch);return;}
+  if(bundled){
+    presentArticle(bundled,section,epoch);
+    // The editorial preview and its local twin carry the same records. In a larger
+    // edition retrieve authoritative revisions, additional topics and alias evidence.
+    if(state.data.release.state==='editorial')return;
+  }else{fillReader('<p class="inline-state">Loading the cited article…</p>');}
   try{
     const api=state.api??await state.bulkReady;if(!api)throw Error('data');
     const rec=await api.article(id);
     if(epoch!==state.epoch)return;
     if(!rec){fillReader('<h2>Article unavailable</h2><p>This page ID is outside the currently published index.</p>');return;}
-    state.bulkCache.set(id,rec);presentArticle(rec);
-  }catch{if(epoch===state.epoch)fillReader('<h2>Article could not load</h2><p>The data host could not be reached. You can retry this article or continue browsing the local field guide.</p><button class="primary" data-act="retry-page">Retry article</button>');}
+    const record=bundled?{...rec,paths:bundled.paths}:rec;
+    state.bulkCache.set(id,record);presentArticle(record,section,epoch);
+  }catch{if(epoch===state.epoch&&!bundled)fillReader('<h2>Article could not load</h2><p>The data host could not be reached. You can retry this article or continue browsing the local field guide.</p><button class="primary" data-act="retry-page">Retry article</button>');}
 }
-function presentArticle(a){
+function presentArticle(a,section,epoch){
   state.reader=a;state.map.focusArticle(a);locationText(a.title);
+  if(section!==undefined){
+    const view=sectionPane(a,section);fillReader(view.html);
+    document.title=(view.section?.name??'Section')+' · '+a.title+' · Knowledge Atlas';
+    if(view.section&&state.data.byId.get(a.id)?.rev===a.rev){
+      state.sectionNotes??=get('section-notes').catch(()=>{state.sectionNotes=null;return {};});
+      state.sectionNotes.then(notes=>{
+        if(epoch!==state.epoch)return;
+        const excerpt=(notes[a.rev]??[]).filter(([name])=>name===view.section.name)[view.section.occurrence-1]?.[1];
+        if(excerpt){const p=$('#section-excerpt');if(p){p.textContent=excerpt;p.hidden=false;}}
+      });
+    }
+    return;
+  }
   fillReader(articlePane(a,state.data,state.data.regions.get(a.domain),LESSONS));
   document.title=a.title+' · Knowledge Atlas';
 }
@@ -171,7 +192,7 @@ async function render(){
   if(kind==='article'||kind==='connection'){
     const branch=history.state?.atlasBranch??state.lastBranch;
     if(branch)branchView(...branch);
-    if(kind==='article'){await openArticle(Number(key),epoch);return;}
+    if(kind==='article'){await openArticle(Number(key),epoch,field==='section'?family:undefined);return;}
     const edge=state.data.connections.find(c=>c.id===key);
     if(!edge){notFound();return;}
     state.map.focusGroup([state.data.byTitle.get(edge.from),state.data.byTitle.get(edge.to)].filter(Boolean),'connection','nature');
@@ -180,6 +201,10 @@ async function render(){
   if(kind==='outline'){outlinePage();return;}
   if(kind==='browse'){await browsePage(key,field,epoch);return;}
   if(kind==='lessons'){lessonsPage();return;}
+  if(kind==='evaluation'){
+    page(listingHeader('RESEARCH RECORD','Coverage & evaluation','Follow the Wikipedia inventory, public release checks, and held-out placement comparison.')+'<div class="evaluation-view" id="evaluation-data">Reading build measurements…</div>');
+    state.cleanup=mountEvaluation($('#evaluation-data'),local('data/build-status.json'));document.title='Coverage & evaluation · Knowledge Atlas';return;
+  }
   if(kind==='lesson'){
     const l=LESSONS.find(l=>l.id===key);if(!l){notFound();return;}
     page(`<div class="lesson-nav"><a href="#/lessons" class="mini-link">${icon('back',15)} All lessons</a><a class="mini-link" href="${pathTo('route',l.route)}">${esc(state.data.catalog.routes[l.route].title)} ${icon('arrow',13)}</a></div><div id="lesson-app"></div>`);
@@ -203,7 +228,7 @@ function openDialog(which,query=''){
     c.insertAdjacentHTML('beforeend',`<h2>About the atlas</h2><p>A visual geography of the English Wikipedia edition dated November 1, 2026. The shapes and distances guide navigation. Open an article’s field notes for the evidence behind its placement.</p>
       <div class="coverage-count"><strong>${countLabel(available)}</strong><span>available articles · ${manifest?.complete?'verified snapshot':'partial edition'}</span></div>
       <p>The full edition counts each public, non-redirect article-namespace page once. Redirects act as alternative search titles. Edition status tracks the published inventory.</p>
-      <div class="dialog-sources">${source(state.data.release.dataset,'Hugging Face dataset')}${source(repo,'Source code and research')}${source('https://en.wikipedia.org/wiki/Wikipedia:Contents/Outlines','Wikipedia subject outlines')}${source('https://creativecommons.org/licenses/by-sa/4.0/','Wikipedia text attribution and license')}</div>`);
+      <a class="primary" href="#/evaluation">View coverage and evaluation ${icon('arrow',15)}</a><div class="dialog-sources">${source(state.data.release.dataset,'Hugging Face dataset')}${source(repo,'Source code and research')}${source('https://en.wikipedia.org/wiki/Wikipedia:Contents/Outlines','Wikipedia subject outlines')}${source('https://creativecommons.org/licenses/by-sa/4.0/','Wikipedia text attribution and license')}</div>`);
   }
   if(!dialog.open)dialog.showModal();
   if(which==='search'){$('#topic-query').focus();searchResults(query);}

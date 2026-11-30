@@ -164,7 +164,15 @@ def build():
     target=PUBLIC/"catalog.json"
     temporary=target.with_suffix(".tmp")
     temporary.write_text(json.dumps(catalog,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
-    temporary.replace(target)
+    for attempt in range(6):
+        try:
+            temporary.replace(target)
+            break
+        except PermissionError:
+            # Windows file viewers can briefly hold the old catalog during its atomic replacement.
+            if attempt == 5:
+                raise
+            time.sleep(0.2 * (attempt + 1))
     print(f"{time.strftime('%H:%M:%S')} {len(by_id)} canonical records, unresolved editorial titles {missing}",flush=True)
 
 

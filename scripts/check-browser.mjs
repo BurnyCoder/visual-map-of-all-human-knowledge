@@ -73,10 +73,28 @@ try{
     },width);
     await check('Keyboard outline and citation access',async()=>{
       await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Outline'}).click();
-      await page.getByText('Culture and the arts',{exact:true}).last().click();
-      await page.locator('.outline-territory[open] summary').getByText('Textile arts',{exact:true}).click();
-      await page.locator('.outline-territory[open] summary').getByText('Weaving',{exact:true}).click();
+      for(const label of ['Culture and the arts','Textile arts','Weaving']){
+        // A focused HTML disclosure toggles on Enter just as it does for readers of the outline.
+        const summary=page.locator('#page summary:visible').filter({hasText:new RegExp('^'+label+'$')});
+        await summary.focus();await page.keyboard.press('Enter');
+      }
       await page.locator('.outline-territory[open]').getByRole('link',{name:'Twill',exact:true}).focus();await page.keyboard.press('Enter');
+      await page.locator('#reader h2').getByText('Twill',{exact:true}).waitFor();
+    },width);
+    await check('Shareable article section and revision passage',async()=>{
+      await page.locator('#reader summary').filter({hasText:'Wikipedia sections'}).click();
+      await page.locator('#reader').getByRole('link',{name:'Structure',exact:true}).click();
+      await page.locator('#reader').getByRole('heading',{name:'Structure',exact:true}).waitFor();
+      assert.match(page.url(),/article\/703078\/section\/Structure/);
+      assert.match(await page.locator('#reader a[href*="oldid="]').first().getAttribute('href'),/oldid=1346590391#Structure$/);
+      await page.reload();await page.locator('#reader').getByRole('heading',{name:'Structure',exact:true}).waitFor();
+      await page.locator('#reader').getByRole('link',{name:'Back to Twill',exact:true}).click();
+    },width);
+    await check('Measured release status',async()=>{
+      await page.goto(new URL('#/evaluation',target).href);
+      await page.locator('#evaluation-data').getByText('Article coverage',{exact:true}).waitFor();
+      assert.ok(await page.locator('#evaluation-data progress').getAttribute('aria-label'));
+      await page.goto(new URL('#/article/703078',target).href);
       await page.locator('#reader h2').getByText('Twill',{exact:true}).waitFor();
     },width);
     await check('Bundled cards survive data-host interruption',async()=>{
