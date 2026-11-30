@@ -81,6 +81,8 @@ Use `uv run python -m knowledge_atlas.corpus_local_stage --assist` to process av
 
 After search extraction and outline assembly, `uv run python -m knowledge_atlas.corpus_local_join --tail` can finish unclaimed ID partitions on the workspace SSD, one at a time. It copies a consistent XML database and the corresponding compressed search projections, runs the same revision join with a memory-backed lookup, and checks the independent census. Only an audited database whose transfer checksum matches is offered on the bulk drive. `--part` selects a single XML lower bound and `--scratch` selects the temporary workspace. [Partition join](../src/knowledge_atlas/corpus_local_join.py) · [Equivalence and failure tests](../tests/test_local_join.py)
 
+For a rotating bulk disk and an SSD workspace, run `uv run python -m knowledge_atlas.corpus --jobs 2 --join-scratch tmp/corpus-local-join`. The source coordinator immediately acknowledges previously audited partitions and builds each missing join in temporary SSD space. The same command resumes after an interruption. A per-partition SQLite lock protects concurrent helpers. Interrupted, unverified outputs are preserved under `stage/join-recovery` on the bulk drive. [Source coordinator](../src/knowledge_atlas/corpus.py) · [SQLite locking](https://sqlite.org/lockingv3.html)
+
 ## Repeat the checks
 
 ```powershell

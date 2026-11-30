@@ -73,3 +73,27 @@ def test_active_or_failed_partition_cannot_publish(tmp_path):
     with pytest.raises(ValueError,match='Inventory discrepancy'):
         assist_partition(root,scratch,10,reserve_bytes=0)
     assert not target.exists() and not target.with_suffix('.json').exists()
+
+
+def test_workspace_coordinator_recovers_private_output_and_reuses_complete_receipt(tmp_path):
+    root, scratch = tmp_path/'bulk', tmp_path/'workspace'
+    staged_partition(root)
+    target = corpus.result_dir(root)/corpus.part_name(10)
+    target.with_suffix('.building').write_bytes(b'interrupted private SQL output')
+    completed = list(corpus.workspace_outputs(root,scratch,[10]))
+    assert [item['articles'] for item in completed] == [2]
+    archived = list((root/'stage/join-recovery').glob('*/*.building'))
+    assert len(archived) == 1 and archived[0].read_bytes() == b'interrupted private SQL output'
+    assert list(corpus.workspace_outputs(root,scratch,[10])) == completed
+
+
+def test_competing_workspace_helper_keeps_its_inflight_output(tmp_path):
+    from knowledge_atlas.corpus_local_join import partition_lease
+    root, scratch = tmp_path/'bulk', tmp_path/'workspace'
+    staged_partition(root)
+    target = corpus.result_dir(root)/corpus.part_name(10)
+    with partition_lease(root,10) as held:
+        assert held
+        target.with_suffix('.building').write_bytes(b'active')
+        assert assist_partition(root,scratch,10,recover_incomplete=True)['outcome']=='busy'
+    assert target.with_suffix('.building').read_bytes() == b'active'

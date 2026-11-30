@@ -13,7 +13,7 @@ import argparse
 from array import array
 from bisect import bisect_right
 import bz2
-from concurrent.futures import ProcessPoolExecutor, wait, FIRST_COMPLETED
+from concurrent.futures import ProcessPoolExecutor, as_completed, wait, FIRST_COMPLETED
 from contextlib import ExitStack, closing
 import gzip
 import hashlib
@@ -297,26 +297,19 @@ def log(root: Path, name: str, **fields) -> None:
     print(line, flush=True)
 
 
-def join_progress(root: Path, xml: list[dict], source_names: set[str]) -> dict:
-    """Count durable, ID-audited outputs while the coordinator still has other joins in flight."""
-    joined_parts = joined_articles = navigation_parts = 0
-    for source in xml:
-        if source.get("input") not in source_names:
-            continue
-        target = result_dir(root)/part_name(source["number"])
-        receipt_path = target.with_suffix(".json")
-        if not receipt_path.is_file() or not target.is_file() or target.with_suffix(".building").exists():
-            continue
-        receipt = json.loads(receipt_path.read_bytes())
-        identity = ("input", "number", "articles", "redirects", "source_id_sha256")
-        if (receipt.get("source_audit_pass") is not True or receipt.get("file") != target.name
-                or not source.get("source_id_sha256") or receipt.get("sql_id_sha256") != source["source_id_sha256"]
-                or any(receipt.get(field) != source.get(field) for field in identity)):
-            continue
-        joined_parts += 1
-        joined_articles += source["articles"]
-        navigation_parts += receipt.get("publisher_navigation_checked") is True and receipt.get("navigation_exact_set_verified") is True
-    return dict(joined_parts=joined_parts, joined_articles=joined_articles, navigation_parts=navigation_parts)
+def join_receipt(root: Path, source: dict) -> dict | None:
+    """Recognize a durable join only when its ID audit agrees with its XML input."""
+    target = result_dir(root)/part_name(source["number"])
+    receipt_path = target.with_suffix(".json")
+    if not receipt_path.is_file() or not target.is_file() or target.with_suffix(".building").exists():
+        return None
+    receipt = json.loads(receipt_path.read_bytes())
+    identity = ("input", "number", "articles", "redirects", "source_id_sha256")
+    if (receipt.get("source_audit_pass") is not True or receipt.get("file") != target.name
+            or not source.get("source_id_sha256") or receipt.get("sql_id_sha256") != source["source_id_sha256"]
+            or any(receipt.get(field) != source.get(field) for field in identity)):
+        return None
+    return receipt
 
 
 def status(root: Path) -> dict:
@@ -337,12 +330,15 @@ def status(root: Path) -> dict:
     cirrus = list((stage_dir(root)/"cirrus").glob("*/meta.json"))
     manifest = result_dir(root)/"corpus-manifest.json"
     release = json.loads(manifest.read_text(encoding="utf-8")) if manifest.is_file() else {}
-    joins = join_progress(root, xml, {item["name"] for item in entries if item["kind"] == "xml"})
+    source_names = {item["name"] for item in entries if item["kind"] == "xml"}
+    joins = [receipt for source in xml if source.get("input") in source_names and (receipt := join_receipt(root, source))]
+    navigation = sum(row.get("publisher_navigation_checked") is True and row.get("navigation_exact_set_verified") is True for row in joins)
     return dict(at=now(), snapshot=SNAPSHOT, input_bytes=total, acquired_bytes=acquired, verified_bytes=verified,
                 files=len(entries), verified_files=files_done, staged_xml=len(xml), staged_cirrus=len(cirrus),
                 xml_files=sum(item["kind"]=="xml" for item in entries), cirrus_files=sum(item["kind"]=="cirrus" for item in entries),
                 source_canonical_ids=sum(part["articles"] for part in xml), source_redirects=sum(part["redirects"] for part in xml),
-                published_partitions=len(release.get("parts", [])), published_articles=release.get("articles", 0), complete=release.get("complete", False), **joins)
+                published_partitions=len(release.get("parts", [])), published_articles=release.get("articles", 0), complete=release.get("complete", False),
+                joined_parts=len(joins), joined_articles=sum(row["articles"] for row in joins), navigation_parts=navigation)
 
 
 def source_provenance(root: Path) -> Path:
@@ -362,7 +358,26 @@ def source_provenance(root: Path) -> Path:
     return path
 
 
-def orchestrate(root: Path, jobs: int, interval: float) -> None:
+def workspace_outputs(root: Path, scratch: Path, ranges: list[int]):
+    """Acknowledge audited partitions immediately and finish missing ranges on the workspace drive."""
+    from knowledge_atlas.corpus_local_join import assist_partition
+    pending = {number: json.loads((stage_dir(root)/"xml"/part_name(number)).with_suffix(".json").read_bytes()) for number in ranges}
+    while pending:
+        for number in list(pending):
+            receipt = join_receipt(root, pending[number])
+            if receipt:
+                del pending[number]
+                yield receipt
+        if pending:
+            number = next(iter(pending))
+            outcome = assist_partition(root, scratch, number, recover_incomplete=True)["outcome"]
+            if outcome == "busy":
+                time.sleep(1)
+            elif not join_receipt(root, pending[number]):
+                raise ValueError(f"Workspace output failed its source receipt check for partition {number}")
+
+
+def orchestrate(root: Path, jobs: int, interval: float, join_scratch: Path | None = None) -> None:
     """Pipeline valid shards immediately, then publish the complete inventory manifest."""
     folder = result_dir(root)
     folder.mkdir(parents=True, exist_ok=True)
@@ -413,19 +428,19 @@ def orchestrate(root: Path, jobs: int, interval: float) -> None:
             raise ValueError(f"Missing sourced outline regions: {set(REGIONS.values())-found}")
         atomic_json(folder/"outline-anchors.json", dict(source=ROOT_OUTLINE, title_normalization="MediaWiki spaces and first-letter case", anchors=anchors))
         log(root, "anchors", anchors=len(anchors), regions=sorted(found))
-        final = {}
-        for num in ranges:
-            final[pool.submit(finish_part, num, str(root), anchors, cirrus)] = num
+        if join_scratch is None:
+            jobs_to_finish = [pool.submit(finish_part, num, str(root), anchors, cirrus) for num in ranges]
+            completed = (job.result() for job in as_completed(jobs_to_finish))
+        else:
+            completed = workspace_outputs(root, join_scratch, ranges)
         results = []
-        while final:
-            for job in wait(final, return_when=FIRST_COMPLETED)[0]:
-                final.pop(job)
-                results.append(job.result())
-                results.sort(key=lambda p: p["number"])
-                complete = len(results) == len(ranges)
-                doc = dict(snapshot=SNAPSHOT, complete=complete, publisher_navigation_checked=False, navigation_exact_set_verified=False, source_provenance="source-manifest.json", parts=results, expected_parts=len(ranges), articles=sum(r["articles"] for r in results), redirects=sum(r["redirects"] for r in results), updated=now())
-                atomic_json(folder/"corpus-manifest.json", doc)
-                log(root, "published", partitions=len(results), complete=complete, articles=doc["articles"])
+        for receipt in completed:
+            results.append(receipt)
+            results.sort(key=lambda p: p["number"])
+            complete = len(results) == len(ranges)
+            doc = dict(snapshot=SNAPSHOT, complete=complete, publisher_navigation_checked=False, navigation_exact_set_verified=False, source_provenance="source-manifest.json", parts=results, expected_parts=len(ranges), articles=sum(r["articles"] for r in results), redirects=sum(r["redirects"] for r in results), updated=now())
+            atomic_json(folder/"corpus-manifest.json", doc)
+            log(root, "published", partitions=len(results), complete=complete, articles=doc["articles"])
     from knowledge_atlas.corpus_navigation_exact import verify
     if not verify(root, min(jobs, 2)):
         raise ValueError("The complete source inventory lacks exact navigation certification")
@@ -435,13 +450,19 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
     parser.add_argument("--jobs", type=int, default=4)
+    parser.add_argument("--join-scratch", type=Path, help="Finish one partition at a time using temporary space on a second drive")
     parser.add_argument("--poll-seconds", type=float, default=12)
     parser.add_argument("--status", action="store_true", help="Print current measured counts without running workers.")
     args = parser.parse_args()
     if args.status:
         print(json.dumps(status(args.root), indent=2))
     else:
-        orchestrate(args.root, args.jobs, args.poll_seconds)
+        # A coordinator is the sole writer of the combined source manifest. SQLite releases
+        # this lock even on a process crash. https://sqlite.org/lockingv3.html
+        stage_dir(args.root).mkdir(parents=True, exist_ok=True)
+        with closing(sqlite3.connect(stage_dir(args.root)/"corpus-coordinator.sqlite", timeout=0)) as lock:
+            lock.execute("BEGIN IMMEDIATE")
+            orchestrate(args.root, args.jobs, args.poll_seconds, args.join_scratch)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 """Finish one verified ID partition with SSD working files while bulk data stays on D:."""
 import argparse
-from contextlib import closing
+from contextlib import closing, contextmanager
 import hashlib
 import json
 import os
@@ -10,7 +10,7 @@ import sqlite3
 import tempfile
 import time
 
-from .corpus import finish_part, part_name, part_number, result_dir, stage_dir
+from .corpus import finish_part, join_receipt, part_name, part_number, result_dir, stage_dir
 from .corpus_census import checkpoint_verified_copy
 from .corpus_fetch import DEFAULT_ROOT, atomic_json, now
 from .corpus_local_stage import digest
@@ -61,8 +61,43 @@ def owned(target):
     return any(path.exists() for path in (target,target.with_suffix('.json'),target.with_suffix('.building')))
 
 
-def assist_partition(root, scratch, number, *, reserve_bytes=4*GIB):
-    """Use the normal article join and exact audit. Offer its complete output without overwriting a live job."""
+@contextmanager
+def partition_lease(root, number):
+    """Release the exclusive writer lock automatically on exit or process interruption."""
+    directory = stage_dir(root)/'join-locks'
+    directory.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(directory/part_name(number),timeout=0)) as lock:
+        try:
+            lock.execute('BEGIN IMMEDIATE')
+        except sqlite3.OperationalError as error:
+            if error.sqlite_errorcode not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+                raise
+            yield False
+        else:
+            yield True
+
+
+def assist_partition(root, scratch, number, *, reserve_bytes=4*GIB, recover_incomplete=False):
+    """Offer a verified output. Only the source coordinator may archive an interrupted earlier join."""
+    with partition_lease(root, number) as held:
+        if not held:
+            return dict(outcome='busy', partition=number)
+        target = result_dir(root)/part_name(number)
+        if recover_incomplete and owned(target):
+            source = json.loads((stage_dir(root)/'xml'/target.name).with_suffix('.json').read_bytes())
+            if not join_receipt(root,source):
+                recovery = stage_dir(root)/'join-recovery'
+                recovery.mkdir(parents=True,exist_ok=True)
+                saved = Path(tempfile.mkdtemp(prefix=f'part-{number}-',dir=recovery))
+                for path in (target, target.with_suffix('.json'), target.with_suffix('.building')):
+                    if path.exists():
+                        path.rename(saved/path.name)
+                observe(root,'preserved_interrupted_output',number,recovery=str(saved.relative_to(root)))
+        return finish_on_workspace(root,scratch,number,reserve_bytes)
+
+
+def finish_on_workspace(root, scratch, number, reserve_bytes):
+    """Use the standard source join in bounded scratch space before a verified no-clobber transfer."""
     target = result_dir(root)/part_name(number)
     if owned(target):
         return observe(root,'finished',number,outcome='owned')
