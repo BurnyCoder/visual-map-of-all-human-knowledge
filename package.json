@@ -1,0 +1,23 @@
+{
+  "name": "atlas-of-human-knowledge",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.0",
+    "@fontsource/instrument-serif": "^5.3.0",
+    "d3-selection": "^3.0.0",
+    "d3-zoom": "^3.0.0",
+    "lucide": "^1.84.0",
+    "maplibre-gl": "^6.20.0",
+    "pmtiles": "^4.0.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0"
+  }
+}

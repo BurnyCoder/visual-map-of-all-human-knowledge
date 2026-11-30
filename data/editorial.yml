@@ -1,0 +1,291 @@
+# Ordered editorial routes. Titles in brackets are actual Wikipedia article titles.
+# Each article's source revision is resolved by scripts/catalog.py.
+subjects:
+  reference:
+    wiki: Reference work
+    intro: The tools people use to record, organize, and find knowledge.
+    fields:
+      Reference works:
+        Dictionaries: [Dictionary, Thesaurus, Lexicography]
+        Encyclopedias: [Encyclopedia, Bibliography, Atlas]
+      Information organization:
+        Classification: [Library classification, Taxonomy, Knowledge organization]
+        Retrieval: [Information retrieval, Library science, Archive]
+  culture:
+    wiki: Culture
+    intro: Art, language, music, and the practices through which people make and share meaning.
+    fields:
+      Textile arts:
+        Weaving: [Weaving, Twill, Loom, Satin, Plain weave]
+        Fiber crafts: [Knitting, Embroidery, Tapestry]
+      Visual and performing arts:
+        Image and space: [Painting, Sculpture, Architecture, Photography]
+        Performance: [Music, Dance, Theatre, Film]
+      Language and literature:
+        Written forms: [Literature, Poetry, Novel]
+        Language: [Linguistics, Writing system, Translation]
+  geography:
+    wiki: Geography
+    intro: Places, landscapes, and the relationships between people and their environments.
+    fields:
+      Physical geography:
+        Landforms: [Geomorphology, River, Glacier, Mountain]
+        Mapping: [Cartography, Map projection, Geographic information system]
+      Human geography:
+        Settlement: [Urban geography, City, Rural area]
+        Regions: [Cultural geography, Political geography, Economic geography]
+  health:
+    wiki: Health
+    intro: Health, the human body, care, and the study of wellbeing in populations.
+    fields:
+      Human biology:
+        Body systems: [Human anatomy, Physiology, Nervous system]
+        Health across life: [Nutrition, Exercise, Sleep]
+      Population health:
+        Evidence: [Epidemiology, Public health, Cohort study]
+        Care: [Medicine, Nursing, Physical medicine and rehabilitation]
+  history:
+    wiki: History
+    intro: The study of people, events, and change over time through surviving evidence.
+    fields:
+      Studying the past:
+        Historical evidence: [Historiography, Archaeology, Oral history]
+        Time and chronology: [Chronology, Periodization, Calendar]
+      World history:
+        Societies: [Ancient history, Silk Road, Industrial Revolution]
+        Historical change: [Decolonization, Agricultural revolution, History of science]
+  human-activities:
+    wiki: Human behavior
+    intro: Work, recreation, food, and the skills people use in everyday life.
+    fields:
+      Food and agriculture:
+        Growing food: [Agriculture, Horticulture, Irrigation]
+        Preparing food: [Cooking, Baking, Cuisine]
+      Work and play:
+        Craft: [Craft, Pottery, Carpentry]
+        Recreation: [Sport, Game, Recreation]
+  mathematics:
+    wiki: Mathematics
+    intro: Patterns, structures, quantities, and the reasoning used to prove statements about them.
+    fields:
+      Algebra and number theory:
+        Structure: [Abstract algebra, Group theory, Ring theory, Linear algebra]
+        Integers: [Number theory, Prime number, Riemann hypothesis]
+      Geometry and topology:
+        Shape: [Geometry, Differential geometry, Manifold]
+        Invariants: [Topology, Euler characteristic, Torus]
+      Analysis and probability:
+        Functions: [Mathematical analysis, Fourier analysis, Fourier series, Differential equation]
+        Uncertainty: [Probability theory, Conditional probability, "Bayes' theorem", Statistics]
+      Foundations:
+        Logic and proof: [Mathematical logic, Set theory, Mathematical proof, Computability theory]
+  nature:
+    wiki: Natural science
+    intro: The living world, physical processes, and the universe studied through observation and experiment.
+    fields:
+      Physical sciences:
+        Physics: [Physics, Classical mechanics, Thermodynamics, Quantum mechanics]
+        Chemistry: [Chemistry, Chemical equilibrium, Chemical bond]
+        Astronomy: [Astronomy, Cosmology, Gravitational wave]
+      Life sciences:
+        Organisms: [Biology, Evolution, Ecology, Genetics]
+        Inheritance: [Mendelian inheritance, Allele, Phenotype]
+      Earth sciences:
+        Geology: [Geology, Plate tectonics, Seismology]
+        Earth systems: [Oceanography, Atmospheric science, Climate]
+  people:
+    wiki: Person
+    intro: Individual lives, identity, and the study of human experience and behavior.
+    fields:
+      The individual:
+        Development: [Human development, Child development, Personality psychology]
+        Biography: [Biography, Autobiography, Memoir]
+      Mind and experience:
+        Cognition: [Cognition, Perception, Emotion]
+        Identity: [Personal identity, Self-concept, Social identity theory]
+  philosophy:
+    wiki: Philosophy
+    intro: Questions about knowledge, reality, value, and how arguments support a conclusion.
+    fields:
+      Knowledge and reality:
+        Epistemology: [Epistemology, Gettier problem, Justification (epistemology)]
+        Metaphysics: [Metaphysics, Ontology, Causality]
+      Value and reasoning:
+        Ethics: [Ethics, Virtue ethics, Deontology, Consequentialism]
+        Arguments: [Logic, Syllogism, Validity (logic), Thought experiment]
+      Philosophical traditions:
+        Traditions: [Indian philosophy, Chinese philosophy, African philosophy, Islamic philosophy]
+        Mind and science: [Philosophy of mind, Philosophy of science, Aesthetics]
+  religion:
+    wiki: Religion
+    intro: Beliefs, institutions, texts, and practices connected with the sacred.
+    fields:
+      Beliefs and practice:
+        Practice: [Ritual, Pilgrimage, Meditation]
+        Narratives: [Myth, Oral tradition, Sacred text]
+      Religious studies:
+        Approaches: [Religious studies, Comparative religion, Sociology of religion]
+        Traditions: [Buddhism, Islam, Christianity, Hinduism, Judaism]
+  society:
+    wiki: Society
+    intro: Institutions, economies, communities, and how people organize collective life.
+    fields:
+      Social sciences:
+        Societies: [Sociology, Anthropology, Political science, Economics]
+        Institutions: [Law, Education, Government]
+      Social change:
+        Population: [Demography, Human migration, Urbanization]
+        Futures: [Futures studies, Scenario planning, Forecasting]
+  technology:
+    wiki: Technology
+    intro: The tools, processes, and engineered systems people develop to meet practical needs.
+    fields:
+      Engineering:
+        Systems: [Engineering, Control theory, Negative feedback, Systems engineering]
+        Infrastructure: [Civil engineering, Electrical engineering, Mechanical engineering]
+      Computing:
+        Algorithms: [Computer science, Algorithm, Data structure]
+        Artificial intelligence: [Artificial intelligence, Machine learning, Artificial neural network]
+routes:
+  stem:
+    title: STEM
+    subtitle: Science, technology & engineering
+    icon: atom
+    color: "#69855d"
+    wiki: Science, technology, engineering, and mathematics
+    domain: nature
+    intro: Follow a scientific question from measurement and modeling to an engineered system.
+    fields:
+      Scientific inquiry:
+        Measurement: [Measurement, Scientific method, Uncertainty quantification]
+        Experiments: [Experiment, Control group, Replication (statistics)]
+      Matter and life:
+        Molecular systems: [Chemistry, Chemical equilibrium, Reaction rate]
+        Inheritance: [Biology, Mendelian inheritance, Punnett square]
+      Earth and design:
+        Earth systems: [Plate tectonics, Seismology, Earth science]
+        Feedback: [Engineering, Negative feedback, Control theory, Transfer function]
+      Mathematical models:
+        Waves: [Wave, Wave interference, Superposition principle]
+        Probability: [Conditional probability, "Bayes' theorem", Bayesian inference]
+  ai:
+    title: Artificial intelligence
+    subtitle: Algorithms, learning & reasoning
+    icon: circuit-board
+    color: "#648ba3"
+    wiki: Artificial intelligence
+    domain: technology
+    intro: Open up the operations that let machines search, learn representations, and make predictions.
+    fields:
+      Search and planning:
+        Heuristic search: [Search algorithm, "A* search algorithm", Admissible heuristic]
+        Symbolic systems: [Symbolic artificial intelligence, Automated planning and scheduling, Knowledge representation and reasoning]
+      Learning algorithms:
+        Optimization: [Machine learning, Gradient descent, Loss function, Backpropagation]
+        Decisions: [Reinforcement learning, Markov decision process, Q-learning]
+      Neural representations:
+        Attention: [Artificial neural network, Transformer (deep learning architecture), Attention (machine learning), Softmax function]
+        Representation: [Representation learning, Word embedding, Mechanistic interpretability]
+      Evaluation:
+        Generalization: [Statistical learning theory, Overfitting, Cross-validation (statistics)]
+        Uncertainty: [Bayesian network, Probabilistic programming, Calibration (statistics)]
+  philosophy:
+    title: Philosophy
+    subtitle: Arguments, values & ways of knowing
+    icon: column
+    color: "#967a9e"
+    wiki: Philosophy
+    domain: philosophy
+    intro: Inspect the premises of an argument, its objections, and what follows when a premise changes.
+    fields:
+      Knowing and being:
+        Knowledge: [Epistemology, Gettier problem, Justification (epistemology), Philosophical skepticism]
+        Reality: [Metaphysics, Ontology, Free will, Causality]
+      Logic and value:
+        Inference: [Logic, Syllogism, Validity (logic), Soundness]
+        Value: [Ethics, Aesthetics, Moral philosophy, Virtue ethics]
+      Society and inquiry:
+        Justice: [Political philosophy, Original position, Distributive justice]
+        Understanding minds: [Philosophy of mind, Philosophy of science, Philosophy of language]
+      World traditions:
+        Debates: [Indian philosophy, Nyaya, Chinese philosophy, African philosophy, Islamic philosophy]
+  intelligence:
+    title: How intelligence works
+    subtitle: Minds, brains & machines
+    icon: brain
+    color: "#bc827d"
+    wiki: Cognitive science
+    domain: people
+    intro: Compare a task across species and machines, then inspect what the experiment actually measured.
+    fields:
+      Perception and attention:
+        Cognitive control: [Attention, Stroop effect, Executive functions]
+        Perception: [Perception, Visual perception, Animal cognition]
+      Memory and learning:
+        Learning signals: [Associative learning, Temporal difference learning, Reward system]
+        Memory systems: [Working memory, Episodic memory, Long-term memory]
+      Reasoning and transfer:
+        Reasoning: [Reasoning, Problem solving, Metacognition, Transfer of learning]
+        Language: [Language acquisition, Cognitive development, Social cognition]
+      Minds and machines:
+        Mechanisms: [Computational neuroscience, Cognitive architecture, Artificial neural network, Attention (machine learning)]
+  physics:
+    title: Physics
+    subtitle: Matter, motion & the universe
+    icon: orbit
+    color: "#5c858e"
+    wiki: Physics
+    domain: nature
+    intro: Move from a physical model and its units to a prediction and the experiment that can test it.
+    fields:
+      Motion and fields:
+        Orbits: [Classical mechanics, Orbit, Two-body problem, Orbital eccentricity]
+        Forces and fields: [Electromagnetism, Maxwell's equations, Classical field theory]
+      Heat and matter:
+        Thermal systems: [Thermodynamics, Statistical mechanics, Entropy]
+        Materials: [Condensed matter physics, Phase transition, Solid-state physics]
+      Quantum physics:
+        Experiments: [Quantum mechanics, Quantum entanglement, Bell test, CHSH inequality]
+        Particles: [Particle physics, Standard Model, Quantum field theory]
+      Relativity and space:
+        Spacetime: [Special relativity, General relativity, Black hole]
+        Observations: [Gravitational wave, First observation of gravitational waves, LIGO, Physical cosmology]
+  mathematics:
+    title: Mathematics
+    subtitle: Structure, proof & pattern
+    icon: triangle
+    color: "#857da7"
+    wiki: Mathematics
+    domain: mathematics
+    intro: Move from a concrete example to a definition, theorem, counterexample, or open problem.
+    fields:
+      Foundations and algebra:
+        Foundations: [Mathematical logic, Set theory, Mathematical proof]
+        Algebra: [Linear algebra, Abstract algebra, Number theory, Prime number]
+      Shape and topology:
+        Invariants: [Topology, Euler characteristic, Torus, Polyhedron]
+        Geometry: [Geometry, Differential geometry, Manifold]
+      Analysis and equations:
+        Frequencies: [Harmonic analysis, Fourier analysis, Fourier series, Gibbs phenomenon]
+        Fluids: [Partial differential equation, Navier–Stokes equations, Navier–Stokes existence and smoothness]
+      Probability and computation:
+        Probability: [Probability theory, Statistics, Bayesian inference]
+        Computation: [Numerical analysis, Approximation theory, Optimization problem]
+  futurology:
+    title: Futurology
+    subtitle: Forecasts, scenarios & possible futures
+    icon: telescope
+    color: "#b89556"
+    wiki: Futures studies
+    domain: society
+    intro: Examine how a forecast can be scored and how the assumptions of a future scenario shape its conclusions.
+    fields:
+      Forecasting:
+        Judgment: [Forecasting, Prediction market, Good Judgment Project]
+        Scoring: [Brier score, Scoring rule, Calibrated probability assessment]
+      Foresight:
+        Methods: [Scenario planning, Horizon scanning, Backcasting, Delphi method]
+        Society: [Technological unemployment, Technological change, Technology assessment]
+      Long horizons:
+        Climate and energy: [Shared Socioeconomic Pathways, Energy transition, Climate model]
+        Space: [Interstellar communication, Speed of light, Interstellar travel]
