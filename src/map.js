@@ -63,16 +63,12 @@ export class AtlasMap {
       if(e.defaultPrevented)return;
       const hit=e.target.closest('[data-article],[data-region],[data-connection],[data-branch]');
       if(hit?.dataset.branch){navigate(...JSON.parse(hit.dataset.branch));return;}
-      if(hit?.dataset.article){navigate('article',hit.dataset.article);return;}
+      if(hit?.matches('text[data-article]')){navigate('article',hit.dataset.article);return;}
       if(hit?.dataset.connection){navigate('connection',hit.dataset.connection);return;}
-      if(this.gl&&this.showPoints&&this.gl.getZoom()>=3){
-        const rect=this.svg.getBoundingClientRect();
-        const xy=[e.clientX-rect.left,e.clientY-rect.top];
-        const hits=this.gl.queryRenderedFeatures([[xy[0]-7,xy[1]-7],[xy[0]+7,xy[1]+7]],{layers:['bulk-articles']});
-        const items=[...new Map(hits.map(f=>[f.properties.id??f.id,{id:f.properties.id??f.id,title:f.properties.title}])).values()];
-        if(items.length>1){host.dispatchEvent(new CustomEvent('atlas-hits',{detail:items,bubbles:true}));return;}
-        if(items.length){navigate('article',String(items[0].id));return;}
-      }
+      const articles=this.articlesAt(e.clientX,e.clientY,hit);
+      if(articles.length>1){host.dispatchEvent(new CustomEvent('atlas-hits',{detail:articles,bubbles:true}));return;}
+      if(articles.length){navigate('article',String(articles[0].id));return;}
+      if(hit?.dataset.article){navigate('article',hit.dataset.article);return;}
       if(hit?.dataset.region)navigate('subject',hit.dataset.region);
     });
     this.svg.addEventListener('keydown',e=>{
@@ -83,6 +79,28 @@ export class AtlasMap {
     this.resize=new ResizeObserver(()=>{this.gl?.resize();if(this.viewportKey==='world'||!this.viewportKey)this.fit();else this.draw();});
     this.resize.observe(host);
     this.fit();
+  }
+  articlesAt(x,y,hit){
+    const found=new Map();
+    if(hit?.matches('circle[data-article]')){
+      // elementsFromPoint returns every pointer target under the top pin, in paint order.
+      // https://drafts.csswg.org/cssom-view/#dom-document-elementsfrompoint
+      for(const element of document.elementsFromPoint(x,y)){
+        if(!element.matches('.point-overlay circle[data-article]'))continue;
+        const id=Number(element.dataset.article);
+        const article=this.data.byId.get(id)??this.bulkLabels.find(row=>row.id===id)??(this.selectedId===id?this.selectedArticle:null);
+        if(article)found.set(id,{id,title:article.title});
+      }
+    }
+    if(this.gl&&this.showPoints&&this.gl.getZoom()>=3){
+      const rect=this.svg.getBoundingClientRect(),px=x-rect.left,py=y-rect.top;
+      const nearby=this.gl.queryRenderedFeatures([[px-7,py-7],[px+7,py+7]],{layers:['bulk-articles']});
+      for(const feature of nearby){
+        const id=Number(feature.properties.id??feature.id);
+        found.set(id,{id,title:feature.properties.title});
+      }
+    }
+    return [...found.values()].sort((a,b)=>a.title.localeCompare(b.title)||a.id-b.id);
   }
   get size(){return [this.svg.clientWidth||800,this.svg.clientHeight||550];}
   move(x,y,k) {
