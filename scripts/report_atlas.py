@@ -967,7 +967,6 @@ def draw_paper(path, e, edition, figures, rendered):
     p.cap(caption,("pack","store"))
     if e.inputs:
         p.cap(e.acquisition_status,("input_ledger","xml_census") if e.census else ("input_ledger",))
-    p.para(e.release_status)
     if e.corpus or (e.full and "revisionMatches" in e.full["counts"]):
         p.cap(e.source_quality(),("pack",))
     if e.preview and not e.complete:

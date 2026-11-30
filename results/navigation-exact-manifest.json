@@ -1,0 +1,872 @@
+{
+  "snapshot": "2026-11-01",
+  "exact_set_verified": true,
+  "pair_digest_format": "Ascending page ID, ASCII decimal page ID, TAB, decimal revision ID, LF after every pair.",
+  "category_sources": {
+    "category": "All disambiguation pages",
+    "inputs": [
+      {
+        "file": "enwiki_content-20261101-00000.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00000.json.bz2",
+        "source_sha256": "ef3ff7b61f7589a7ae009aca6d06d53b74a279ae010dc5ac974221f691136984",
+        "cache_sha256": "fdd9f5331e76db32f406376c0a1b3fe033f2651bdcaed2c1386be5d5d5d6b46d",
+        "pairs": 5831
+      },
+      {
+        "file": "enwiki_content-20261101-00001.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00001.json.bz2",
+        "source_sha256": "961cdb64b63b92be1ab91c7049eca993c80d24de5986ab35cdd64991316514b8",
+        "cache_sha256": "3e7dafd4243f6020d245ec58d079ff8427d0445b2de34b5cd5fb15187f801538",
+        "pairs": 5760
+      },
+      {
+        "file": "enwiki_content-20261101-00002.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00002.json.bz2",
+        "source_sha256": "48e9d65d46002a491a51e70282be30698ecd1e8908cefabb028b253e38f4913e",
+        "cache_sha256": "0a2f925c10eb479581b11aaa39d28db63416557b7da6e3cbc1355939568acece",
+        "pairs": 5803
+      },
+      {
+        "file": "enwiki_content-20261101-00003.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00003.json.bz2",
+        "source_sha256": "7da7208da86f5ea4721d47a74fa5f44ea2aff8615bebfab1504d446bcc3bed9e",
+        "cache_sha256": "d2e7c56b2107aad07672b24e0f40bb688ab20d979e1ff430833c6e642c9d717f",
+        "pairs": 5843
+      },
+      {
+        "file": "enwiki_content-20261101-00004.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00004.json.bz2",
+        "source_sha256": "f9a4595bebba98ced1ce6f920be5c99f256c40c7442a72e79cc56648af76ebfd",
+        "cache_sha256": "fea9c6040c91fdd46574440b4b28908c212d20054305409bf5c5f068125a66e5",
+        "pairs": 5722
+      },
+      {
+        "file": "enwiki_content-20261101-00005.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00005.json.bz2",
+        "source_sha256": "36e5d5c2bc6e65f051a7d1cfe5eea29520b76392e3459435509a99d4b4c29059",
+        "cache_sha256": "793448ce5b363eba638e7571fd623e732c203b78cdf8f41019574fc25a718bb7",
+        "pairs": 5745
+      },
+      {
+        "file": "enwiki_content-20261101-00006.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00006.json.bz2",
+        "source_sha256": "8b6cf8db6a5fb51a71dff1b78da3dc143699e78cb4cf919152a1418a32a09382",
+        "cache_sha256": "9c78abce50fb34f66d1714ad74db0d991b61e884187a789f61e4df3b9c572480",
+        "pairs": 5907
+      },
+      {
+        "file": "enwiki_content-20261101-00007.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00007.json.bz2",
+        "source_sha256": "3920c28ab7e81d656ce5f912421f203c19cb3a07939cb8f3caaacd94c2f289c8",
+        "cache_sha256": "43f0bf25a3c53424dc1628059c233f99e5e3627ae585fc88f9fdbc7bc0841c99",
+        "pairs": 5843
+      },
+      {
+        "file": "enwiki_content-20261101-00008.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00008.json.bz2",
+        "source_sha256": "7a0195a78963fedd9f0d08f5d36a06a92e7418342604d98fd779c4391cab1a12",
+        "cache_sha256": "36e5f7a0b053cabc53e5f5191202402242d192374ebf6c02d26fdda1bbdfe046",
+        "pairs": 5676
+      },
+      {
+        "file": "enwiki_content-20261101-00009.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00009.json.bz2",
+        "source_sha256": "f682bd73ee6b9f6b4bcf53c32391a36e4bca5c9a4daa74cd8e3653a78593d25e",
+        "cache_sha256": "488193f868d90722bfbedb25473d0d3ff842d274aa8f0049bff100150457b432",
+        "pairs": 5831
+      },
+      {
+        "file": "enwiki_content-20261101-00010.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00010.json.bz2",
+        "source_sha256": "5cae2bcd98e26bb9c83011878e3239ff4c45e64928ef982cecd7c2117a1c7b5d",
+        "cache_sha256": "3fba8f4c0daf7d1e409d0c6f68835c041a39e617f24c82310dac421868c301c6",
+        "pairs": 5810
+      },
+      {
+        "file": "enwiki_content-20261101-00011.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00011.json.bz2",
+        "source_sha256": "c21d2f93868839b31e7fd807114c7b792649968cd60c2cc7206a00c132adb660",
+        "cache_sha256": "0d9f8a4b44afd0a6dcda84f6e67ab3da8248bc57dfc601dc175041342befbced",
+        "pairs": 5876
+      },
+      {
+        "file": "enwiki_content-20261101-00012.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00012.json.bz2",
+        "source_sha256": "a14ad7b2d12870de3277e3d6b5104ce85cb049cb9b7fcd97fad855f583e76553",
+        "cache_sha256": "6bb0963a8e1f0f1af90d933cadc6d5ae3cb097b1e9746b211ee922f4c86cea5c",
+        "pairs": 5684
+      },
+      {
+        "file": "enwiki_content-20261101-00013.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00013.json.bz2",
+        "source_sha256": "e0aafa71e50e839259de98329a82fd5bf814bde5c2c808f689e76ee5033683fe",
+        "cache_sha256": "c868100b9a0c381955f262b42bdc1c56ba3c896500bfd1f0f3038f46f9377041",
+        "pairs": 5803
+      },
+      {
+        "file": "enwiki_content-20261101-00014.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00014.json.bz2",
+        "source_sha256": "34bd05a0219bc47662ff8d332b94e87e9ccd2d9691433e34c76f062f9cabb7d7",
+        "cache_sha256": "226690fcad6ae67ccf082f599853d26572fbcc0e6c38b3a9c034e2faf0063bc4",
+        "pairs": 5749
+      },
+      {
+        "file": "enwiki_content-20261101-00015.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00015.json.bz2",
+        "source_sha256": "b15c9fd27ff9b2f71858ce457557cf419c4e6c566185baeb708acf25fb04deee",
+        "cache_sha256": "f31cfa6dd8a65be061818728e2bf96ea8594e66bc739e5559610153f98c2c033",
+        "pairs": 5880
+      },
+      {
+        "file": "enwiki_content-20261101-00016.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00016.json.bz2",
+        "source_sha256": "27ad83ece8c8f38207b0084f6a2f2a26a39401005b76fdb1e61cc4042086ea51",
+        "cache_sha256": "964ed44d55b61bbb0a7824e7c2366b463a0dcd905575a8533c88529d4f0f7529",
+        "pairs": 5757
+      },
+      {
+        "file": "enwiki_content-20261101-00017.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00017.json.bz2",
+        "source_sha256": "f03b92839c3745f487375c6739e06ba895b0be4c79792b0778a9204dbc59f61c",
+        "cache_sha256": "fdc464bf0288bf05579628ffc4ea636ff4871685c3ff8b331d97f665da0c6d16",
+        "pairs": 5794
+      },
+      {
+        "file": "enwiki_content-20261101-00018.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00018.json.bz2",
+        "source_sha256": "8e0af970d122ca59f5fe137c2ec6ae858441c7fc855b30ae85fc1a56064347fa",
+        "cache_sha256": "6c274d3ceb16bd108c87249552aa60b82b8e087f340119147fbf348a8a651e23",
+        "pairs": 5823
+      },
+      {
+        "file": "enwiki_content-20261101-00019.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00019.json.bz2",
+        "source_sha256": "9a87720d29c5d66d6b11ffc59ef6456fbb6f690913a2995af5c461e1541f6396",
+        "cache_sha256": "342fe970f8264bf34efa96bdcad9801cb318ef2343d15969d2a2fdf0ada3a033",
+        "pairs": 5560
+      },
+      {
+        "file": "enwiki_content-20261101-00020.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00020.json.bz2",
+        "source_sha256": "b9031a3e78bd3a6ea429e1aa16f0249d88222d606518339b564ed40481acd8a9",
+        "cache_sha256": "84b88c5616ac63eeb39d0a293893510fea96df1e6b32ff6413db470e83ff0720",
+        "pairs": 5782
+      },
+      {
+        "file": "enwiki_content-20261101-00021.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00021.json.bz2",
+        "source_sha256": "b4aeb7f967950f6ff379d593b300737a9336c2fa2d04b221cd8540271fc353c1",
+        "cache_sha256": "98673cb65caf5c050dcdd2802e3fac34c72664ef41d6012072532fed4f596791",
+        "pairs": 5883
+      },
+      {
+        "file": "enwiki_content-20261101-00022.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00022.json.bz2",
+        "source_sha256": "ef4791b45d59d163191ba7b7acad652a9f383019175befeda86f64c5685c1780",
+        "cache_sha256": "07568df02f5bfd4b05ed064d2333a17540d69058e35f29afb01d511217aa94df",
+        "pairs": 5754
+      },
+      {
+        "file": "enwiki_content-20261101-00023.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00023.json.bz2",
+        "source_sha256": "8e70cbb02cda039ac33632f52fe1f26f2971ba502571d9ad017cfd6176eacc21",
+        "cache_sha256": "086f3fcf8acba52ffcad84b2be81f147786ec64e7945705385c78272ad91b019",
+        "pairs": 5854
+      },
+      {
+        "file": "enwiki_content-20261101-00024.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00024.json.bz2",
+        "source_sha256": "677995f8d9468b457ead351a35068aa4f49dfe08aaa621ecaeaac66e6daee137",
+        "cache_sha256": "da5dc19e293f627c7bc395d36308055d457d7f556c94bef72bf7e827da514f6b",
+        "pairs": 5868
+      },
+      {
+        "file": "enwiki_content-20261101-00025.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00025.json.bz2",
+        "source_sha256": "0fbba94afc25c97eef713ee032430e4ea5730766d642be11db24982e3c4170df",
+        "cache_sha256": "1c4db7c5028731714f90d723cece71b8639f52426bb81b1f6f64afea44297911",
+        "pairs": 5815
+      },
+      {
+        "file": "enwiki_content-20261101-00026.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00026.json.bz2",
+        "source_sha256": "c6ab29b208992b581615f8782048797dc5e8349e3a6e80c48f051b7424953edd",
+        "cache_sha256": "51f1cf30239c911e9a16f439361319e70647905fd014f6a4080171cafecd9d1b",
+        "pairs": 5762
+      },
+      {
+        "file": "enwiki_content-20261101-00027.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00027.json.bz2",
+        "source_sha256": "3f884b9d97b332788c3c25c9ff33f0dda3ee6432b236d7286cce6c426bf4458e",
+        "cache_sha256": "feec59683c80d8bcecd3fe6a432f5c7dc26e74eed5351db234da9e5d12ac1ac5",
+        "pairs": 5616
+      },
+      {
+        "file": "enwiki_content-20261101-00028.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00028.json.bz2",
+        "source_sha256": "452d1779a7a189b6d2e0b6b765ffa0586906b80b400e149a0294502b329de5f6",
+        "cache_sha256": "e630bdb9a1b49d3df9e05f4638cf73da52144beb4ed066fbb9c6e49e62fccebb",
+        "pairs": 5881
+      },
+      {
+        "file": "enwiki_content-20261101-00029.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00029.json.bz2",
+        "source_sha256": "aba675b32e6b155917596ec32000408b5977e9dd981c93c081661f57c001e17d",
+        "cache_sha256": "9dd732c063572b0c72f6b6d589e3b902fafa38a22abe0f74da9c965c2a5806a8",
+        "pairs": 5943
+      },
+      {
+        "file": "enwiki_content-20261101-00030.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00030.json.bz2",
+        "source_sha256": "784767c0a001dba010e7649e28ba89adf9cda1e3ef866d51f48622c8fa4e1f0d",
+        "cache_sha256": "b7044354813c972094245698825d7907dac0a8dfe7fdabd6c8525b31153c7751",
+        "pairs": 5862
+      },
+      {
+        "file": "enwiki_content-20261101-00031.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00031.json.bz2",
+        "source_sha256": "7166cd06f1e73fe0b182d02cae3b1bd63bfd5279636b63479caed7577ddecda8",
+        "cache_sha256": "4b2e1921302ba57ca5a3198ef2cfa2db6737f616e42e20ae4ee103cbad5db4f6",
+        "pairs": 5734
+      },
+      {
+        "file": "enwiki_content-20261101-00032.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00032.json.bz2",
+        "source_sha256": "2362e0a7947f852321bbaf8de59c2203e6d34983b7dc8e2fd642a6d8efa56b30",
+        "cache_sha256": "278050bbe0ddd4488423f568f9281d6afcd6e667d5d0cc983eb47b9f4a87b425",
+        "pairs": 5645
+      },
+      {
+        "file": "enwiki_content-20261101-00033.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00033.json.bz2",
+        "source_sha256": "7c58793f59d470c3f9cb9ba640e2e646fef77c6c26ab5a959e974134a8e093f2",
+        "cache_sha256": "00bf3f1b33238eb3d210b1a531d5a5bdc8909abcde56b6f95cbc43f710cbd6d3",
+        "pairs": 5729
+      },
+      {
+        "file": "enwiki_content-20261101-00034.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00034.json.bz2",
+        "source_sha256": "8b76f0c08ae061513f13f3de3ee28542b2c5e01238332b894717658d0b3633b7",
+        "cache_sha256": "32f625593262b79a4bc9459e75cccc014c1b4b671a2e594fca7b947843b2ec15",
+        "pairs": 5652
+      },
+      {
+        "file": "enwiki_content-20261101-00035.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00035.json.bz2",
+        "source_sha256": "8b68b487b604daa515253ffc98b62f45aa1c24f965cf6af4af2b66b211013df7",
+        "cache_sha256": "c1e796b8fd1cc3402e34fce6d23592c2cbe58a10a338009ff874a0f7586980a9",
+        "pairs": 5776
+      },
+      {
+        "file": "enwiki_content-20261101-00036.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00036.json.bz2",
+        "source_sha256": "697fe9b2fb80ccb099e1b12c393d0922ed2cb11e9d282f289df7a2814e7cf29d",
+        "cache_sha256": "d6e73527e9e618f05a9166ac616ba5b59f3b407f9a9f6f89625d24f367d42c21",
+        "pairs": 5832
+      },
+      {
+        "file": "enwiki_content-20261101-00037.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00037.json.bz2",
+        "source_sha256": "0d554430b5216db962bf6abb390818e39360140f4c9544ebdae3772a8e5b56a7",
+        "cache_sha256": "6b15f2a47eb987368d1fa169c61ff7a0361f40b552321ccc1f9c00c6fcbe562c",
+        "pairs": 5898
+      },
+      {
+        "file": "enwiki_content-20261101-00038.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00038.json.bz2",
+        "source_sha256": "5b4b4e65b7b43f440e31242229f8230e87188ef8afd09995154f6ec0e243b82a",
+        "cache_sha256": "3f1a2d2f6a9a38d5a4fe3c116d1d91a79325c5a1131ac2b211cdafca1dc588b1",
+        "pairs": 5746
+      },
+      {
+        "file": "enwiki_content-20261101-00039.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00039.json.bz2",
+        "source_sha256": "878470784210ef62bb57b184ac041befddd47526848486319a05b0cf95bdba7b",
+        "cache_sha256": "c2fe3b775a6bdec72ee5c0d6c6d3f99692e4c6e36ef196b47ccbee7d81107864",
+        "pairs": 5805
+      },
+      {
+        "file": "enwiki_content-20261101-00040.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00040.json.bz2",
+        "source_sha256": "5c1f19eced3a2aa86650c0d7ce9c57b055b5d83e52a97f65db1f2b3a9fedb435",
+        "cache_sha256": "cebef48e5790985d855bbf460ea22b3a46e1814fc955f806f2bb020c473d8cc8",
+        "pairs": 5901
+      },
+      {
+        "file": "enwiki_content-20261101-00041.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00041.json.bz2",
+        "source_sha256": "b3ab75432695370ed76c6622054606424d3cec666afb632656cc0dc40f81abf6",
+        "cache_sha256": "d2ecb91ea64245e9db9c11890e5c9829a41cc7682be3fe2690b1126df84145d6",
+        "pairs": 5837
+      },
+      {
+        "file": "enwiki_content-20261101-00042.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00042.json.bz2",
+        "source_sha256": "6ef5592b06da57a29dd4a7c3cc683d7e902d28bd43697f2f75ddbef67605b4c9",
+        "cache_sha256": "a4acc7015f8a4c59ef2d0a965e8800d4ba42655cbfd355239fbb8f46fc76419a",
+        "pairs": 5793
+      },
+      {
+        "file": "enwiki_content-20261101-00043.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00043.json.bz2",
+        "source_sha256": "fe766cf47256f078e7d872bb0552ca24258c7180cbe56deded35ca2ad2f6c849",
+        "cache_sha256": "942d8d0235fc2ecbf2f58f76fa37553c481111bd62f6c1527c335305a671ea3c",
+        "pairs": 5620
+      },
+      {
+        "file": "enwiki_content-20261101-00044.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00044.json.bz2",
+        "source_sha256": "a65c63f49ff4772135952137ec074e6500e417908c36282ac63b993bc761bd0d",
+        "cache_sha256": "37ff4511f15e124cd0cf01538881edf7f2c027c0863e9815ee86c7ae297187b8",
+        "pairs": 5672
+      },
+      {
+        "file": "enwiki_content-20261101-00045.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00045.json.bz2",
+        "source_sha256": "b25e867f4724aed4518869083e6089fa03d83349062ca3ec52be0dabec6ed5a4",
+        "cache_sha256": "43de3aecea2fad93610c32928e0664dc18b275b865bf74e8d1bc47254b5ed828",
+        "pairs": 5772
+      },
+      {
+        "file": "enwiki_content-20261101-00046.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00046.json.bz2",
+        "source_sha256": "8b1117f9bdf0a1cac69e289d37fdf3c7eefa557c3b51e791eeb4545c418ba284",
+        "cache_sha256": "32c06a0233cb1dd5bf17ede963a2f67b22e3139daa46d9c0007a0cf2f596c71c",
+        "pairs": 5634
+      },
+      {
+        "file": "enwiki_content-20261101-00047.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00047.json.bz2",
+        "source_sha256": "3b4e4db2fa26d9e8e72af1d54737d2763204cbe10e75f8a946c0f788a377e716",
+        "cache_sha256": "ff906ba111df68419eb90d296c824b8761234bfafcf784a3c17b936be1a2a2fd",
+        "pairs": 5798
+      },
+      {
+        "file": "enwiki_content-20261101-00048.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00048.json.bz2",
+        "source_sha256": "5c7eedcb1b45f888362c672c75c8c32f85deb6591c60b1977ed397ad39413cc6",
+        "cache_sha256": "8dda634dc363b02cd1514f4e4bfc11ed52557f7112cd3b2763f3bad989c73ef0",
+        "pairs": 5684
+      },
+      {
+        "file": "enwiki_content-20261101-00049.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00049.json.bz2",
+        "source_sha256": "26ad0c25c2bc6096de2679dd206570393b08bd08b91ffbaa4b6385582ef7e941",
+        "cache_sha256": "75943f1c765ea41716b7afd3ae5f3fd5cdd3980f27e7788c1a84e18bd3726d71",
+        "pairs": 5673
+      },
+      {
+        "file": "enwiki_content-20261101-00050.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00050.json.bz2",
+        "source_sha256": "a5ae803cec24b57c522dd41c50fd7f76dabca8765291ebef590fdd96c18f7b85",
+        "cache_sha256": "e90df0480ff3409f0e567e45856139f10ee39462423063e6f61241a9a963ae4f",
+        "pairs": 5831
+      },
+      {
+        "file": "enwiki_content-20261101-00051.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00051.json.bz2",
+        "source_sha256": "831bb15ce7f9d68e4539222645adbbf002d5f0fbf8af297a2ee437dd269021fc",
+        "cache_sha256": "ab1d746b4368a67eaf755ca2ca875e2dd6cc4a6bc4c15b0ab15a505aeda23bda",
+        "pairs": 5650
+      },
+      {
+        "file": "enwiki_content-20261101-00052.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00052.json.bz2",
+        "source_sha256": "9d22d0c3bbd1b498638a30a9262d5efa9ff37cd5f01ea3333e0b27aa54d6bb21",
+        "cache_sha256": "14166cf470a790c8b9dd89ba805f19c68f661692c26aeedd7a3961dfb850083a",
+        "pairs": 5847
+      },
+      {
+        "file": "enwiki_content-20261101-00053.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00053.json.bz2",
+        "source_sha256": "2aab911a5804576a5c4f2953af4aa79cabef0673570fecf4e827074e951fccb2",
+        "cache_sha256": "3f4ce8bfc639dcac68cb350ef4fcea22f4ffbdb8ebb30c463fb2939fd096eac9",
+        "pairs": 5766
+      },
+      {
+        "file": "enwiki_content-20261101-00054.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00054.json.bz2",
+        "source_sha256": "1cd1b7c4d025d352c3fa595c271ac8c64e05493bfaafe39ae9873c761781e4be",
+        "cache_sha256": "72660da77c1cca9a90bd73f7ea8c8697f9dbd4e89dd92c29a0dfefde37728787",
+        "pairs": 5740
+      },
+      {
+        "file": "enwiki_content-20261101-00055.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00055.json.bz2",
+        "source_sha256": "2ad3aca4f3d0367074a4a664514b0e933320bc0b2f7f2695c0b4435c671778e4",
+        "cache_sha256": "5ab76b275550546b49f312e49240f6522252f941f1bda43686afd0c0520f1993",
+        "pairs": 5754
+      },
+      {
+        "file": "enwiki_content-20261101-00056.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00056.json.bz2",
+        "source_sha256": "38a240e76277f6eac1d2d2ae481eb9c63741fdb37aa6a5aabdc0b1d86cfc7ad5",
+        "cache_sha256": "f9f7b1e0d13038c771e4b2d94719dc9648a479969e7a7045364cd24cedb9b674",
+        "pairs": 5658
+      },
+      {
+        "file": "enwiki_content-20261101-00057.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00057.json.bz2",
+        "source_sha256": "7fd4df17041f8d66e13581a268516193e34f6829411aee7c3f23240405311b73",
+        "cache_sha256": "4017950310ecb096388d55ad4e1379e52e80f841c7aebdafb1777a343123eada",
+        "pairs": 5847
+      },
+      {
+        "file": "enwiki_content-20261101-00058.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00058.json.bz2",
+        "source_sha256": "4bba9661c44c54e443a75b8548e07b0b0c12a128c703ef496fbed22185cc04e6",
+        "cache_sha256": "73751ba2c0124ad54fa7e6fd474b4597bcbf642e9c6aabfb179cd4a09d008e2b",
+        "pairs": 5954
+      },
+      {
+        "file": "enwiki_content-20261101-00059.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00059.json.bz2",
+        "source_sha256": "cedd1d6075efaf1da1f8604d0c1db1312565ff218323a41b12321ffef99c4f2a",
+        "cache_sha256": "64fe6765680e54eb4dcf854a90bc27a7ed390d841d71ed6dc9be760898eb8030",
+        "pairs": 5977
+      },
+      {
+        "file": "enwiki_content-20261101-00060.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00060.json.bz2",
+        "source_sha256": "88fbf78c20843feb23711c65858c1a609307c03dc33287bc2981d520c328687b",
+        "cache_sha256": "f13e6a50a7e6460f6f74a0a080e0a5ec7c63fc53733e5fc4e7c6d87b81dde847",
+        "pairs": 5781
+      },
+      {
+        "file": "enwiki_content-20261101-00061.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00061.json.bz2",
+        "source_sha256": "c0b11bb11387232cf336563121f0422207d8d25695f202a93e111f32a606d52b",
+        "cache_sha256": "6cfd9e8d5965ffddc6dd593e87ef2600df3003c29f892c7dc0c3a726f3e18869",
+        "pairs": 5764
+      },
+      {
+        "file": "enwiki_content-20261101-00062.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00062.json.bz2",
+        "source_sha256": "927bee478e46584bfde2f894bc9a89367e78f8fcc4517f9d4fe21ee22be8e5f9",
+        "cache_sha256": "2556913ce9037fb4b4c08d0f578bd2b8ab83612b3242524b152cdd0ed178ffb0",
+        "pairs": 5836
+      },
+      {
+        "file": "enwiki_content-20261101-00063.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00063.json.bz2",
+        "source_sha256": "08f10b71aa111f1ea7b0d153c7c04fcba04c0c09e8cc7acc4d2467953c7c1e65",
+        "cache_sha256": "9cd7fcd1fd81a2dd8c7b31b1b349ea2380e9178fc2d4dc5087660c33c9108304",
+        "pairs": 5716
+      },
+      {
+        "file": "enwiki_content-20261101-00064.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00064.json.bz2",
+        "source_sha256": "b1b0fbe21ec3bc79133620297fe46a05cb6c60b961da52d871ffe5c41fe662f4",
+        "cache_sha256": "27a5020a3337e35652fad22432f4d33de340c75a7f76631acf80437be18e0ce7",
+        "pairs": 5623
+      },
+      {
+        "file": "enwiki_content-20261101-00065.json.bz2",
+        "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00065.json.bz2",
+        "source_sha256": "67a96acf4d9f26de55cf8f5db4b5ef3b992c9c403f5f3b474dab3e4c589cfd14",
+        "cache_sha256": "de39275203a2a1a2bb62a1da15d9075c20316bf204248d831051f84cbbc52875",
+        "pairs": 5834
+      }
+    ],
+    "sha256": "ae1d5edc8ff906ca82a1b3be1c6a78c6ee661fbc4719e4c1ccb882f8bf13c74f"
+  },
+  "partitions": [
+    {
+      "part": "part-000000010.sqlite",
+      "source_id_sha256": "14c87e4c8d96c3a1a22285392ed87a227f16cfadb16443dc4e90b2779bd49100",
+      "cache_set_sha256": "ae1d5edc8ff906ca82a1b3be1c6a78c6ee661fbc4719e4c1ccb882f8bf13c74f",
+      "database_bytes": 454168576,
+      "database_mtime_ns": 1796053785933019500,
+      "source_flags_including_previously_matched_categories": 28089,
+      "matching_publisher_pairs": 28762,
+      "publisher_candidate_pairs": 28783,
+      "source_rows_read_from": "verified_census_rows",
+      "navigation_exact_set_verified": true,
+      "navigation_expected_count": 28793,
+      "navigation_emitted_count": 28793,
+      "navigation_expected_pairs_sha256": "8339f8740ca9609cbf6266cf6f482d16339543814d831be653ba8d80174a43e2",
+      "navigation_emitted_pairs_sha256": "8339f8740ca9609cbf6266cf6f482d16339543814d831be653ba8d80174a43e2"
+    },
+    {
+      "part": "part-001108872.sqlite",
+      "source_id_sha256": "c365b2775c730f859735e877d2fb36b520f1cd0c931325445fba9b0b0084cceb",
+      "cache_set_sha256": "ae1d5edc8ff906ca82a1b3be1c6a78c6ee661fbc4719e4c1ccb882f8bf13c74f",
+      "database_bytes": 569327616,
+      "database_mtime_ns": 1796055131044243600,
+      "source_flags_including_previously_matched_categories": 35003,
+      "matching_publisher_pairs": 36307,
+      "publisher_candidate_pairs": 36321,
+      "source_rows_read_from": "verified_census_rows",
+      "navigation_exact_set_verified": true,
+      "navigation_expected_count": 36328,
+      "navigation_emitted_count": 36328,
+      "navigation_expected_pairs_sha256": "0d481772b3a7cf42b8c45058a82e3c5b7ba54aac099a9414b5589053bf0b0933",
+      "navigation_emitted_pairs_sha256": "0d481772b3a7cf42b8c45058a82e3c5b7ba54aac099a9414b5589053bf0b0933"
+    },
+    {
+      "part": "part-003856168.sqlite",
+      "source_id_sha256": "c23c416e2cc0937af54e9c1841265f92541f0bf1889f0a1fb22b3ea87b3ae7d8",
+      "cache_set_sha256": "ae1d5edc8ff906ca82a1b3be1c6a78c6ee661fbc4719e4c1ccb882f8bf13c74f",
+      "database_bytes": 514084864,
+      "database_mtime_ns": 1796055134356618100,
+      "source_flags_including_previously_matched_categories": 29818,
+      "matching_publisher_pairs": 31461,
+      "publisher_candidate_pairs": 31472,
+      "source_rows_read_from": "verified_census_rows",
+      "navigation_exact_set_verified": true,
+      "navigation_expected_count": 31475,
+      "navigation_emitted_count": 31475,
+      "navigation_expected_pairs_sha256": "04d2f2d3952ba2340d2e6dec252ca7b28f896de54deb21f8f3715f0be489cc6e",
+      "navigation_emitted_pairs_sha256": "04d2f2d3952ba2340d2e6dec252ca7b28f896de54deb21f8f3715f0be489cc6e"
+    },
+    {
+      "part": "part-007952928.sqlite",
+      "source_id_sha256": "7322feea20cca381da19ef5e3623a8f2e47a2f4077e7b333f4f5953577e191bf",
+      "cache_set_sha256": "ae1d5edc8ff906ca82a1b3be1c6a78c6ee661fbc4719e4c1ccb882f8bf13c74f",
+      "database_bytes": 477933568,
+      "database_mtime_ns": 1796056523660514100,
+      "source_flags_including_previously_matched_categories": 24199,
+      "matching_publisher_pairs": 25477,
+      "publisher_candidate_pairs": 25485,
+      "source_rows_read_from": "verified_census_rows",
+      "navigation_index_present": true,
+      "sql_query_plan": [
+        "SCAN articles USING INDEX atlas_navigation_pairs"
+      ],
+      "corrected_markers": 1287,
+      "seconds": {
+        "expected_source": 0.3897439000138547,
+        "open_transaction": 0.0027985000051558018,
+        "initial_sql_read": 0.018895499990321696,
+        "updates": 115.03192149999086,
+        "final_readback": 0.02644950000103563,
+        "compare_commit_and_close": 210.06766400000197
+      },
+      "navigation_exact_set_verified": true,
+      "navigation_expected_count": 25486,
+      "navigation_emitted_count": 25486,
+      "navigation_expected_pairs_sha256": "713af12176695cbd00a8b660868291bd1741081de9b279d35a261c565524cc86",
+      "navigation_emitted_pairs_sha256": "713af12176695cbd00a8b660868291bd1741081de9b279d35a261c565524cc86"
+    },
+    {
+      "part": "part-013004135.sqlite",
+      "source_id_sha256": "bc5d2c619dfef258b3ea6071b66aae537de38606263cb2e224683040114d4008",
+      "cache_set_sha256": "ae1d5edc8ff906ca82a1b3be1c6a78c6ee661fbc4719e4c1ccb882f8bf13c74f",
+      "database_bytes": 459792384,
+      "database_mtime_ns": 1796057303693194800,
+      "source_flags_including_previously_matched_categories": 25017,
+      "matching_publisher_pairs": 26956,
+      "publisher_candidate_pairs": 26962,
+      "source_rows_read_from": "verified_census_rows",
+      "navigation_index_present": true,
+      "sql_query_plan": [
+        "SCAN articles USING INDEX atlas_navigation_pairs"
+      ],
+      "corrected_markers": 1950,
+      "seconds": {
+        "expected_source": 2.3013074999907985,
+        "open_transaction": 0.002481400006217882,
+        "initial_sql_read": 0.025176099996315315,
+        "updates": 245.35306150000542,
+        "final_readback": 0.03929789998801425,
+        "compare_commit_and_close": 72.35455899999943
+      },
+      "navigation_exact_set_verified": true,
+      "navigation_expected_count": 26967,
+      "navigation_emitted_count": 26967,
+      "navigation_expected_pairs_sha256": "6b4524c9f9836dcbc8a042e526504b27d69fb74cf58c49c140064956735dea9a",
+      "navigation_emitted_pairs_sha256": "6b4524c9f9836dcbc8a042e526504b27d69fb74cf58c49c140064956735dea9a"
+    },
+    {
+      "part": "part-018449444.sqlite",
+      "source_id_sha256": "be3c0259353240cfdfe57be8557aaf67580e70a68d09ac2b9d7487d1b6516777",
+      "cache_set_sha256": "ae1d5edc8ff906ca82a1b3be1c6a78c6ee661fbc4719e4c1ccb882f8bf13c74f",
+      "database_bytes": 468242432,
+      "database_mtime_ns": 1796057667603153700,
+      "source_flags_including_previously_matched_categories": 26170,
+      "matching_publisher_pairs": 27583,
+      "publisher_candidate_pairs": 27590,
+      "source_rows_read_from": "verified_census_rows",
+      "navigation_index_present": true,
+      "sql_query_plan": [
+        "SCAN articles USING INDEX atlas_navigation_pairs"
+      ],
+      "corrected_markers": 1419,
+      "seconds": {
+        "expected_source": 0.2437901000084821,
+        "open_transaction": 0.0024692000006325543,
+        "initial_sql_read": 0.025515099987387657,
+        "updates": 0.1923696000012569,
+        "final_readback": 0.027954000019235536,
+        "compare_commit_and_close": 0.9325002999976277
+      },
+      "navigation_exact_set_verified": true,
+      "navigation_expected_count": 27589,
+      "navigation_emitted_count": 27589,
+      "navigation_expected_pairs_sha256": "fa6da5410b83e066802bdd132697d0a8b3b0d037d12a78127eb128d09fb099a7",
+      "navigation_emitted_pairs_sha256": "fa6da5410b83e066802bdd132697d0a8b3b0d037d12a78127eb128d09fb099a7"
+    },
+    {
+      "part": "part-023662497.sqlite",
+      "source_id_sha256": "36cf0c5698e425a56fb682e4033544e7babb9a70bbd3d56732523c530f30fe88",
+      "cache_set_sha256": "ae1d5edc8ff906ca82a1b3be1c6a78c6ee661fbc4719e4c1ccb882f8bf13c74f",
+      "database_bytes": 421949440,
+      "database_mtime_ns": 1796057805331707900,
+      "source_flags_including_previously_matched_categories": 20660,
+      "matching_publisher_pairs": 22246,
+      "publisher_candidate_pairs": 22253,
+      "source_rows_read_from": "verified_census_rows",
+      "navigation_index_present": true,
+      "sql_query_plan": [
+        "SCAN articles USING INDEX atlas_navigation_pairs"
+      ],
+      "corrected_markers": 1599,
+      "seconds": {
+        "expected_source": 0.20752369999536313,
+        "open_transaction": 0.003799400001298636,
+        "initial_sql_read": 0.025917299994034693,
+        "updates": 0.12551189999794587,
+        "final_readback": 0.026818000013008714,
+        "compare_commit_and_close": 0.7538811000122223
+      },
+      "navigation_exact_set_verified": true,
+      "navigation_expected_count": 22259,
+      "navigation_emitted_count": 22259,
+      "navigation_expected_pairs_sha256": "d7bc02a765c7b646dc50586e93becc0f3db3c5d381b931636a72ae7b8a5c67b1",
+      "navigation_emitted_pairs_sha256": "d7bc02a765c7b646dc50586e93becc0f3db3c5d381b931636a72ae7b8a5c67b1"
+    },
+    {
+      "part": "part-028635111.sqlite",
+      "source_id_sha256": "04f17b9d9aa8901bee992f63a7a962f6856378fe2e075e8b7044b14aa2119899",
+      "cache_set_sha256": "ae1d5edc8ff906ca82a1b3be1c6a78c6ee661fbc4719e4c1ccb882f8bf13c74f",
+      "database_bytes": 396382208,
+      "database_mtime_ns": 1796057669058412600,
+      "source_flags_including_previously_matched_categories": 19209,
+      "matching_publisher_pairs": 20147,
+      "publisher_candidate_pairs": 20147,
+      "source_rows_read_from": "verified_census_rows",
+      "navigation_index_present": true,
+      "sql_query_plan": [
+        "SCAN articles USING INDEX atlas_navigation_pairs"
+      ],
+      "corrected_markers": 948,
+      "seconds": {
+        "expected_source": 0.20541390002472326,
+        "open_transaction": 0.004122599988477305,
+        "initial_sql_read": 0.01819259999319911,
+        "updates": 0.13949699999648146,
+        "final_readback": 0.024851800000760704,
+        "compare_commit_and_close": 0.7348394000146072
+      },
+      "navigation_exact_set_verified": true,
+      "navigation_expected_count": 20157,
+      "navigation_emitted_count": 20157,
+      "navigation_expected_pairs_sha256": "c165ded95b7703eabcbb58dacf69c65a9d1f634a96e42127951e45305a07a715",
+      "navigation_emitted_pairs_sha256": "c165ded95b7703eabcbb58dacf69c65a9d1f634a96e42127951e45305a07a715"
+    },
+    {
+      "part": "part-033726593.sqlite",
+      "source_id_sha256": "46e13e4adf3aadb6073b6349071088fa73323d91c4fe55bb09e2a5f974b1fa94",
+      "cache_set_sha256": "ae1d5edc8ff906ca82a1b3be1c6a78c6ee661fbc4719e4c1ccb882f8bf13c74f",
+      "database_bytes": 397025280,
+      "database_mtime_ns": 1796057336164538700,
+      "source_flags_including_previously_matched_categories": 22294,
+      "matching_publisher_pairs": 23194,
+      "publisher_candidate_pairs": 23197,
+      "source_rows_read_from": "verified_census_rows",
+      "navigation_index_present": true,
+      "sql_query_plan": [
+        "SCAN articles USING INDEX atlas_navigation_pairs"
+      ],
+      "corrected_markers": 907,
+      "seconds": {
+        "expected_source": 0.21073349998914637,
+        "open_transaction": 0.002455599984386936,
+        "initial_sql_read": 0.02546120001352392,
+        "updates": 0.26406929999939166,
+        "final_readback": 0.03171999999904074,
+        "compare_commit_and_close": 0.7145324000157416
+      },
+      "navigation_exact_set_verified": true,
+      "navigation_expected_count": 23201,
+      "navigation_emitted_count": 23201,
+      "navigation_expected_pairs_sha256": "5a3f8742cc4b48f29983355f336aa33281e666345580873fc3b53937b1505e60",
+      "navigation_emitted_pairs_sha256": "5a3f8742cc4b48f29983355f336aa33281e666345580873fc3b53937b1505e60"
+    },
+    {
+      "part": "part-038775513.sqlite",
+      "source_id_sha256": "e84940b571aa41664c6bd00dc2213b676f7a9146e79a98e43db0023d8069170d",
+      "cache_set_sha256": "ae1d5edc8ff906ca82a1b3be1c6a78c6ee661fbc4719e4c1ccb882f8bf13c74f",
+      "database_bytes": 387489792,
+      "database_mtime_ns": 1796056727473574000,
+      "source_flags_including_previously_matched_categories": 19062,
+      "matching_publisher_pairs": 19911,
+      "publisher_candidate_pairs": 19913,
+      "source_rows_read_from": "verified_census_rows",
+      "navigation_index_present": true,
+      "sql_query_plan": [
+        "SCAN articles USING INDEX atlas_navigation_pairs"
+      ],
+      "corrected_markers": 860,
+      "seconds": {
+        "expected_source": 0.38610329999937676,
+        "open_transaction": 0.002309400006197393,
+        "initial_sql_read": 0.017833699996117502,
+        "updates": 0.1544067999930121,
+        "final_readback": 0.02100899998913519,
+        "compare_commit_and_close": 310.63014260001364
+      },
+      "navigation_exact_set_verified": true,
+      "navigation_expected_count": 19922,
+      "navigation_emitted_count": 19922,
+      "navigation_expected_pairs_sha256": "42b19401ced7723d19aa23410f03964fd70044b088612c43e56e66b6524691bf",
+      "navigation_emitted_pairs_sha256": "42b19401ced7723d19aa23410f03964fd70044b088612c43e56e66b6524691bf"
+    },
+    {
+      "part": "part-043447717.sqlite",
+      "source_id_sha256": "dcc54c4cf96308ff36cbcf00ff3b835985428616c5ddc4b0edf69faffa82dee3",
+      "cache_set_sha256": "ae1d5edc8ff906ca82a1b3be1c6a78c6ee661fbc4719e4c1ccb882f8bf13c74f",
+      "database_bytes": 332316672,
+      "database_mtime_ns": 1796055223803879100,
+      "source_flags_including_previously_matched_categories": 12037,
+      "matching_publisher_pairs": 12682,
+      "publisher_candidate_pairs": 12686,
+      "source_rows_read_from": "verified_census_rows",
+      "navigation_exact_set_verified": true,
+      "navigation_expected_count": 12690,
+      "navigation_emitted_count": 12690,
+      "navigation_expected_pairs_sha256": "b26710b993006116dcb6280c6ee07a0beca942ee53e88b2fbd674de57882e4e6",
+      "navigation_emitted_pairs_sha256": "b26710b993006116dcb6280c6ee07a0beca942ee53e88b2fbd674de57882e4e6"
+    },
+    {
+      "part": "part-048234153.sqlite",
+      "source_id_sha256": "3f8d41b23fffff9a2f52143e3ac19d616782e98beb60bc827885dc76454ffa0d",
+      "cache_set_sha256": "ae1d5edc8ff906ca82a1b3be1c6a78c6ee661fbc4719e4c1ccb882f8bf13c74f",
+      "database_bytes": 373354496,
+      "database_mtime_ns": 1796055140947582000,
+      "source_flags_including_previously_matched_categories": 13640,
+      "matching_publisher_pairs": 14339,
+      "publisher_candidate_pairs": 14345,
+      "source_rows_read_from": "verified_census_rows",
+      "navigation_exact_set_verified": true,
+      "navigation_expected_count": 14354,
+      "navigation_emitted_count": 14354,
+      "navigation_expected_pairs_sha256": "7a789e98626f9b6491ac25df31dd11eaa45424b59b2e2f0765762a420afb8d2b",
+      "navigation_emitted_pairs_sha256": "7a789e98626f9b6491ac25df31dd11eaa45424b59b2e2f0765762a420afb8d2b"
+    },
+    {
+      "part": "part-053377744.sqlite",
+      "source_id_sha256": "6dc5dab0cca109f8b1019a4dec693b8395551d9c29129d4788166246f55c9f30",
+      "cache_set_sha256": "ae1d5edc8ff906ca82a1b3be1c6a78c6ee661fbc4719e4c1ccb882f8bf13c74f",
+      "database_bytes": 350404608,
+      "database_mtime_ns": 1796055146826043400,
+      "source_flags_including_previously_matched_categories": 12119,
+      "matching_publisher_pairs": 12707,
+      "publisher_candidate_pairs": 12710,
+      "source_rows_read_from": "verified_census_rows",
+      "navigation_exact_set_verified": true,
+      "navigation_expected_count": 12715,
+      "navigation_emitted_count": 12715,
+      "navigation_expected_pairs_sha256": "77691fd4db691a94372e6572def96ba86c3078e875a385c44aa94e5deefb2686",
+      "navigation_emitted_pairs_sha256": "77691fd4db691a94372e6572def96ba86c3078e875a385c44aa94e5deefb2686"
+    },
+    {
+      "part": "part-058091703.sqlite",
+      "source_id_sha256": "63fe87924df629bdaee019f3e8fcedff92d22b0ea3e453b3e9dfbf8bca819516",
+      "cache_set_sha256": "ae1d5edc8ff906ca82a1b3be1c6a78c6ee661fbc4719e4c1ccb882f8bf13c74f",
+      "database_bytes": 329990144,
+      "database_mtime_ns": 1796055107295042100,
+      "source_flags_including_previously_matched_categories": 11996,
+      "matching_publisher_pairs": 12522,
+      "publisher_candidate_pairs": 12525,
+      "source_rows_read_from": "verified_census_rows",
+      "navigation_exact_set_verified": true,
+      "navigation_expected_count": 12528,
+      "navigation_emitted_count": 12528,
+      "navigation_expected_pairs_sha256": "e2d732cab8ac41b81bc7e0ea3d513fc63bd8d099e04b4be834fad1cfdb018ecf",
+      "navigation_emitted_pairs_sha256": "e2d732cab8ac41b81bc7e0ea3d513fc63bd8d099e04b4be834fad1cfdb018ecf"
+    },
+    {
+      "part": "part-062793778.sqlite",
+      "source_id_sha256": "4c7f4e62afd4feafdb365388006c68cbcc6e2022b6ec9fed25e5a1efdb86dd73",
+      "cache_set_sha256": "ae1d5edc8ff906ca82a1b3be1c6a78c6ee661fbc4719e4c1ccb882f8bf13c74f",
+      "database_bytes": 294236160,
+      "database_mtime_ns": 1796055112588560800,
+      "source_flags_including_previously_matched_categories": 12648,
+      "matching_publisher_pairs": 13571,
+      "publisher_candidate_pairs": 13571,
+      "source_rows_read_from": "verified_census_rows",
+      "navigation_exact_set_verified": true,
+      "navigation_expected_count": 13581,
+      "navigation_emitted_count": 13581,
+      "navigation_expected_pairs_sha256": "2d691e438203093207a34471b98fe53cffc6cb270085e5c50f7fb6d75fca0c31",
+      "navigation_emitted_pairs_sha256": "2d691e438203093207a34471b98fe53cffc6cb270085e5c50f7fb6d75fca0c31"
+    },
+    {
+      "part": "part-067100833.sqlite",
+      "source_id_sha256": "77fe20098da64e3c8f7fc98f33927a0da0dbe3c18153df799e7d098b26e036a1",
+      "cache_set_sha256": "ae1d5edc8ff906ca82a1b3be1c6a78c6ee661fbc4719e4c1ccb882f8bf13c74f",
+      "database_bytes": 299954176,
+      "database_mtime_ns": 1796053055947956000,
+      "source_flags_including_previously_matched_categories": 14153,
+      "matching_publisher_pairs": 14843,
+      "publisher_candidate_pairs": 14845,
+      "source_rows_read_from": "verified_census_rows",
+      "navigation_exact_set_verified": true,
+      "navigation_expected_count": 14854,
+      "navigation_emitted_count": 14854,
+      "navigation_expected_pairs_sha256": "77ac13c9affd2eafe857f603ee327e42d7902f4afa93e853b0087c5eab18759c",
+      "navigation_emitted_pairs_sha256": "77ac13c9affd2eafe857f603ee327e42d7902f4afa93e853b0087c5eab18759c"
+    },
+    {
+      "part": "part-071248854.sqlite",
+      "source_id_sha256": "03577082a3666e3b5252a572f58e941e96a5c98d6b1adedd794505f0e6530439",
+      "cache_set_sha256": "ae1d5edc8ff906ca82a1b3be1c6a78c6ee661fbc4719e4c1ccb882f8bf13c74f",
+      "database_bytes": 288501760,
+      "database_mtime_ns": 1796053336587130800,
+      "source_flags_including_previously_matched_categories": 13060,
+      "matching_publisher_pairs": 13658,
+      "publisher_candidate_pairs": 13662,
+      "source_rows_read_from": "verified_census_rows",
+      "navigation_exact_set_verified": true,
+      "navigation_expected_count": 13669,
+      "navigation_emitted_count": 13669,
+      "navigation_expected_pairs_sha256": "f00280199a2820e3d6c8fe3978fda58ff031eabd5887375478ad0f1fa7ad9720",
+      "navigation_emitted_pairs_sha256": "f00280199a2820e3d6c8fe3978fda58ff031eabd5887375478ad0f1fa7ad9720"
+    },
+    {
+      "part": "part-075691485.sqlite",
+      "source_id_sha256": "f6a6e033e6bb555d3185ac48c4c1cbfeed42c3d57aaa19af8d2df834be3a6c34",
+      "cache_set_sha256": "ae1d5edc8ff906ca82a1b3be1c6a78c6ee661fbc4719e4c1ccb882f8bf13c74f",
+      "database_bytes": 298016768,
+      "database_mtime_ns": 1796053341598566100,
+      "source_flags_including_previously_matched_categories": 11403,
+      "matching_publisher_pairs": 12045,
+      "publisher_candidate_pairs": 12048,
+      "source_rows_read_from": "verified_census_rows",
+      "navigation_exact_set_verified": true,
+      "navigation_expected_count": 12063,
+      "navigation_emitted_count": 12063,
+      "navigation_expected_pairs_sha256": "4e76ea323cb003b1b1b3325e45cd5b06bc55918b8ba207c04df7d72af679531c",
+      "navigation_emitted_pairs_sha256": "4e76ea323cb003b1b1b3325e45cd5b06bc55918b8ba207c04df7d72af679531c"
+    },
+    {
+      "part": "part-080168734.sqlite",
+      "source_id_sha256": "bc6d6e0ebe7806a1ce0fc144b338893a92f83219eb8e25630303846535c088b6",
+      "cache_set_sha256": "ae1d5edc8ff906ca82a1b3be1c6a78c6ee661fbc4719e4c1ccb882f8bf13c74f",
+      "database_bytes": 286953472,
+      "database_mtime_ns": 1796053346539973600,
+      "source_flags_including_previously_matched_categories": 11845,
+      "matching_publisher_pairs": 12965,
+      "publisher_candidate_pairs": 12981,
+      "source_rows_read_from": "verified_census_rows",
+      "navigation_exact_set_verified": true,
+      "navigation_expected_count": 12988,
+      "navigation_emitted_count": 12988,
+      "navigation_expected_pairs_sha256": "a5870bbfac55b3cd6cb629ec37478747e22db9255deeae42b4de3830ee936389",
+      "navigation_emitted_pairs_sha256": "a5870bbfac55b3cd6cb629ec37478747e22db9255deeae42b4de3830ee936389"
+    }
+  ],
+  "flagged_articles": 381619,
+  "checked_utc": "2026-11-30T16:56:46+00:00"
+}
