@@ -314,13 +314,14 @@ def status(root: Path) -> dict:
         else:
             partials = [p.stat().st_size for p in (path, path.with_suffix(path.suffix+".partial"), path.with_suffix(path.suffix+".assistant.partial")) if p.is_file()]
             acquired += min(entry["size"], max(partials, default=0))
-    xml = list((stage_dir(root)/"xml").glob("part-*.json"))
+    xml = [json.loads(path.read_bytes()) for path in (stage_dir(root)/"xml").glob("part-*.json")]
     cirrus = list((stage_dir(root)/"cirrus").glob("*/meta.json"))
     manifest = result_dir(root)/"corpus-manifest.json"
     release = json.loads(manifest.read_text(encoding="utf-8")) if manifest.is_file() else {}
     return dict(at=now(), snapshot=SNAPSHOT, input_bytes=total, acquired_bytes=acquired, verified_bytes=verified,
                 files=len(entries), verified_files=files_done, staged_xml=len(xml), staged_cirrus=len(cirrus),
-                source_canonical_ids=sum(json.loads(p.read_text())["articles"] for p in xml),
+                xml_files=sum(item["kind"]=="xml" for item in entries), cirrus_files=sum(item["kind"]=="cirrus" for item in entries),
+                source_canonical_ids=sum(part["articles"] for part in xml), source_redirects=sum(part["redirects"] for part in xml),
                 published_partitions=len(release.get("parts", [])), published_articles=release.get("articles", 0), complete=release.get("complete", False))
 
 
