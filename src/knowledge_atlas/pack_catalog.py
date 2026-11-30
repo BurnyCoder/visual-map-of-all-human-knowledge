@@ -16,7 +16,7 @@ from .corpus_text import canonical_title
 from .pack_geometry import earliest_zoom, world_pixel
 from .pack_store import normalized_key
 
-MODEL_SOURCE = "https://meta.wikimedia.org/wiki/Machine_learning_models/Production/Language_agnostic_link-based_article_topic"
+MODEL_SOURCE = "https://meta.wikimedia.org/w/index.php?oldid=30923401"
 NAVIGATION_PREFIX = "Disambiguation page."
 
 

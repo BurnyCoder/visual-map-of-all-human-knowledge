@@ -290,7 +290,7 @@ class PackTests(unittest.TestCase):
             "label":"Outline of physics","source":"https://en.wikipedia.org/w/index.php?oldid=333"})
         model = card["alternateDomains"][1]
         self.assertEqual((model["basis"],model["label"],model["score"]),("topic","STEM.Engineering",0.799))
-        self.assertTrue(model["source"].startswith("https://meta.wikimedia.org/"))
+        self.assertEqual(model["source"],"https://meta.wikimedia.org/w/index.php?oldid=30923401")
         anchors.write_text(json.dumps({"anchors":{}}))
         second = build_release(self.corpus,self.territories,self.out,self.work,max_zoom=5)
         self.assertNotEqual(first["version"],second["version"])
