@@ -18,6 +18,7 @@ import numpy as np
 from .corpus_classify import classifier_domain, topic_scores
 from .corpus_text import canonical_title
 from .pack import DATA_HOME, source_inventory
+from .pack_cache import check_authorities, verified_inputs
 from .pack_catalog import alternate_domains, applicable_topics, is_disambiguation, readonly
 from .pack_reference import CROSSWALK
 from .pack_store import encoded, write_json
@@ -177,13 +178,16 @@ def audit_sample(parts, released, outlines):
     return selected
 
 
-def evaluate(corpus, release, work, reference_path, out, crosswalk=CROSSWALK):
+def evaluate(corpus, release, work, reference_path, out, crosswalk=CROSSWALK, *, read_cache=None):
     manifest = json.loads((release/"manifest.json").read_bytes())
     if not manifest.get("complete"):
         raise ValueError("Preregistration requires a complete, inventory-audited snapshot for this comparison")
-    source, parts = source_inventory(corpus)
+    source, originals = source_inventory(corpus)
     if not source.get("complete"):
         raise ValueError("The current source inventory is partial")
+    provenance = json.loads((release/manifest["dataRoot"]/"provenance.json").read_bytes())
+    expected = {row[0]:row[1] for row in provenance["sources"]}
+    parts,_,authorities = verified_inputs(originals,work/"input-checksums.json",read_cache,expected=expected)
     reference = json.loads(gzip.decompress(reference_path.read_bytes()))
     if hashlib.sha256(crosswalk.read_bytes()).hexdigest() != reference["crosswalk_sha256"]:
         raise ValueError("Reference labels predate the frozen heading mapping")
@@ -200,12 +204,15 @@ def evaluate(corpus, release, work, reference_path, out, crosswalk=CROSSWALK):
                     "exclusions":dict(Counter(r["reason"] for r in exclusions)),
                     "unparsedNumberedItems":len(reference["unparsed"]),
                     "referenceSources":reference["sources"],"crosswalk_sha256":reference["crosswalk_sha256"]})
+    with closing(readonly(work/manifest["version"]/"catalog.sqlite")) as db:
+        sample = audit_sample(parts,db,anchors)
+    _,final_parts = source_inventory(corpus)
+    check_authorities(final_parts,authorities)
     out.mkdir(parents=True,exist_ok=True)
     (out/"placement-cases.json.gz").write_bytes(gzip.compress(encoded(rows),mtime=0))
     write_json(out/"placement-exclusions.json",exclusions)
     write_json(out/"placement.json",summary)
-    with closing(readonly(work/manifest["version"]/"catalog.sqlite")) as db:
-        write_json(out/"qualitative-sample.json",audit_sample(parts,db,anchors))
+    write_json(out/"qualitative-sample.json",sample)
     print(json.dumps({k:summary[k] for k in ("n","macro","pairedDifference95","decision")}))
     return summary
 
@@ -215,10 +222,11 @@ def main():
     p.add_argument("--corpus",type=Path,default=DATA_HOME/"derived"/"corpus")
     p.add_argument("--release",type=Path,default=DATA_HOME/"release")
     p.add_argument("--work",type=Path,default=DATA_HOME/"pack-work")
+    p.add_argument("--read-cache",type=Path,help="Optional verified source mirror directory used by the pack build")
     p.add_argument("--reference",type=Path,default=DATA_HOME/"evaluation"/"reference.json.gz")
     p.add_argument("--out",type=Path,default=Path("results"))
     args=p.parse_args()
-    evaluate(args.corpus,args.release,args.work,args.reference,args.out)
+    evaluate(args.corpus,args.release,args.work,args.reference,args.out,read_cache=args.read_cache)
 
 
 if __name__ == "__main__":

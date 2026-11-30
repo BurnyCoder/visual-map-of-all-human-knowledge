@@ -302,7 +302,7 @@ async function share(){
 }
 function actions(){
   document.addEventListener('atlas-hits',e=>{
-    const dialog=$('#dialog');state.returnFocus=document.activeElement;
+    const dialog=$('#dialog');state.dialogView='map-hits';state.returnFocus=document.activeElement;
     $('#dialog-content').innerHTML=`<div class="dialog-bar"><span class="eyebrow">MAP LOCATIONS</span>${hintBtn('Close dialog','close-dialog','close')}</div><h2>Articles at this point</h2>${e.detail.map(a=>link(['article',a.id],a.title,'',icon('pin',15),'compact')).join('')}`;
     if(!dialog.open)dialog.showModal();
   });

@@ -48,6 +48,7 @@ def write_tiles(pages, output, scratch, max_zoom, log):
         tiles_db.unlink()
     with closing(sqlite3.connect(tiles_db)) as db:
         db.executescript("""PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF; PRAGMA temp_store=FILE;
+                            PRAGMA cache_size=-131072; PRAGMA temp.cache_size=-65536;
                             CREATE TABLE entries(tile INTEGER,id INTEGER,title TEXT,domain TEXT,x INTEGER,y INTEGER);""")
         cursor = pages.execute("SELECT id,title,domain,wx,wy,minzoom FROM pages")
         while batch := cursor.fetchmany(4096):

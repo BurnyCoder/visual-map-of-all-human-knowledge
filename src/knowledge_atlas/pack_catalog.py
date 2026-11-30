@@ -30,10 +30,12 @@ def applicable_topics(why, raw):
     return [] if is_disambiguation(why) else json.loads(raw or "[]")
 
 
-def readonly(path: Path):
+def readonly(path: Path, *, cache_mib=None):
     """Open a committed immutable source without creating journals or altering its timestamps."""
     db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro&immutable=1", uri=True)
     db.row_factory = sqlite3.Row
+    if cache_mib is not None:
+        db.execute(f"PRAGMA cache_size=-{int(cache_mib)*1024}")
     return db
 
 
@@ -121,6 +123,33 @@ def article_position(row, atlas, anchors, outlines):
     return domain, lon, lat, why, False, ""
 
 
+def resolve_redirect_chains(db, log=None):
+    """Follow just the residual aliases after the ordered direct-target pass."""
+    # A single sequential scan identifies the residual set. Its first lookup visits
+    # original title-index keys in order. Later hops stay in this compact temporary table.
+    db.executescript("""
+        CREATE TEMP TABLE residual_aliases(source_rowid INTEGER,title TEXT,target TEXT,id INTEGER);
+        INSERT INTO residual_aliases(source_rowid,title,target)
+            SELECT rowid,title,target FROM main.aliases NOT INDEXED WHERE id IS NULL ORDER BY target;
+        UPDATE residual_aliases SET id=(
+            SELECT a.id FROM main.aliases a WHERE a.title=residual_aliases.target);
+        CREATE UNIQUE INDEX temp.residual_title ON residual_aliases(title);
+    """)
+    if log:
+        remaining = db.execute("SELECT count(*) FROM residual_aliases").fetchone()[0]
+        log(f"Checking redirect chains among {remaining:,} remaining titles")
+    while True:
+        step = db.execute("""UPDATE residual_aliases AS a SET id=b.id FROM residual_aliases AS b
+                             WHERE a.id IS NULL AND b.id IS NOT NULL AND a.target=b.title""")
+        if not step.rowcount:
+            break
+    db.executescript("""
+        UPDATE main.aliases SET id=r.id FROM residual_aliases r
+            WHERE r.id IS NOT NULL AND aliases.rowid=r.source_rowid;
+        DROP TABLE temp.residual_aliases;
+    """)
+
+
 def build_catalog(path, parts, atlas, anchors, outlines, max_zoom, log):
     """Validate each XML-qualified ID inventory before resolving cross-partition redirect chains."""
     stage = path.with_suffix(".building.sqlite")
@@ -135,7 +164,8 @@ def build_catalog(path, parts, atlas, anchors, outlines, max_zoom, log):
             PRAGMA journal_mode=OFF;
             PRAGMA synchronous=OFF;
             PRAGMA temp_store=FILE;
-            PRAGMA cache_size=-65536;
+            PRAGMA cache_size=-524288;
+            PRAGMA temp.cache_size=-131072;
             CREATE TABLE pages(
                 id INTEGER PRIMARY KEY, rev INTEGER NOT NULL, title TEXT NOT NULL, key TEXT NOT NULL,
                 domain TEXT NOT NULL, lon REAL NOT NULL, lat REAL NOT NULL,
@@ -220,12 +250,7 @@ def build_catalog(path, parts, atlas, anchors, outlines, max_zoom, log):
                 AND NOT EXISTS(SELECT 1 FROM aliases b WHERE b.title=aliases.target);
             UPDATE aliases SET id=pages.id FROM pages WHERE pages.title=aliases.target;
         """)
-        # A dangling link, a cross-namespace target, and a cycle remain explicitly unresolved.
-        while True:
-            cursor = db.execute("""UPDATE aliases AS a SET id=b.id FROM aliases AS b
-                                   WHERE a.id IS NULL AND b.id IS NOT NULL AND a.target=b.title""")
-            if not cursor.rowcount:
-                break
+        resolve_redirect_chains(db,log)
         # Resolution is complete before indexing its result. Each canonical ID's aliases
         # can now be read consecutively without fetching display spellings from the table.
         db.execute("CREATE INDEX alias_resolved ON aliases(id,key,title) WHERE id IS NOT NULL")

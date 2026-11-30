@@ -1,0 +1,32 @@
+{
+  "at": "2026-11-30T15:37:26.047255+00:00",
+  "scope": "Exploratory comparison of preserved local partial projections with complete HTTP projections of the identical verified archives. Comparison uses publisher stream order and 16-byte unsigned big-endian page/revision pairs.",
+  "retired_disk_reader": 60072,
+  "retired_scheduling_timer": 57752,
+  "parts": [
+    {
+      "source": "enwiki_content-20261101-00034.json.bz2",
+      "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00034.json.bz2",
+      "source_bytes": 638995319,
+      "source_sha256": "8b76f0c08ae061513f13f3de3ee28542b2c5e01238332b894717658d0b3633b7",
+      "cache_sha256": "32f625593262b79a4bc9459e75cccc014c1b4b671a2e594fca7b947843b2ec15",
+      "full_pairs": 5652,
+      "archived_prefix": "stage\\recovery\\category-prefixes-60072-20261130T1534Z\\enwiki_content-20261101-00034.json.bz2.60072.building",
+      "prefix_sha256": "9d8622c28c3c2d015dff8ebd41b48cd38c41f33d68ce6cac7277ca88daf33b29",
+      "prefix_pairs": 2048,
+      "all_prefix_bytes_match": true
+    },
+    {
+      "source": "enwiki_content-20261101-00035.json.bz2",
+      "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00035.json.bz2",
+      "source_bytes": 635054494,
+      "source_sha256": "8b68b487b604daa515253ffc98b62f45aa1c24f965cf6af4af2b66b211013df7",
+      "cache_sha256": "c1e796b8fd1cc3402e34fce6d23592c2cbe58a10a338009ff874a0f7586980a9",
+      "full_pairs": 5776,
+      "archived_prefix": "stage\\recovery\\category-prefixes-60072-20261130T1534Z\\enwiki_content-20261101-00035.json.bz2.60072.building",
+      "prefix_sha256": "667751c4bdf83d5ad2d4e66d08c4415cd40132e20316ff0c6ae918fadd5467c6",
+      "prefix_pairs": 1024,
+      "all_prefix_bytes_match": true
+    }
+  ]
+}

@@ -10,13 +10,15 @@ import threading
 import unittest
 from contextlib import closing
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from knowledge_atlas.pack import build_release, source_inventory
 from knowledge_atlas.corpus_text import REFERENCE_LEAD
 from knowledge_atlas.pack_audit import audit as audit_artifacts
 from knowledge_atlas.pack_catalog import readonly
 from knowledge_atlas.pack_geometry import TerritoryMap
-from knowledge_atlas.pack_evaluate import add_topic_baseline, audit_sample, calculate
+from knowledge_atlas.pack_evaluate import add_topic_baseline, audit_sample, calculate, evaluate
 from knowledge_atlas.pack_reference import parse_entries
 from knowledge_atlas.pack_serve import server
 from knowledge_atlas.pack_store import normalized_key, read_blocks
@@ -172,6 +174,19 @@ class PackTests(unittest.TestCase):
             db.execute(TILE_INDEX_SQL)
             self.assertTrue(any("COVERING INDEX tile_order" in step for step in plan(db,TILE_ROWS_SQL)))
 
+    def test_redirect_residuals_resolve_before_one_final_copy_to_the_catalog(self):
+        from knowledge_atlas.pack_catalog import resolve_redirect_chains
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.executescript("CREATE TABLE aliases(title TEXT NOT NULL,target TEXT,id INTEGER);"
+                             "CREATE UNIQUE INDEX alias_title ON aliases(title)")
+            db.executemany("INSERT INTO aliases VALUES(?,?,?)",[
+                ("A","B",None),("B","C",None),("C","D",None),("D","Landmark",11),
+                ("Distant","Missing",None),("Loop A","Loop B",None),("Loop B","Loop A",None)])
+            resolve_redirect_chains(db)
+            self.assertEqual(dict(db.execute("SELECT title,id FROM aliases")),
+                             {"A":11,"B":11,"C":11,"D":11,"Distant":None,"Loop A":None,"Loop B":None})
+            self.assertFalse(db.execute("SELECT name FROM sqlite_temp_master WHERE name='residual_aliases'").fetchall())
+
     def test_navigation_count_must_match_independent_source_receipt(self):
         source = self.corpus/"corpus-manifest.json"
         state = json.loads(source.read_bytes())
@@ -201,6 +216,67 @@ class PackTests(unittest.TestCase):
         self.assertTrue(full["navigationExactSetVerified"])
         self.assertTrue(all(part["navigationExactSetVerified"] for part in full["parts"]))
 
+    def test_verified_read_cache_preserves_release_identity_and_falls_back_per_source(self):
+        from knowledge_atlas.pack_cache import verified_inputs
+        source = self.corpus/"corpus-manifest.json"
+        state = json.loads(source.read_bytes())
+        state.update(complete=True,expected_parts=2)
+        certify_navigation(state)
+        source.write_text(json.dumps(state))
+        (self.corpus/"outline-anchors.json").write_text('{"anchors":{}}')
+        first = build_release(self.corpus,self.territories,self.out,self.work,max_zoom=5)
+        cache = self.work/"ssd"
+        mirrored = build_release(self.corpus,self.territories,self.out,self.work,max_zoom=5,
+                                 read_cache=cache,cache_reserve=0)
+        self.assertEqual(first,mirrored)
+        _,parts = source_inventory(self.corpus)
+        receipts = self.work/"input-checksums.json"
+        reads, hashes, _ = verified_inputs(parts,receipts,cache,0,log=lambda _:None)
+        for (original,_),(copy,_) in zip(parts,reads):
+            self.assertTrue(copy.is_relative_to(cache))
+            self.assertEqual(copy.name,original.name)
+            self.assertEqual(copy.read_bytes(),original.read_bytes())
+        # Corrupt an otherwise plausible mirror while the reserve prevents a replacement.
+        damaged = reads[0][0]
+        payload = damaged.read_bytes()
+        damaged.write_bytes(b"!"+payload[1:])
+        with patch("knowledge_atlas.pack_cache.shutil.disk_usage",return_value=SimpleNamespace(free=0)):
+            selected,_,_ = verified_inputs(parts,receipts,cache,1,expected=hashes,log=lambda _:None)
+        self.assertEqual(selected[0][0],parts[0][0])
+        self.assertEqual(selected[1][0],reads[1][0])
+        restored,_,_ = verified_inputs(parts,receipts,cache,0,expected=hashes,log=lambda _:None)
+        self.assertEqual(restored[0][0].read_bytes(),payload)
+        reference, crosswalk = self.work/"fixture-reference.gz", self.work/"fixture-crosswalk.json"
+        crosswalk.write_text(json.dumps({"lists":{"Fixture":{}}}))
+        reference.write_bytes(gzip.compress(json.dumps({
+            "crosswalk_sha256":hashlib.sha256(crosswalk.read_bytes()).hexdigest(),"sources":[],"unparsed":[],
+            "records":[{"title":"Café","field":"Fixture","section":"Culture","accepted":["culture"],"revision":99}]
+        }).encode()))
+        with (patch("knowledge_atlas.pack_evaluate.add_topic_baseline",wraps=add_topic_baseline) as baseline,
+              patch("knowledge_atlas.pack_evaluate.audit_sample",wraps=audit_sample) as sample):
+            result=evaluate(self.corpus,self.out,self.work,reference,self.work/"results",crosswalk,read_cache=cache)
+            self.assertEqual(result["n"],1)
+            self.assertTrue(all(p.is_relative_to(cache) for p,_ in baseline.call_args.args[1]))
+            self.assertTrue(all(p.is_relative_to(cache) for p,_ in sample.call_args.args[0]))
+        changed = [(p,{**entry,"navigation_exact_set_verified":False}) for p,entry in parts]
+        ignored,_,_ = verified_inputs(changed,receipts,cache,0,log=lambda _:None)
+        self.assertEqual([p for p,_ in ignored],[p for p,_ in parts])
+
+    def test_source_cache_preserves_the_reserve_during_a_copy(self):
+        from knowledge_atlas.pack_cache import read_original
+        self.work.mkdir()
+        source=self.work/"original.sqlite"
+        source.write_bytes(b"abcdefghijk")
+        target=self.work/"ssd"
+        target.mkdir()
+        room=[SimpleNamespace(free=n) for n in (1000,1000,0)]
+        with (patch("knowledge_atlas.pack_cache.CHUNK",4),
+              patch("knowledge_atlas.pack_cache.shutil.disk_usage",side_effect=room)):
+            digest,read=read_original(source,target,100,None,source.stat().st_size)
+        self.assertEqual(read,source)
+        self.assertEqual(digest,hashlib.sha256(source.read_bytes()).hexdigest())
+        self.assertEqual(list(target.iterdir()),[])
+
     def test_placement_is_repeatable_and_inside_holes(self):
         mask = square("culture", 10)
         mask["geometry"]["coordinates"].append([[11,-1],[11,1],[13,1],[13,-1],[11,-1]])
@@ -228,6 +304,10 @@ class PackTests(unittest.TestCase):
         records = [row for _,block in read_blocks(base,"families",{weaving["bucket"]:2}) for row in block]
         self.assertEqual(records,[[2,"Café",102,"Alias",11,"Weaving"],[4,"𐐀 word",104,"Chain",11,"Weaving"]])
         self.assertEqual(manifest["coverage"]["familyLinks"],{"verified":True,"postings":4,"families":3})
+        with closing(readonly(self.work/manifest["version"]/"family-postings.sqlite")) as stage:
+            self.assertEqual(stage.execute("SELECT wr FROM pragma_table_list WHERE name='posts'").fetchone()[0],1)
+            long_query="SELECT bucket,key,id,title,rev,matched,member FROM posts ORDER BY bucket,key,title,id"
+            self.assertEqual([step[-1] for step in stage.execute("EXPLAIN QUERY PLAN "+long_query)],["SCAN posts"])
         for page_id, title, rev, literal, _, _ in records:
             card = next(r for _, block in read_blocks(base,"cards",manifest["buckets"]["cards"])
                         for r in block if r["id"]==page_id)

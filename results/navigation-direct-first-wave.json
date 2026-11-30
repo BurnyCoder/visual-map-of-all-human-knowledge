@@ -1,0 +1,50 @@
+{
+  "scope": "Exploratory operational timing on the first four coordinator-acknowledged SQL partitions. Times are rounded event timestamps from one direct verifier process and include other I/O and cache effects. They do not isolate query execution or estimate a controlled causal effect.",
+  "all_caches_checked_utc": "2026-11-30T15:37:31+00:00",
+  "cache_count": 66,
+  "cache_ledger_sha256": "ae1d5edc8ff906ca82a1b3be1c6a78c6ee661fbc4719e4c1ccb882f8bf13c74f",
+  "source_log": "logs/corpus-navigation-exact.jsonl",
+  "source_proofs": "derived/corpus/navigation-exact/part-*.json",
+  "parts": [
+    {
+      "part": "part-067100833.sqlite",
+      "at": "2026-11-30T15:41:58+00:00",
+      "elapsed_from_previous_event_seconds": 267.0,
+      "staged_flagged_rows": 14153,
+      "expected": 14854,
+      "emitted": 14854,
+      "pair_digest": "77ac13c9affd2eafe857f603ee327e42d7902f4afa93e853b0087c5eab18759c",
+      "source_evidence": "verified_census_rows"
+    },
+    {
+      "part": "part-071248854.sqlite",
+      "at": "2026-11-30T15:42:16+00:00",
+      "elapsed_from_previous_event_seconds": 18.0,
+      "staged_flagged_rows": 13060,
+      "expected": 13669,
+      "emitted": 13669,
+      "pair_digest": "f00280199a2820e3d6c8fe3978fda58ff031eabd5887375478ad0f1fa7ad9720",
+      "source_evidence": "verified_census_rows"
+    },
+    {
+      "part": "part-075691485.sqlite",
+      "at": "2026-11-30T15:42:21+00:00",
+      "elapsed_from_previous_event_seconds": 5.0,
+      "staged_flagged_rows": 11403,
+      "expected": 12063,
+      "emitted": 12063,
+      "pair_digest": "4e76ea323cb003b1b1b3325e45cd5b06bc55918b8ba207c04df7d72af679531c",
+      "source_evidence": "verified_census_rows"
+    },
+    {
+      "part": "part-080168734.sqlite",
+      "at": "2026-11-30T15:42:26+00:00",
+      "elapsed_from_previous_event_seconds": 5.0,
+      "staged_flagged_rows": 11845,
+      "expected": 12988,
+      "emitted": 12988,
+      "pair_digest": "a5870bbfac55b3cd6cb629ec37478747e22db9255deeae42b4de3830ee936389",
+      "source_evidence": "verified_census_rows"
+    }
+  ]
+}
