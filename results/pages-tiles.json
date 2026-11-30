@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-11-30T10:19:27.245Z",
+  "checkedAt": "2026-11-30T15:57:24.493Z",
   "target": "https://burnycoder.github.io/visual-map-of-all-human-knowledge/",
   "cases": [
     {
@@ -9,8 +9,18 @@
       "rev": 1346590391,
       "title": "Twill",
       "worker": "maplibre-gl-worker-BfbughZS.js",
-      "tileRangeResponses": 10,
+      "tileRangeResponses": 16,
+      "zoomSteps": 1,
       "citation": "https://en.wikipedia.org/w/index.php?oldid=1346590391",
+      "overlap": {
+        "ids": [
+          7931,
+          47429
+        ],
+        "top": 7931,
+        "selected": 47429,
+        "title": "Atlas"
+      },
       "status": "pass"
     },
     {
@@ -20,8 +30,18 @@
       "rev": 1346590391,
       "title": "Twill",
       "worker": "maplibre-gl-worker-BfbughZS.js",
-      "tileRangeResponses": 10,
+      "tileRangeResponses": 5,
+      "zoomSteps": 1,
       "citation": "https://en.wikipedia.org/w/index.php?oldid=1346590391",
+      "overlap": {
+        "ids": [
+          7931,
+          47429
+        ],
+        "top": 7931,
+        "selected": 47429,
+        "title": "Atlas"
+      },
       "status": "pass"
     }
   ]
