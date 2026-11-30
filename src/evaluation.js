@@ -5,6 +5,19 @@ const repo='https://github.com/BurnyCoder/visual-map-of-all-human-knowledge';
 const percent=value=>Number(value).toLocaleString('en-US',{style:'percent',maximumFractionDigits:1});
 const gb=bytes=>(bytes/1e9).toLocaleString('en-US',{maximumFractionDigits:2})+' GB';
 const methods={combined:'Outlines, links and topics',topicOnly:'Wikimedia topics only',shuffled:'Shuffled territories'};
+const packStages={inputs:'Checking source files',catalog:'Placing articles and resolving redirect titles',
+  indexes:'Writing article cards and search indexes',tiles:'Drawing article map tiles',
+  audit:'Checking every article against the map, search and cards',families:'Indexing and checking links to topic families',
+  repair:'Rebuilding an incomplete local map file',ready:'Local map verified'};
+
+export function packingSection(record) {
+  const events=(record?.events??[]).filter(e=>Object.hasOwn(packStages,e.stage)&&Number.isFinite(Date.parse(e.at)));
+  if(!events.length)return '';
+  const last=events.at(-1);
+  const time=event=>`<time datetime="${esc(event.at)}">${esc(new Date(event.at).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'medium',timeZone:'UTC'}))} UTC</time>`;
+  return `<section><h2>Snapshot map build</h2><p><strong>${packStages[last.stage]}</strong> · ${time(last)}</p>
+    <details class="build-history"><summary>Stage history</summary><dl class="measure-pairs">${events.map(e=>`<dt>${packStages[e.stage]}</dt><dd>${time(e)}</dd>`).join('')}</dl></details></section>`;
+}
 
 function sourceProgress(info) {
   if(!info)return '<p>The next build checkpoint will report the source inventory.</p>';
@@ -48,6 +61,7 @@ export function mountEvaluation(host,url,publicURL) {
     const pub=sample.published;
     host.innerHTML=`<p class="list-meta">${sample.mode==='live'?'Live local build':'Published checkpoint'} · ${esc(at)} UTC</p>
       <section><h2>Article coverage</h2><p>${pub?`<b>${countLabel(pub.articles)}</b> articles verified on the public data host · ${pub.complete?'complete snapshot':'partial edition'}.`:'The public release has not yet been measured.'}</p>${sourceProgress(sample.corpus)}</section>
+      ${packingSection(sample.packing)}
       <section><h2>Placement agreement</h2>${comparison(sample.evaluation,field)}${source(repo+'/blob/main/reports/preregistration.md','Preregistered analysis')} · ${source(repo+'/blob/157dae7/reports/preregistration-disambiguation.md','Disambiguation rule')}</section>
       <section><h2>Reader checks</h2><dl class="measure-pairs">${Object.entries(sample.checks).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${countLabel(v.passed)} / ${countLabel(v.tested)} passed</dd>`).join('')}</dl>
       ${source(repo+'/tree/main/results','Measurements and test cases')}</section>`;

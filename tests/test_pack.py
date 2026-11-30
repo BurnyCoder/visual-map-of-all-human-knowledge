@@ -85,6 +85,12 @@ class PackTests(unittest.TestCase):
 
     def test_range_packs_tiles_and_audit_agree(self):
         manifest = build_release(self.corpus, self.territories, self.out, self.work, max_zoom=5)
+        progress = json.loads((self.work / 'build-progress.json').read_bytes())
+        self.assertFalse(progress['sourceComplete'])
+        self.assertEqual(progress['version'],manifest['version'])
+        self.assertEqual([event['stage'] for event in progress['events']],
+                         ['inputs','catalog','indexes','tiles','audit','families','ready'])
+        self.assertTrue(all(event['at'] for event in progress['events']))
         self.assertFalse(manifest["complete"])
         self.assertEqual(manifest["counts"]["articles"], 3)
         self.assertEqual(manifest["counts"]["aliasesResolved"], 2)
