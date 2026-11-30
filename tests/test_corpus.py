@@ -23,6 +23,10 @@ class CorpusTests(unittest.TestCase):
         self.assertEqual(sections, ["Geometrical optics"])
         self.assertEqual(links, ["Light", "Lens (optics)"])
 
+    def test_repeated_sections_survive_for_mediawiki_anchor_suffixes(self):
+        _, sections, _ = content.wiki_fields("An overview is available.\n== History ==\n== Geography ==\n=== History ===")
+        self.assertEqual(sections, ["History", "Geography", "History"])
+
     def test_operational_topics_keep_safe_identity_and_citation(self):
         lead, sections, links = content.display_fields("Improvised explosive device", "A device.", ["Construction"], ["Example"], [])
         self.assertIn("reference", lead.lower())

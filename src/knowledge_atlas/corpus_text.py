@@ -105,7 +105,7 @@ def wiki_fields(raw: str) -> tuple[str, list[str], list[str]]:
     # Section titles can be late in an article. Prose links are deliberately bounded
     # and ignore reference lists, which often associate unrelated sources and topics.
     content = TRAILING.split(raw, maxsplit=1)[0]
-    headings = [plain(m[2]) for m in HEADING.finditer(content) if "{{" not in m[2]][:24]
+    headings = [plain(m[2]) for m in HEADING.finditer(content) if "{{" not in m[2]]
     excerpt = clear_markup(content[:24576])
     lead = HEADING.split(excerpt, maxsplit=1)[0]
     paragraphs = (line.strip() for line in lead.splitlines())
@@ -117,7 +117,8 @@ def wiki_fields(raw: str) -> tuple[str, list[str], list[str]]:
         if len(phrase) >= 12:
             answer = clip(phrase)
             break
-    return answer, list(dict.fromkeys(h for h in headings if h)), unique_titles(excerpt, 24)
+    # MediaWiki disambiguates repeated section fragments with numeric suffixes.
+    return answer, [heading for heading in headings if heading], unique_titles(excerpt, 24)
 
 
 def display_fields(title: str, lead: str, sections: list[str], links: list[str], context: list[str]) -> tuple[str, list[str], list[str]]:
