@@ -2,6 +2,10 @@
 docs/vital-crosswalk.json text eol=lf
 src/knowledge_atlas/*.py text eol=lf
 results/source-manifest.json -text diff
+results/corpus-manifest.json -text diff
 results/xml-census.json -text diff
 results/navigation-exact-manifest.json -text diff
+results/qualitative-sample.json -text diff
+results/qualitative-assessments.json -text diff
+results/qualitative-review.json -text diff
 *.pdf binary
