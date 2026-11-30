@@ -58,6 +58,14 @@ class PackTests(unittest.TestCase):
             {"complete": False, "snapshot": "2026-11-01", "parts": parts}))
         self.out = root / "release"
         self.work = root / "build"
+        self.catalog = root/"editorial.json"
+        textile = ["subjects","culture","Textile arts"]
+        science = ["routes","stem","Materials"]
+        self.catalog.write_text(json.dumps({
+            "subjects":{"culture":{"fields":{"Textile arts":{"Weaving":["Weaving"],"Fiber crafts":["Café"]}}}},
+            "routes":{"stem":{"fields":{"Materials":{"Cloth":["Weaving"]}}}},
+            "articles":[{"id":2,"rev":102,"title":"Café","paths":[[*textile,"Fiber crafts","culture"]]},
+                        {"id":11,"rev":111,"title":"Weaving","paths":[[*textile,"Weaving","culture"],[*science,"Cloth","culture"]]}]}))
 
     def test_range_packs_tiles_and_audit_agree(self):
         manifest = build_release(self.corpus, self.territories, self.out, self.work, max_zoom=5)
@@ -127,6 +135,35 @@ class PackTests(unittest.TestCase):
         for lon, lat in first:
             self.assertFalse(11 < lon < 13 and -1 < lat < 1)
 
+    def test_family_postings_retain_only_literal_evidence_and_cross_family_pages(self):
+        with closing(sqlite3.connect(self.corpus/"part-0.sqlite")) as db, db:
+            db.executemany("UPDATE articles SET links=? WHERE id=?",[
+                (json.dumps(["Alias","Weaving"]),2),(json.dumps(["Chain","Alias"]),4)])
+        with closing(sqlite3.connect(self.corpus/"part-1.sqlite")) as db, db:
+            db.execute("UPDATE articles SET links=? WHERE id=11",(json.dumps(["Alias"]),))
+        manifest = build_release(self.corpus,self.territories,self.out,self.work,catalog=self.catalog,max_zoom=5)
+        paths = {tuple(item["path"]):item for item in manifest["linkedFamilies"]}
+        weaving = paths[("subject","culture","Textile arts","Weaving")]
+        self.assertEqual(weaving["count"],2)
+        self.assertEqual(paths[("subject","culture","Textile arts","Fiber crafts")]["count"],0)
+        self.assertEqual(paths[("route","stem","Materials","Cloth")]["count"],2)
+        base = self.out/manifest["dataRoot"]
+        records = [row for _,block in read_blocks(base,"families",{weaving["bucket"]:2}) for row in block]
+        self.assertEqual(records,[[2,"Café",102,"Alias",11,"Weaving"],[4,"𐐀 word",104,"Chain",11,"Weaving"]])
+        self.assertEqual(manifest["coverage"]["familyLinks"],{"verified":True,"postings":4,"families":3})
+        for page_id, title, rev, literal, _, _ in records:
+            card = next(r for _, block in read_blocks(base,"cards",manifest["buckets"]["cards"])
+                        for r in block if r["id"]==page_id)
+            self.assertEqual((card["rev"],card["title"]),(rev,title))
+            self.assertIn(literal,card["links"])
+        # A broken supplementary pack must repair from the source-derived staging table.
+        file = base/"packs"/"families-0000.bin"
+        before = file.read_bytes()
+        file.write_bytes(before[:5])
+        rebuilt = build_release(self.corpus,self.territories,self.out,self.work,catalog=self.catalog,max_zoom=5)
+        self.assertEqual(rebuilt["coverage"]["familyLinks"],manifest["coverage"]["familyLinks"])
+        self.assertEqual(file.read_bytes(),before)
+
     def test_normalization(self):
         self.assertEqual(normalized_key("  Crème__BRÛLÉE "), "creme brulee")
         self.assertEqual(normalized_key("𐐀 script"), "𐐨 script")
@@ -162,12 +199,13 @@ class PackTests(unittest.TestCase):
         with closing(sqlite3.connect(self.corpus/"part-0.sqlite")) as db, db:
             db.execute("INSERT INTO articles VALUES(3,103,'Cafe','Introduction','[]','[]','[]','culture','Fixture')")
             db.execute("INSERT INTO articles VALUES(7,107,'CAFE','Introduction','[]','[]','[]','culture','Fixture')")
+            db.execute("UPDATE articles SET links=? WHERE id=7",(json.dumps(["Alias"]),))
         source = self.corpus/"corpus-manifest.json"
         input_manifest = json.loads(source.read_bytes())
         digest=hashlib.sha256(b"2\n3\n4\n7\n").hexdigest()
         input_manifest["parts"][0].update(articles=4,sql_id_sha256=digest,source_id_sha256=digest)
         source.write_text(json.dumps(input_manifest))
-        build_release(self.corpus, self.territories, self.out, self.work, max_zoom=5)
+        build_release(self.corpus, self.territories, self.out, self.work, max_zoom=5,catalog=self.catalog)
         client = (Path(__file__).resolve().parents[1]/"public"/"atlas-data.js").as_uri()
         script = """
             import assert from 'node:assert/strict';
@@ -195,6 +233,11 @@ class PackTests(unittest.TestCase):
             assert.equal(await atlas.article(7000),null);
             assert.equal((await atlas.browse('culture')).total,4);
             assert.equal((await atlas.browse('culture',{page:999})).items.length,0);
+            const entry=atlas.manifest.linkedFamilies.find(f=>f.path[3]==='Weaving');
+            assert.equal((await atlas.family(entry.bucket)).total,1);
+            assert.deepEqual((await atlas.family(entry.bucket)).items[0],{
+              id:7,title:'CAFE',rev:107,matched:'Alias',memberId:11,member:'Weaving'});
+            assert.equal((await atlas.family('unknown')).items.length,0);
             assert.ok(ranged>=4);
         """
         with server(self.out,0) as httpd:

@@ -5,6 +5,7 @@ import './style.css';
 import {AtlasMap} from './map.js';
 import {mountEvaluation} from './evaluation.js';
 import {sectionPane} from './sections.js';
+import {familyMembers,showFamilyLinks} from './families.js';
 import {articleLink,articlePane,evidencePane} from './reader.js';
 import {LESSONS,mountLesson} from './lessons/index.js';
 import {compassRose,countLabel,esc,icon,pathTo,source,wiki} from './ui.js';
@@ -30,7 +31,7 @@ function shell() {
     <main id="content" class="workspace" tabindex="-1"><aside id="guide" aria-label="Field guide"></aside>
     <section class="canvas-area" aria-label="Knowledge atlas"><div id="map-area"><svg id="map-art" role="group" aria-label="Interactive knowledge map. Use arrow keys to pan and plus or minus to zoom." tabindex="0"></svg><div id="bulk-map" aria-hidden="true"></div></div>
     <div class="map-tools-top"><div class="map-location"><button data-act="mobile-guide" class="mobile-guide" aria-label="Open field guide">${icon('panel',16)}</button><button data-act="home" title="Return to world view">${icon('globe',15)}<span>World atlas</span></button><span id="location-detail"></span></div><button class="layer-button" data-act="layers" aria-expanded="false">${icon('layers',16)} <span>Layers</span></button></div>
-    <div id="layer-menu" hidden></div><div class="north-rose" aria-hidden="true"><span>N</span>${compassRose(64)}</div>
+    <div id="layer-menu" hidden></div><div id="tile-status" role="status" hidden>Article tiles could not load. <button data-act="retry-tiles">Retry tiles</button> <a href="#/outline">Open outline</a></div><div class="north-rose" aria-hidden="true"><span>N</span>${compassRose(64)}</div>
     <div class="map-tools-bottom"><div class="cartouche"><span class="map-edition">WIKIPEDIA EDITION</span><span class="edition-date">November 2026</span></div><div class="map-key"><span><i class="key-territory"></i>Territory</span><span><i class="key-place"></i>Article</span><span><i class="key-line"></i>Connection</span></div><div class="zoom-tools">${hintBtn('Zoom in','zoom-in','plus')}${hintBtn('Zoom out','zoom-out','minus')}<i></i>${hintBtn('Fit world map','fit','fit')}</div></div>
     <div id="reader" class="reader" hidden></div><div id="page" class="page-view" hidden></div>
     </section></main>
@@ -77,6 +78,7 @@ function branchView(kind,key,field,family) {
   $('#guide').innerHTML=`${returnToMap}<div class="branch-top"><a class="mini-link" href="${prev.length===1?'#/':pathTo(...prev)}">${icon('back',15)} ${esc(family?field:field?name:'Field guide')}</a><span class="route-symbol" style="--tone:${isRoute?esc(item.color):p.ink}">${icon(isRoute?item.icon:'globe',23)}</span><div class="eyebrow">${esc(family?'TOPIC FAMILY':field?'FIELD':isRoute?'SPECIALIST ROUTE':'TERRITORY')}</div><h1>${esc(title)}</h1>${!field?`<p>${esc(item.intro)}</p>${extra}`:''}</div>
     <div class="branch-scroll"><div class="section-label">${caption}</div><div class="branch-rows">${list}</div>
     ${lessons.length?`<div class="section-label">Interactive lessons</div>${lessons.map(l=>link(['lesson',l.id],l.title,'',icon('lesson',16),'compact')).join('')}`:''}
+    ${family?`<a class="browse-all" href="${pathTo('linked',...path,1)}">${icon('link',15)} Articles linking to this family ${icon('arrow',14)}</a>`:''}
     ${!isRoute&&!field?`<a class="browse-all" href="${pathTo('browse',key,1)}">${icon('list',15)} Browse indexed articles ${icon('arrow',14)}</a>`:''}</div>`;
   state.lastBranch=path;
   history.replaceState({...history.state,atlasBranch:path},'');
@@ -185,7 +187,7 @@ async function render(){
   if(kind!=='article'&&kind!=='connection')state.lastBranch=null;
   dismissReader();$('#page').hidden=true;$('#page').replaceChildren();
   $('#layer-menu').hidden=true;state.layerOpen=false;$('.layer-button').setAttribute('aria-expanded','false');
-  const tab=kind==='lesson'||kind==='lessons'?'lessons':kind==='outline'||kind==='browse'?'outline':'map';
+  const tab=kind==='lesson'||kind==='lessons'?'lessons':['outline','browse','linked'].includes(kind)?'outline':'map';
   document.querySelectorAll('[data-nav]').forEach(el=>{if(el.dataset.nav===tab)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});
   document.title='Knowledge Atlas · '+(tab==='map'?'The world map':tab);
   guideHome();locationText();showGuide(false);
@@ -207,6 +209,13 @@ async function render(){
   }
   if(kind==='outline'){outlinePage();return;}
   if(kind==='browse'){await browsePage(key,field,epoch);return;}
+  if(kind==='linked'){
+    const branch=parts.slice(1,5);
+    if(!familyMembers(state.data,branch)){notFound();return;}
+    page(listingHeader('TOPIC FAMILY',branch[3]+' in other articles','These articles link to a member of the topic family. Each row names a link retained from its cited Wikipedia revision.')+'<div id="linked-index">Reading article links…</div>');
+    await showFamilyLinks($('#linked-index'),state.data,branch,parts[5],state.bulkReady);
+    return;
+  }
   if(kind==='lessons'){lessonsPage();return;}
   if(kind==='evaluation'){
     page(listingHeader('RESEARCH RECORD','Coverage & evaluation','Follow the Wikipedia inventory, public release checks, and held-out placement comparison.')+'<div class="evaluation-view" id="evaluation-data">Reading build measurements…</div>');
@@ -315,6 +324,7 @@ function actions(){
     if(act==='close-dialog'){closeDialog();return;}
     if(act==='close-reader'){const last=history.state?.atlasBranch??state.lastBranch;last?go(...last):go();return;}
     if(act==='retry-page'){if(!state.api)state.bulkReady=connectBulk();render();}
+    if(act==='retry-tiles'){if(state.api)attachBulkMap(state.api);else state.bulkReady=connectBulk();}
   });
   document.addEventListener('change',e=>{const k=e.target.dataset.layer;if(k){state.map[k]=e.target.checked;state.map.draw();}});
   document.addEventListener('keydown',e=>{
@@ -325,6 +335,10 @@ function actions(){
   $('#dialog').addEventListener('close',()=>{state.searchEpoch++;state.returnFocus?.focus?.();});
   window.addEventListener('hashchange',render);
 }
+function attachBulkMap(api){
+  $('#tile-status').hidden=true;
+  state.map.connectBulk(api,()=>{$('#tile-status').hidden=false;},()=>{$('#tile-status').hidden=true;});
+}
 async function connectBulk(){
   const f=state.data.release;if(!f.url)return null;
   try{
@@ -332,8 +346,8 @@ async function connectBulk(){
     const mod=await import(/* @vite-ignore */ local('atlas-data.js').href);
     const api=await mod.openAtlas(f.url);state.api=api;state.apiError=false;
     $('#available').textContent=countLabel(api.manifest.counts.articles)+' articles · '+(api.manifest.complete?'full edition':'preview');
-    state.map.connectBulk(api,()=>{state.apiError=true;});return api;
-  }catch{state.apiError=true;return null;}
+    attachBulkMap(api);return api;
+  }catch{state.apiError=true;$('#tile-status').hidden=false;return null;}
 }
 async function start(){
   shell();

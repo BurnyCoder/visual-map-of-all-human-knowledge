@@ -58,6 +58,9 @@ try{
       if(width>500)await page.screenshot({path:resolve(evidence,'atlas-textiles.png')});
       await page.locator('text.branch-label').filter({hasText:'Weaving'}).click();
       await page.locator('#guide').getByRole('link',{name:'Twill',exact:true}).waitFor();
+      await page.locator('#guide').getByRole('link',{name:'Articles linking to this family'}).click();
+      await page.locator('#linked-index .reverse-link').first().waitFor();
+      assert.match(await page.locator('#linked-index .reverse-link a[href*="oldid="]').first().getAttribute('href'),/oldid=\d+/);
     },width);
     await check('Find an article and inspect a sourced cross-field connection',async()=>{
       await root();await page.locator('[data-act="search"]').click();

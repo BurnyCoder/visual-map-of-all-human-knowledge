@@ -92,8 +92,9 @@ def release(args):
     if not manifest["coverage"]["artifactPass"]:
         raise ValueError("The local artifact inventory did not pass")
     full=bool(manifest["complete"])
-    if not full and not args.audit_commit:
-        raise ValueError("Publish a complete audited snapshot with this command; --audit-commit can verify an existing preview")
+    edition="snapshot" if full else args.edition
+    if not full and edition=="snapshot":
+        raise ValueError("The local manifest requires an editorial or partial edition label")
     base=args.release/"versions"/version
     root=f"https://huggingface.co/datasets/{args.dataset}"
     commit=args.audit_commit
@@ -112,7 +113,7 @@ def release(args):
     write_json(args.receipt,receipt)
     print(f"{now()} Verified {len(files)} public files ({receipt['totalBytes']:,} bytes) at {commit}",flush=True)
     if not args.audit_commit:
-        new_pointer={"snapshot":manifest["snapshot"],"url":url,"state":"snapshot","dataset":root}
+        new_pointer={"snapshot":manifest["snapshot"],"url":url,"state":edition,"dataset":root}
         temporary=args.release/"reader-next.json"
         write_json(temporary,new_pointer)
         # Probe through the same JS API that serves the reader before changing the website pointer.
@@ -125,6 +126,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--release",type=Path,default=DEFAULT_ROOT/"release")
     parser.add_argument("--dataset",default=DATASET)
+    parser.add_argument("--edition",choices=("editorial","partial","snapshot"),default="partial",help="Label an incomplete release by its observed population")
     parser.add_argument("--receipt",type=Path,default=REPOSITORY/"results/hub-files.json")
     parser.add_argument("--audit-commit",help="Verify an existing published package without changing any remote files")
     release(parser.parse_args())

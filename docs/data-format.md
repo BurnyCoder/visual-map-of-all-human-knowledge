@@ -10,6 +10,8 @@ const atlas = await openAtlas("https://example.org/path/to/release/");
 const choices = await atlas.search("weav", {limit: 10});
 const card = await atlas.article(choices[0].id);
 const firstPage = await atlas.browse("culture", {page: 0});
+const weave = atlas.manifest.linkedFamilies?.find(f => f.path.join("/") === "subject/culture/Textile arts/Weaving");
+if (weave) console.log(await atlas.family(weave.bucket, {page: 0}));
 const tileURL = atlas.url(atlas.manifest.tiles);
 ```
 
@@ -25,7 +27,10 @@ Full-corpus cards expose `alternateDomains`, an array of `{domain,basis,label,so
 - `index/{kind}/{bucket}.json` gives the total and a sorted list of block descriptors. Each descriptor is `[firstKey,lastKey,packNumber,startByte,byteCount,recordCount]`.
 - Read the inclusive range `startByte..startByte+byteCount-1` from `packs/{kind}-{packNumber padded to four digits}.bin`, then decompress that one gzip member. The payload is a UTF-8 JSON array. Cards are partitioned by `floor(id / 1048576)`, search by the two-digit hex value of a normalized key's first UTF-8 byte, and browse by domain name. [HTTP byte ranges](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Range_requests)
 - A canonical search record is `[normalizedTitle, displayTitle, id, null, domain]`. An alias uses the canonical title as its fourth field. Browse records are `[title,id]`. Unresolved redirect chains, missing targets, and cycles are counted in the manifest.
+- `linkedFamilies` gives one `{path,bucket,count}` entry for every authored topic family. The path is `["subject"|"route",key,field,family]`. A family posting is `[id,title,rev,matched,memberId,member]`. The first three values identify the linking article. The fourth is its exact retained outgoing link, and the last two identify the canonical landmark that it names or reaches through a snapshot redirect. `api.family(bucket,{page,signal})` returns ordinary named fields in `{items,page,pages,total}`. Older releases return an empty listing.
 - A host for bulk files must serve cross-origin HTTP 206 single-range requests. The default block target is 256 KiB before gzip, with a one-record exception for large source articles. Adjacent blocks share packs up to 32 MiB. Local preview packs smaller than 4 MiB can also be read from basic servers returning HTTP 200.
+
+Listings run alphabetically by the linking article. Each eligible source article appears once per family. If several retained links point to family members, the first source link supplies the evidence. The family's own members remain in its authored landmark list. Members of a different family can appear through a literal cross-field link. The relationship establishes that the source revision links to this member. The pipeline examines the bounded outgoing links kept on each public card and therefore covers a subset of Wikipedia's complete backlinks. The supplemental index uses a disk-backed sorting table and compares every decoded posting, including its revision and literal evidence, with the source-derived row before publication. `coverage.familyLinks` records the verified posting and family counts. [MediaWiki links](https://www.mediawiki.org/wiki/Help:Links) · [What links here](https://www.mediawiki.org/wiki/Help:What_links_here)
 
 ## Rebuild and verify
 

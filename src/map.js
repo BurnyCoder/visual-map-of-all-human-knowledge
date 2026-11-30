@@ -3,6 +3,8 @@
 // https://d3js.org/d3-zoom · https://docs.protomaps.com/pmtiles/maplibre
 import {select} from 'd3-selection';
 import {zoom, zoomIdentity} from 'd3-zoom';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import {esc} from './ui.js';
 import {buildLandmarks,visibleLandmarks} from './landmarks.js';
 
@@ -63,7 +65,7 @@ export class AtlasMap {
       if(hit?.dataset.branch){navigate(...JSON.parse(hit.dataset.branch));return;}
       if(hit?.dataset.article){navigate('article',hit.dataset.article);return;}
       if(hit?.dataset.connection){navigate('connection',hit.dataset.connection);return;}
-      if(this.gl?.isStyleLoaded()&&this.transform.k>7){
+      if(this.gl&&this.showPoints&&this.gl.getZoom()>=3){
         const rect=this.svg.getBoundingClientRect();
         const xy=[e.clientX-rect.left,e.clientY-rect.top];
         const hits=this.gl.queryRenderedFeatures([[xy[0]-7,xy[1]-7],[xy[0]+7,xy[1]+7]],{layers:['bulk-articles']});
@@ -174,14 +176,21 @@ export class AtlasMap {
     }
     this.onPosition?.(ratio);
   }
-  async connectBulk(api,onError) {
+  async connectBulk(api,onError,onReady) {
     this.bulk=api;
+    const generation=(this.mapGeneration??0)+1;this.mapGeneration=generation;
+    if(this.tileMap){this.gl=null;this.tileMap.remove();this.tileMap=null;}
     try {
-      const [{default:maplibre},{Protocol}]=await Promise.all([import('maplibre-gl'),import('pmtiles')]);
-      const protocol=new Protocol();maplibre.addProtocol('pmtiles',protocol.tile);
+      const [{Map:MapLibreMap,addProtocol,setWorkerUrl},{Protocol}]=await Promise.all([import('maplibre-gl'),import('pmtiles')]);
+      if(this.mapGeneration!==generation)return;
+      // v6 ships an ESM worker whose shared module must also be bundled for Pages.
+      // https://maplibre.org/maplibre-gl-js/docs/#installation
+      setWorkerUrl(workerUrl);
+      const protocol=new Protocol();addProtocol('pmtiles',protocol.tile);
       const url='pmtiles://'+api.url(api.manifest.tiles);
-      const gl=new maplibre.Map({container:this.host.querySelector('#bulk-map'),style:{version:8,sources:{knowledge:{type:'vector',url}},layers:[{id:'bulk-articles',type:'circle',source:'knowledge','source-layer':'articles',minzoom:3,paint:{'circle-color':'#285646','circle-radius':['interpolate',['linear'],['zoom'],3,1,9,3,14,4],'circle-opacity':.78}}]},attributionControl:false,interactive:false,canvasContextAttributes:{antialias:false,alpha:true},renderWorldCopies:false,center:[0,0],zoom:1});
-      gl.on('load',()=>{this.gl=gl;this.draw();});
+      const gl=new MapLibreMap({container:this.host.querySelector('#bulk-map'),style:{version:8,sources:{knowledge:{type:'vector',url}},layers:[{id:'bulk-articles',type:'circle',source:'knowledge','source-layer':'articles',minzoom:3,paint:{'circle-color':'#285646','circle-radius':['interpolate',['linear'],['zoom'],3,1,9,3,14,4],'circle-opacity':.78}}]},attributionControl:false,interactive:false,canvasContextAttributes:{antialias:false,alpha:true},renderWorldCopies:false,center:[0,0],zoom:1});
+      this.tileMap=gl;
+      gl.on('load',()=>{if(this.tileMap===gl){this.gl=gl;this.draw();onReady?.();}});
       gl.on('idle',()=>{
         if(this.gl!==gl||!this.showLabels||!this.showPoints||this.transform.k/this.base<=7)return;
         // Ordinary articles receive readable labels at close zoom even on hosts without a glyph service.
@@ -197,7 +206,7 @@ export class AtlasMap {
         const signature=candidates.map(a=>a.id+'@'+a.xy.join(',')).join('/');
         if(signature!==this.bulkSignature){this.bulkSignature=signature;this.bulkLabels=candidates;this.draw();}
       });
-      gl.on('error',e=>onError?.(e.error));
+      gl.on('error',e=>{if(this.tileMap===gl&&e.error?.name!=='AbortError')onError?.(e.error);});
     } catch(error){onError?.(error);}
   }
 }
