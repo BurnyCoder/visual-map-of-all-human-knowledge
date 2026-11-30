@@ -22,7 +22,7 @@ import time
 
 if __package__ in (None,""):
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from knowledge_atlas.corpus import part_name, part_number, result_dir, stage_dir
+from knowledge_atlas.corpus import part_name, part_number, result_dir, stage_dir, source_provenance
 from knowledge_atlas.corpus_fetch import DEFAULT_ROOT, atomic_json, now
 
 
@@ -102,7 +102,8 @@ def certify(root: Path) -> bool:
     parts=[json.loads((result_dir(root)/p["file"]).with_suffix(".json").read_text()) for p in doc["parts"]]
     if not all(p.get("publisher_navigation_checked") for p in parts):
         return False
-    doc.update(publisher_navigation_checked=True,parts=parts)
+    source_provenance(root)
+    doc.update(publisher_navigation_checked=True,parts=parts,source_provenance="source-manifest.json")
     atomic_json(manifest,doc)
     return True
 

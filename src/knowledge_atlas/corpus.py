@@ -284,6 +284,10 @@ def finish_part(number: int, root_name: str, anchors: dict, cirrus_names: list[s
         raise ValueError(f"Inventory discrepancy in {target.name}: {count} rows, {aliases} redirects, digest {audit}")
     os.replace(partial, target)
     result = dict(file=target.name, **source, sql_id_sha256=audit, source_audit_pass=accepted, revision_matched=matched, rendered_leads=rendered, missing_leads=missing, disambiguations=disambs, uncertain=uncertain)
+    applied=stage_dir(root)/"navigation"/"applied.json"
+    if applied.is_file():
+        checked=set(json.loads(applied.read_text()))
+        result["publisher_navigation_checked"]=all(f"{name}/{number}" in checked for name in cirrus_names)
     atomic_json(stamp, result)
     return result
 
@@ -318,6 +322,23 @@ def status(root: Path) -> dict:
                 files=len(entries), verified_files=files_done, staged_xml=len(xml), staged_cirrus=len(cirrus),
                 source_canonical_ids=sum(json.loads(p.read_text())["articles"] for p in xml),
                 published_partitions=len(release.get("parts", [])), published_articles=release.get("articles", 0), complete=release.get("complete", False))
+
+
+def source_provenance(root: Path) -> Path:
+    """Combine the official XML hashes and the observed search-shard hashes for replay."""
+    inventory=json.loads((root/"sources.json").read_text(encoding="utf-8"))
+    records=[]
+    for item in inventory["files"]:
+        path=root/"raw"/item["kind"]/item["name"]
+        proof=json.loads(path.with_suffix(path.suffix+".sha256.json").read_text(encoding="utf-8"))
+        if proof["bytes"]!=item["size"] or (item["sha256"] and proof["sha256"]!=item["sha256"]):
+            raise ValueError(f"Input checksum ledger differs from the source inventory: {item['name']}")
+        records.append(dict(kind=item["kind"],file=item["name"],url=item["url"],bytes=proof["bytes"],
+                            sha256=proof["sha256"],publisher_sha256=item["sha256"]))
+    path=result_dir(root)/"source-manifest.json"
+    atomic_json(path,dict(snapshot=SNAPSHOT,cutoff_utc=CUTOFF,
+                          xml_manifest=inventory["xml_manifest"],search_completion_marker=inventory["cirrus_marker"],inputs=records))
+    return path
 
 
 def orchestrate(root: Path, jobs: int, interval: float) -> None:
@@ -362,6 +383,7 @@ def orchestrate(root: Path, jobs: int, interval: float) -> None:
                 time.sleep(interval)
         from knowledge_atlas.corpus_navigation import run as check_navigation
         check_navigation(root,jobs,0,False)
+        source_provenance(root)
         outlines = []
         for num in ranges:
             with closing(sqlite3.connect(stage_dir(root) / "xml" / part_name(num))) as conn:
@@ -382,7 +404,7 @@ def orchestrate(root: Path, jobs: int, interval: float) -> None:
                 results.append(job.result())
                 results.sort(key=lambda p: p["number"])
                 complete = len(results) == len(ranges)
-                doc = dict(snapshot=SNAPSHOT, complete=complete, publisher_navigation_checked=True, parts=results, expected_parts=len(ranges), articles=sum(r["articles"] for r in results), redirects=sum(r["redirects"] for r in results), updated=now())
+                doc = dict(snapshot=SNAPSHOT, complete=complete, publisher_navigation_checked=all(p.get("publisher_navigation_checked") for p in results), source_provenance="source-manifest.json", parts=results, expected_parts=len(ranges), articles=sum(r["articles"] for r in results), redirects=sum(r["redirects"] for r in results), updated=now())
                 atomic_json(folder/"corpus-manifest.json", doc)
                 log(root, "published", partitions=len(results), complete=complete, articles=doc["articles"])
 

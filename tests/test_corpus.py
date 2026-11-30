@@ -16,6 +16,24 @@ from knowledge_atlas import corpus, corpus_classify as classify, corpus_text as 
 
 
 class CorpusTests(unittest.TestCase):
+    def test_source_provenance_distinguishes_publisher_from_local_hashes(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root=Path(scratch)
+            (root/"derived"/"corpus").mkdir(parents=True)
+            inventory=[]
+            for kind in ("xml","cirrus"):
+                directory=root/"raw"/kind
+                directory.mkdir(parents=True)
+                sha="a"*64
+                row=dict(kind=kind,name="input.bz2",url="https://example.invalid/input",size=42,sha256=sha if kind=="xml" else None)
+                inventory.append(row)
+                (directory/"input.bz2.sha256.json").write_text(json.dumps(dict(bytes=42,sha256=sha)))
+            (root/"sources.json").write_text(json.dumps(dict(files=inventory,xml_manifest="hashes",cirrus_marker="done")))
+            result=json.loads(corpus.source_provenance(root).read_text())
+            self.assertEqual(result["inputs"][0]["publisher_sha256"],"a"*64)
+            self.assertIsNone(result["inputs"][1]["publisher_sha256"])
+            self.assertEqual(result["inputs"][1]["sha256"],"a"*64)
+
     def test_raw_lead_ignores_templates_and_protects_links(self):
         raw = "{{Short description|test}}\n{{Infobox|a={{nested|1}}}}\n'''Optics''' is the study of [[light]]. It has many applications.\n== Geometrical optics ==\nSee [[lens (optics)|lens]].\n== References ==\n* [[Example source]]"
         lead, sections, links = content.wiki_fields(raw)
