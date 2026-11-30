@@ -242,9 +242,11 @@ function openDialog(which,query=''){
     c.insertAdjacentHTML('beforeend',`<h2>How to read the map</h2><p>Colors mark subject territories. Dots locate individual articles. Select a dotted connection to see the relationship and its source.</p><p>Scroll or pinch to zoom. Drag to pan. With the map focused, use the arrow keys, +, −, and Home. The outline offers a text route to every destination.</p><a class="primary" href="#/outline">Open the outline ${icon('arrow',15)}</a>`);
   }else {
     const manifest=state.api?.manifest,available=manifest?.counts?.articles??state.data.catalog.articles.length;
+    const content=manifest?.coverage?.content;
     c.insertAdjacentHTML('beforeend',`<h2>About the atlas</h2><p>A visual geography of the English Wikipedia edition dated November 1, 2026. The shapes and distances guide navigation. Open an article’s field notes for the evidence behind its placement.</p>
       <div class="coverage-count"><strong>${countLabel(available)}</strong><span>available articles · ${manifest?.complete?'verified snapshot':'partial edition'}</span></div>
       <p>The full edition counts each public, non-redirect article-namespace page once. Redirects act as alternative search titles. Edition status tracks the published inventory.</p>
+      ${content?`<p>${countLabel(content.introductions.excerpt)} cards open with a Wikipedia excerpt. ${countLabel(content.introductions.description)} use an atlas description and ${countLabel(content.introductions.reference)} give a brief reference note. Across the map, ${countLabel(content.cardsWithSections)} articles link to their Wikipedia sections.</p>`:''}
       <a class="primary" href="#/evaluation">View coverage and evaluation ${icon('arrow',15)}</a><div class="dialog-sources">${source(state.data.release.dataset,'Hugging Face dataset')}${source(repo,'Source code and research')}${source('https://en.wikipedia.org/wiki/Wikipedia:Contents/Outlines','Wikipedia subject outlines')}${source('https://creativecommons.org/licenses/by-sa/4.0/','Wikipedia text attribution and license')}</div>`);
   }
   if(!dialog.open)dialog.showModal();

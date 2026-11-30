@@ -12,6 +12,7 @@ from contextlib import closing
 from pathlib import Path
 
 from knowledge_atlas.pack import build_release, source_inventory
+from knowledge_atlas.corpus_text import REFERENCE_LEAD
 from knowledge_atlas.pack_audit import audit as audit_artifacts
 from knowledge_atlas.pack_catalog import readonly
 from knowledge_atlas.pack_geometry import TerritoryMap
@@ -111,6 +112,15 @@ class PackTests(unittest.TestCase):
         self.assertTrue(-2 < card["lat"] < 2)
         self.assertEqual(records("browse", "culture"), [["Café", 2], ["Weaving", 11]])
         self.assertEqual(build_release(self.corpus, self.territories, self.out, self.work, max_zoom=5), manifest)
+
+    def test_count_visible_introductions_and_sections_from_the_packed_cards(self):
+        with closing(sqlite3.connect(self.corpus/"part-0.sqlite")) as db, db:
+            db.execute("UPDATE articles SET lead=?,sections='[]',links='[]' WHERE id=2",(REFERENCE_LEAD,))
+            db.execute("UPDATE articles SET lead='' WHERE id=4")
+        manifest = build_release(self.corpus,self.territories,self.out,self.work,max_zoom=5)
+        self.assertEqual(manifest["coverage"]["content"], {
+            "introductions": {"excerpt":1,"description":1,"reference":1},
+            "cardsWithSections":2,"sectionLinks":2,"cardsWithRelatedTopics":2,"retainedArticleLinks":2})
 
     def test_source_mismatch_blocks_complete_flag(self):
         source = self.corpus / "corpus-manifest.json"

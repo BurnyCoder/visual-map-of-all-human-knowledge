@@ -280,6 +280,8 @@ class Evidence:
             counts = self.full["counts"]
             text += (f"\n\nThe title index resolves {pretty(counts['aliasesResolved'])} redirects. "
                      f"{pretty(counts['aliasesUnresolved'])} have no eligible destination in the snapshot.")
+            if self.full["coverage"].get("content"):
+                text += "\n\n" + self.source_quality()
         return text
 
     @property
@@ -393,6 +395,14 @@ class Evidence:
     def source_quality(self):
         if self.full and "revisionMatches" in self.full["counts"]:
             counts = self.full["counts"]
+            content = self.full["coverage"].get("content")
+            if content:
+                intro = content["introductions"]
+                return (f"The released cards contain {pretty(intro['excerpt'])} source excerpts, {pretty(intro['description'])} "
+                        f"atlas descriptions and {pretty(intro['reference'])} overview-only reference notes. "
+                        f"{pretty(content['cardsWithSections'])} cards provide {pretty(content['sectionLinks'])} section links. "
+                        f"{pretty(counts['revisionMatches'])} articles matched a search-export revision. "
+                        f"{pretty(counts['uncertainPlacements'])} have uncertain placement.")
             keys = [("revisionMatches","revision-matched enrichments"),("renderedIntroductions","rendered introductions"),
                     ("xmlIntroductions","XML introductions"),("missingSourceIntroductions","missing source introductions"),
                     ("fallbackIntroductions","fallback introductions"),("referenceOnlyIntroductions","overview-only reference notes"),("disambiguations","disambiguation pages"),

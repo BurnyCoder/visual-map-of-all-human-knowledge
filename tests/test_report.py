@@ -18,6 +18,8 @@ def test_complete_report_fits_with_field_intervals_and_case_readings(tmp_path, m
     for key in ("expected", "card", "search", "browse", "tile", "allFourDestinations"):
         evidence.full["coverage"][key] = large_count
     evidence.full["coverage"]["revisionPairs"] = {"verified": True}
+    evidence.full["coverage"]["content"] = dict(introductions=dict(excerpt=large_count, description=111, reference=222),
+                                                cardsWithSections=large_count, sectionLinks=large_count * 8)
     for key in ("revisionMatches", "renderedIntroductions", "xmlIntroductions", "missingSourceIntroductions",
                 "fallbackIntroductions", "referenceOnlyIntroductions", "disambiguations", "uncertainPlacements",
                 "aliasesResolved", "aliasesUnresolved", "modelExcludedDisambiguations", "disambiguationsWithStoredTopics"):
