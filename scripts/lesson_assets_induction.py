@@ -33,12 +33,13 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "public/data/lessons/induction.json"
 
 
-def calibrate(model, bos, device):
+def calibrate(model, bos, device, protected_tokens):
     """Rank final-block heads by mean attention on the induction diagonal."""
     rng = torch.Generator().manual_seed(1847)
     length = 24
     # Each example repeats a distinct set of IDs. BOS is separately prepended.
-    patterns = torch.stack([torch.randperm(19000, generator=rng)[:length] + 20000 for _ in range(16)])
+    vocabulary = torch.tensor([n for n in range(20000, 39000) if n not in protected_tokens])
+    patterns = torch.stack([vocabulary[torch.randperm(len(vocabulary), generator=rng)[:length]] for _ in range(16)])
     tokens = torch.cat([torch.full((len(patterns), 1), bos), patterns, patterns], dim=1).to(device)
     _, cache = model.run_with_cache(tokens, names_filter=lambda name: name == "blocks.1.attn.hook_pattern")
     weights = cache["pattern", 1]
@@ -68,20 +69,18 @@ def main():
     tokenizer = AutoTokenizer.from_pretrained(TOKENIZER, revision=TOKEN_REV)
     model = HookedTransformer.from_pretrained_no_processing(MODEL, revision=REV, device=device, tokenizer=tokenizer)
     model.eval()
-    selected, control, scores = calibrate(model, tokenizer.bos_token_id, device)
-    cases = []
     # Test inputs are explicit human-readable tokens, disjoint from calibration IDs.
-    for labels, query_index in [([" red", " green", " blue", " gold", " pink", " black"], 1),
-                                ([" cat", " dog", " fox", " bird", " fish", " bear"], 2),
-                                ([" one", " two", " five", " nine", " four", " six"], 1)]:
+    prompts = [([" red", " green", " blue", " gold", " pink", " black"], 1),
+               ([" cat", " dog", " fox", " bird", " fish", " bear"], 2),
+               ([" one", " two", " five", " nine", " four", " six"], 1)]
+    protected_tokens = {token for labels, _ in prompts for word in labels for token in tokenizer.encode(word, add_special_tokens=False)}
+    selected, control, scores = calibrate(model, tokenizer.bos_token_id, device, protected_tokens)
+    cases = []
+    for labels, query_index in prompts:
         encoded = [tokenizer.encode(word, add_special_tokens=False) for word in labels]
         if any(len(ids) != 1 for ids in encoded):
             raise ValueError(f"Expected single-token symbols: {encoded}")
         ids = [term[0] for term in encoded]
-        if any(20000 <= token < 39000 for token in ids):
-            # The calibration distribution above has this range. Exclude test IDs
-            # from it explicitly if a future tokenizer revision changes the keys.
-            raise ValueError("A test symbol overlaps the calibration vocabulary.")
         prompt = [tokenizer.bos_token_id, *ids, *ids[:query_index+1]]
         tensor = torch.tensor([prompt], device=device)
         target = ids[query_index+1]

@@ -15,14 +15,12 @@ from bisect import bisect_right
 import bz2
 from concurrent.futures import ProcessPoolExecutor, wait, FIRST_COMPLETED
 from contextlib import ExitStack, closing
-from datetime import datetime, timezone
 import gzip
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
-import shutil
 import sqlite3
 import sys
 import time
@@ -255,10 +253,17 @@ def finish_part(number: int, root_name: str, anchors: dict, cirrus_names: list[s
                 reason = "Disambiguation page. " + reason
             raw_lead = extracted or fallback
             lead, sections, links = display_fields(title, raw_lead, sections, links, ["weapon"] if raw_sensitive or entry_sensitive else [])
+            if not lead:
+                if disamb:
+                    lead = "Wikipedia uses this page to distinguish subjects with similar names."
+                elif sections:
+                    lead = "This Wikipedia entry includes sections on " + ", ".join(sections[:3]) + "."
+                else:
+                    lead = "The cited Wikipedia revision identifies this entry. Its snapshot contains no extractable introductory paragraph."
             conn.execute("INSERT INTO articles VALUES (?,?,?,?,?,?,?,?,?)", (pid,rev,title,lead,packed(sections),packed(links),packed(topics),home,reason))
             matched += eid is not None
             rendered += bool(extracted)
-            missing += not bool(lead)
+            missing += not bool(raw_lead)
             disambs += bool(disamb)
             uncertain += home == "uncertain"
         conn.commit()
@@ -282,11 +287,39 @@ def log(root: Path, name: str, **fields) -> None:
     print(line, flush=True)
 
 
+def status(root: Path) -> dict:
+    """Report measured bytes and completed stages without waiting or changing the build."""
+    entries = json.loads((root / "sources.json").read_text(encoding="utf-8"))["files"]
+    total = verified = acquired = files_done = 0
+    for entry in entries:
+        path = root / "raw" / entry["kind"] / entry["name"]
+        total += entry["size"]
+        if path.is_file() and path.with_suffix(path.suffix+".sha256.json").is_file():
+            files_done += 1
+            verified += entry["size"]
+            acquired += entry["size"]
+        else:
+            partials = [p.stat().st_size for p in (path, path.with_suffix(path.suffix+".partial"), path.with_suffix(path.suffix+".assistant.partial")) if p.is_file()]
+            acquired += min(entry["size"], max(partials, default=0))
+    xml = list((stage_dir(root)/"xml").glob("part-*.json"))
+    cirrus = list((stage_dir(root)/"cirrus").glob("*/meta.json"))
+    manifest = result_dir(root)/"corpus-manifest.json"
+    release = json.loads(manifest.read_text(encoding="utf-8")) if manifest.is_file() else {}
+    return dict(at=now(), snapshot=SNAPSHOT, input_bytes=total, acquired_bytes=acquired, verified_bytes=verified,
+                files=len(entries), verified_files=files_done, staged_xml=len(xml), staged_cirrus=len(cirrus),
+                source_canonical_ids=sum(json.loads(p.read_text())["articles"] for p in xml),
+                published_partitions=len(release.get("parts", [])), published_articles=release.get("articles", 0), complete=release.get("complete", False))
+
+
 def orchestrate(root: Path, jobs: int, interval: float) -> None:
     """Pipeline valid shards immediately, then publish the complete inventory manifest."""
     folder = result_dir(root)
     folder.mkdir(parents=True, exist_ok=True)
     (root / "logs").mkdir(parents=True, exist_ok=True)
+    # The user's data volume also holds SQLite temporary stores for range joins.
+    scratch = root / "stage" / "tmp"
+    scratch.mkdir(parents=True, exist_ok=True)
+    os.environ.update(TMP=str(scratch), TEMP=str(scratch), SQLITE_TMPDIR=str(scratch))
     files = json.loads((root / "sources.json").read_text(encoding="utf-8"))["files"]
     ranges = sorted(part_number(f["name"]) for f in files if f["kind"] == "xml")
     cirrus = [f["name"] for f in files if f["kind"] == "cirrus"]
@@ -348,8 +381,12 @@ def main() -> None:
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--poll-seconds", type=float, default=12)
+    parser.add_argument("--status", action="store_true", help="Print current measured counts without running workers.")
     args = parser.parse_args()
-    orchestrate(args.root, args.jobs, args.poll_seconds)
+    if args.status:
+        print(json.dumps(status(args.root), indent=2))
+    else:
+        orchestrate(args.root, args.jobs, args.poll_seconds)
 
 
 if __name__ == "__main__":

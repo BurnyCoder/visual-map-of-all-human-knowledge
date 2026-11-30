@@ -14,6 +14,7 @@ import itertools
 import json
 import os
 from pathlib import Path
+from queue import Empty, Queue
 import re
 import threading
 import time
@@ -37,7 +38,7 @@ def now() -> str:
 
 def atomic_json(path: Path, document: object) -> None:
     """A reader always sees an entire manifest, including after interruption."""
-    temp = path.with_suffix(path.suffix + ".partial")
+    temp = path.with_suffix(path.suffix + f".{os.getpid()}.{threading.get_ident()}.partial")
     temp.write_text(json.dumps(document, ensure_ascii=False, indent=2), encoding="utf-8")
     os.replace(temp, path)
 
@@ -102,15 +103,18 @@ def digest(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def download(root: Path, record: dict, mirror: str) -> None:
+def download(root: Path, record: dict, mirror: str, assist: bool = False) -> None:
     """Publish each validated shard and its metadata independently for restartability."""
     path = root / "raw" / record["kind"] / record["name"]
     path.parent.mkdir(parents=True, exist_ok=True)
-    partial = path.with_suffix(path.suffix + ".partial")
+    primary_partial = path.with_suffix(path.suffix + ".partial")
+    partial = path.with_suffix(path.suffix + ".assistant.partial") if assist else primary_partial
     stamp = path.with_suffix(path.suffix + ".sha256.json")
     size = record["size"]
     url = record["url"].replace("https://dumps.wikimedia.org", mirror.rstrip("/"), 1)
     if path.is_file() and path.stat().st_size == size and stamp.is_file():
+        return
+    if assist and primary_partial.exists():
         return
     for attempt in range(1, 10):
         try:
@@ -125,6 +129,10 @@ def download(root: Path, record: dict, mirror: str) -> None:
                 with partial.open("ab" if offset else "wb") as out:
                     while offset < size:
                         end = min(offset + 32 * 2**20, size) - 1
+                        # A foreground worker may reach an assisted shard during a slow
+                        # transfer. Retire the private copy at the next range boundary.
+                        if assist and (primary_partial.exists() or stamp.exists()):
+                            return
                         with request(url, offset, end) as response:
                             if response.status != 206 or response.headers.get("Content-Range") != f"bytes {offset}-{end}/{size}":
                                 raise OSError("remote returned the wrong download range")
@@ -151,7 +159,7 @@ def download(root: Path, record: dict, mirror: str) -> None:
             if isinstance(exc, ValueError):
                 if partial.exists():
                     partial.unlink()
-                if path.exists() and path.stat().st_size == size:
+                if path.exists() and path.stat().st_size == size and not stamp.exists():
                     path.unlink()
             log(root, "retry", file=path.name, attempt=attempt, error=str(exc))
             if attempt == 9:
@@ -163,14 +171,31 @@ def main() -> None:
     """Download both source snapshots concurrently with a bounded number of requests."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
-    parser.add_argument("--jobs", type=int, default=4)
-    parser.add_argument("--mirror", default="https://mirror.accum.se/mirror/wikimedia.org", help="Wikimedia-listed mirror. Inventories and XML hashes come from the publisher.")
+    parser.add_argument("--jobs", type=int, default=3, choices=(1,2,3), help="Concurrent transfers per independently operated public mirror.")
+    parser.add_argument("--mirror", action="append", help="Repeat for Wikimedia-listed mirrors. Inventories and XML hashes always come from the publisher.")
+    parser.add_argument("--assist", action="store_true", help="Fill untouched shards from the tail using separate partial files, alongside a live forward transfer.")
+    parser.add_argument("--limit", type=int, default=None, help="Maximum number of source entries to consider in this invocation.")
     args = parser.parse_args()
     (args.root / "logs").mkdir(parents=True, exist_ok=True)
     files = source_plan(args.root)
-    log(args.root, "inventory", files=len(files), bytes=sum(f["size"] for f in files), jobs=args.jobs)
-    with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        pending = [pool.submit(download, args.root, f, args.mirror) for f in files]
+    mirrors = tuple(dict.fromkeys(args.mirror or ["https://mirror.accum.se/mirror/wikimedia.org", "https://dumps.wikimedia.your.org"]))
+    if args.assist:
+        files = list(reversed(files))
+    if args.limit is not None:
+        files = files[:args.limit]
+    log(args.root, "inventory", files=len(files), bytes=sum(f["size"] for f in files), per_mirror=args.jobs, mirrors=mirrors, assist=args.assist)
+    queue = Queue()
+    for record in files:
+        queue.put(record)
+    def consume(mirror: str) -> None:
+        while True:
+            try:
+                record = queue.get_nowait()
+            except Empty:
+                return
+            download(args.root, record, mirror, args.assist)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs*len(mirrors)) as pool:
+        pending = [pool.submit(consume, mirror) for _ in range(args.jobs) for mirror in mirrors]
         for result in concurrent.futures.as_completed(pending):
             result.result()
     log(args.root, "complete", files=len(files))

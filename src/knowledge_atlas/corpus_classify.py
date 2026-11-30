@@ -50,13 +50,15 @@ def topic_region(label: str) -> str | None:
             return "human-activities"
         if "philosophy and religion" in leaf:
             return None
+        if leaf == "software":
+            return "technology"
         return "culture" if leaf != "culture" else None
     if tag[0] == "history and society":
         if any(w in leaf for w in ("history", "military", "warfare")) and leaf != "history and society":
             return "history"
         if leaf == "transportation":
             return "technology"
-        if leaf == "society" or leaf != "history and society":
+        if leaf != "history and society":
             return "society"
     return None
 
