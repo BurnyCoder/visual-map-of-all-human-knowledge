@@ -1,0 +1,14 @@
+{
+  "checkedAt": "2026-11-30T23:29:45+00:00",
+  "datasetCommit": "9cd36ec69620d3a1aaa0605bef3e3df869bb8b7d",
+  "sourceCommit": "0d927b0d4fcaffc0a99fe66fe38a0f09bf03a451",
+  "mapVersion": "5380871823399a0671b8",
+  "githubPages": "https://burnycoder.github.io/visual-map-of-all-human-knowledge/",
+  "archive": "https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/resolve/9cd36ec69620d3a1aaa0605bef3e3df869bb8b7d/research/project-source.zip",
+  "archiveSHA256": "3ffd8aa61203b32c24a652f1975b2e026a82f5428538208cac710da02dc96e23",
+  "command": "uv run python scripts/check_report_reproduction.py --date 2026-12-01",
+  "samePaperOnGitHubAndHub": true,
+  "paperSHA256": "e4e814029b83fa47abd8e421f51fd499cedf6499ac0932a5dcb60ab799f7dea6",
+  "reproducedFromPublicArchive": 19,
+  "allHashesEqual": true
+}
