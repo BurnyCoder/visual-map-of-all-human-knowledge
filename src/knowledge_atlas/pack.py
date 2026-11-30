@@ -19,6 +19,7 @@ from google.protobuf.message import DecodeError
 from .corpus_fetch import DEFAULT_ROOT
 from .corpus_text import REFERENCE_LEAD
 from .pack_audit import audit
+from .pack_cache import RESERVE, check_authorities, file_hash, verified_inputs
 from .pack_catalog import alternate_domains, anchor_records, build_catalog, readonly
 from .pack_families import publish_families
 from .pack_geometry import TerritoryMap
@@ -40,11 +41,6 @@ CANONICAL_SEARCH_SQL = "SELECT key,title,id,NULL,domain FROM pages ORDER BY key,
 ALIAS_SEARCH_SQL = """SELECT a.key,a.title,p.id,p.title,p.domain
                      FROM pages AS p NOT INDEXED CROSS JOIN aliases AS a INDEXED BY alias_resolved
                      WHERE a.id=p.id AND a.id IS NOT NULL ORDER BY a.key,a.title"""
-
-
-def file_hash(path):
-    with path.open("rb") as f:
-        return hashlib.file_digest(f, "sha256").hexdigest()
 
 
 def publisher_ready(source):
@@ -77,22 +73,14 @@ def source_inventory(corpus):
     return source, sorted(parts, key=lambda item: item[0].name)
 
 
-def release_identity(source, parts, territories, catalog, outlines, work, maximum):
-    """Fingerprint actual input bytes; the local stat cache accelerates clean restarts."""
-    cache_path = work / "input-checksums.json"
-    cache = json.loads(cache_path.read_bytes()) if cache_path.exists() else {}
+def release_identity(source, parts, territories, catalog, outlines, hashes, maximum):
+    """Name versions using authoritative inputs independently of their actual local read locations."""
     inputs = []
     for path, info in parts:
-        stat = path.stat()
-        stamp = [stat.st_size, stat.st_mtime_ns]
-        previous = cache.get(str(path), {})
-        digest = previous["sha256"] if previous.get("stamp") == stamp else file_hash(path)
-        cache[str(path)] = {"stamp": stamp, "sha256": digest}
-        inputs.append([path.name, digest, info.get("source_id_sha256"), info.get("sql_id_sha256"),
+        inputs.append([path.name, hashes[path.name], info.get("source_id_sha256"), info.get("sql_id_sha256"),
                        info.get("articles"), info.get("source_audit_pass"),
                        {key:info[key] for key in (*SOURCE_COUNTS.values(),*NAVIGATION_RECEIPT) if key in info}])
-    write_json(cache_path, cache)
-    names = ("pack.py","pack_audit.py","pack_catalog.py","pack_families.py","pack_geometry.py","pack_store.py","pack_tiles.py",
+    names = ("pack.py","pack_audit.py","pack_cache.py","pack_catalog.py","pack_families.py","pack_geometry.py","pack_store.py","pack_tiles.py",
              "corpus_classify.py","corpus_text.py")
     files = [Path(__file__).parent / name for name in names]
     fingerprint = {"format": 1, "snapshot": SNAPSHOT, "sourceComplete": bool(source.get("complete")),
@@ -159,7 +147,8 @@ def write_indexes(db, parts, base, outlines, log):
     return buckets, fallback_leads, reference_only
 
 
-def build_release(corpus, territories, output, work, *, max_zoom=10, catalog=None, log=LOG.info):
+def build_release(corpus, territories, output, work, *, max_zoom=10, catalog=None, read_cache=None,
+                  cache_reserve=RESERVE, log=LOG.info):
     """Build on an isolated version path, atomically promoting only after end-to-end verification."""
     corpus, territories, output, work = map(Path, (corpus, territories, output, work))
     catalog = Path(catalog) if catalog else None
@@ -167,7 +156,7 @@ def build_release(corpus, territories, output, work, *, max_zoom=10, catalog=Non
         raise ValueError("Maximum zoom must be between 0 and 16")
     work.mkdir(parents=True, exist_ok=True)
     output.mkdir(parents=True, exist_ok=True)
-    source, parts = source_inventory(corpus)
+    source, originals = source_inventory(corpus)
     outlines_file = corpus / "outline-anchors.json"
     if source.get("complete") and source.get("expected_parts") and not outlines_file.exists():
         raise ValueError("The full corpus must include its revision-cited outline memberships")
@@ -175,7 +164,9 @@ def build_release(corpus, territories, output, work, *, max_zoom=10, catalog=Non
     # SQLite's process lock is automatically released after a crash or OS restart.
     with closing(sqlite3.connect(work / "pack-lock.sqlite", timeout=0)) as lock:
         lock.execute("BEGIN IMMEDIATE")
-        version, inputs = release_identity(source, parts, territories, catalog, outlines_file, work, max_zoom)
+        parts, hashes, authorities = verified_inputs(originals,work/"input-checksums.json",
+            read_cache if publisher_ready(source) else None,cache_reserve,log=log)
+        version, inputs = release_identity(source, originals, territories, catalog, outlines_file, hashes, max_zoom)
         relative = f"versions/{version}/"
         base, scratch = output / relative, work / version
         base.mkdir(parents=True, exist_ok=True)
@@ -238,6 +229,10 @@ def build_release(corpus, territories, output, work, *, max_zoom=10, catalog=Non
                     "minZoom": min(3,max_zoom), "maxZoom": max_zoom,
                     "tiles": "articles.pmtiles", "layer": "articles", "coverage": coverage,
                     "parts": state["partitions"]}
+        final_source, final_parts = source_inventory(corpus)
+        if source.get("complete")!=final_source.get("complete") or publisher_ready(source)!=publisher_ready(final_source):
+            raise ValueError("Publisher completion status changed during the build")
+        check_authorities(final_parts,authorities)
         write_json(base / "provenance.json", inputs)
         write_json(base / "manifest.json", {**manifest, "dataRoot": "./"})
         write_json(output / "manifest.json", manifest)
@@ -252,6 +247,7 @@ def main():
     parser.add_argument("--catalog", type=Path, default=Path("public/data/catalog.json"))
     parser.add_argument("--out", type=Path, default=DATA_HOME/"release")
     parser.add_argument("--work", type=Path, default=DATA_HOME/"pack-work")
+    parser.add_argument("--read-cache",type=Path,help="Optional local SSD directory for verified sealed source mirrors")
     parser.add_argument("--max-zoom", type=int, default=10)
     parser.add_argument("--wait-complete",action="store_true",
                         help="Wait for all authoritative input partitions before beginning the full release")
@@ -276,7 +272,8 @@ def main():
                 LOG.info("Waiting for the source inventory; %s complete output partitions available.", available)
                 previous = available
             time.sleep(30)
-    build_release(args.corpus, args.territories, args.out, args.work, catalog=args.catalog, max_zoom=args.max_zoom)
+    build_release(args.corpus, args.territories, args.out, args.work, catalog=args.catalog,
+                  max_zoom=args.max_zoom,read_cache=args.read_cache)
 
 
 if __name__ == "__main__":
