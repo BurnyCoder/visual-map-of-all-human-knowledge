@@ -10,6 +10,7 @@ import json
 import logging
 import platform
 import sqlite3
+import time
 from contextlib import ExitStack, closing
 from pathlib import Path
 from google.protobuf.message import DecodeError
@@ -185,11 +186,25 @@ def main():
     parser.add_argument("--out", type=Path, default=DATA_HOME/"release")
     parser.add_argument("--work", type=Path, default=DATA_HOME/"pack-work")
     parser.add_argument("--max-zoom", type=int, default=10)
+    parser.add_argument("--wait-complete",action="store_true",
+                        help="Wait for all authoritative input partitions before beginning the full release")
     args = parser.parse_args()
     logs = Path("logs")
     logs.mkdir(exist_ok=True)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
                         handlers=[logging.StreamHandler(), logging.FileHandler(logs/"packing.log", encoding="utf8")])
+    if args.wait_complete:
+        manifest_path = args.corpus/"corpus-manifest.json"
+        previous = None
+        while True:
+            state = json.loads(manifest_path.read_bytes()) if manifest_path.is_file() else {}
+            if state.get("complete"):
+                break
+            available = len(state.get("parts", []))
+            if available != previous:
+                LOG.info("Waiting for the source inventory; %s complete output partitions available.", available)
+                previous = available
+            time.sleep(30)
     build_release(args.corpus, args.territories, args.out, args.work, catalog=args.catalog, max_zoom=args.max_zoom)
 
 

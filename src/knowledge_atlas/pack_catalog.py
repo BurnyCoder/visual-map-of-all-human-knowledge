@@ -24,8 +24,14 @@ def readonly(path: Path):
 
 
 def target_title(title):
-    """Normalize namespace-zero redirect targets to the case-sensitive MediaWiki page title."""
-    return unicodedata.normalize("NFC", canonical_title(title))
+    """Preserve the export's title spelling before trying the first-letter fallback."""
+    return unicodedata.normalize("NFC", title.split("#",1)[0].replace("_"," ").strip().removeprefix(":").strip())
+
+
+def alias_row(row):
+    raw = target_title(row["target"])
+    first_letter = canonical_title(raw)
+    return row["title"], normalized_key(row["title"]), raw, first_letter if first_letter != raw else None
 
 
 def anchor_records(path):
@@ -72,7 +78,8 @@ def build_catalog(path, parts, atlas, anchors, max_zoom, log):
                 wx INTEGER NOT NULL, wy INTEGER NOT NULL, minzoom INTEGER NOT NULL,
                 seeded INTEGER NOT NULL, why TEXT NOT NULL
             );
-            CREATE TABLE aliases(title TEXT PRIMARY KEY, key TEXT NOT NULL, target TEXT NOT NULL, id INTEGER);
+            CREATE TABLE aliases(title TEXT PRIMARY KEY, key TEXT NOT NULL, target TEXT NOT NULL,
+                                 first_letter TEXT, id INTEGER);
         """)
         for srcpath, info in parts:
             digest = hashlib.sha256()
@@ -96,8 +103,8 @@ def build_catalog(path, parts, atlas, anchors, max_zoom, log):
                     count += len(rows)
                 cur = source.execute("SELECT title,target FROM redirects")
                 while rows := cur.fetchmany(4096):
-                    db.executemany("INSERT INTO aliases(title,key,target) VALUES(?,?,?)",
-                                   ((r["title"], normalized_key(r["title"]), target_title(r["target"])) for r in rows))
+                    db.executemany("INSERT INTO aliases(title,key,target,first_letter) VALUES(?,?,?,?)",
+                                   (alias_row(r) for r in rows))
                     counts["redirects"] += len(rows)
             observed = digest.hexdigest()
             source_hash = info.get("source_id_sha256")
@@ -120,6 +127,9 @@ def build_catalog(path, parts, atlas, anchors, max_zoom, log):
             CREATE INDEX territory_browse ON pages(domain,key,title);
             CREATE INDEX alias_target ON aliases(target);
             CREATE INDEX alias_key ON aliases(key,title);
+            UPDATE aliases SET target=first_letter WHERE first_letter IS NOT NULL
+                AND NOT EXISTS(SELECT 1 FROM pages p WHERE p.title=aliases.target)
+                AND NOT EXISTS(SELECT 1 FROM aliases b WHERE b.title=aliases.target);
             UPDATE aliases SET id=pages.id FROM pages WHERE pages.title=aliases.target;
         """)
         # A dangling link, a cross-namespace target, and a cycle remain explicitly unresolved.
