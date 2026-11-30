@@ -60,6 +60,24 @@ def check_edition(files):
     return edition
 
 
+def upload_and_verify(stage, paths, dataset, message):
+    """Publish explicitly selected records and compare each anonymous download with its source."""
+    upload(dataset, stage, ".", message, tuple(paths))
+    commit = api_json(f"https://huggingface.co/api/datasets/{dataset}").json()["sha"]
+
+    def verify(name):
+        data = (stage / name).read_bytes()
+        url = f"https://huggingface.co/datasets/{dataset}/resolve/{commit}/{quote(name)}"
+        with api_json(url) as response:
+            if data != response.content:
+                raise ValueError(f"Published bytes differ for {name}")
+        return {"path": name, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+
+    with ThreadPoolExecutor(max_workers=4) as workers:
+        checked = list(workers.map(verify, sorted(paths)))
+    return commit, checked
+
+
 def publish(project, bulk, dataset, receipt):
     files = evidence_files(project, bulk)
     required = set(REPORTS) | {f"research/{name}" for name in (*SOURCE_FILES, *RESULTS)}
@@ -74,20 +92,7 @@ def publish(project, bulk, dataset, receipt):
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(local, destination)
         edition = check_edition({Path(name).name: stage / name for name in files})
-        upload(dataset, stage, ".", f"Publish atlas evidence and paper for {edition}", tuple(files))
-        commit = api_json(f"https://huggingface.co/api/datasets/{dataset}").json()["sha"]
-
-        def verify(name):
-            # Read anonymous, commit-pinned URLs exactly as downstream researchers do.
-            data = (stage / name).read_bytes()
-            url = f"https://huggingface.co/datasets/{dataset}/resolve/{commit}/{quote(name)}"
-            with api_json(url) as response:
-                if data != response.content:
-                    raise ValueError(f"Published bytes differ for {name}")
-            return {"path": name, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
-
-        with ThreadPoolExecutor(max_workers=4) as workers:
-            checked = list(workers.map(verify, sorted(files)))
+        commit, checked = upload_and_verify(stage, tuple(files), dataset, f"Publish atlas evidence and paper for {edition}")
     write_json(receipt, {"checkedAt": now(), "version": edition, "dataset": dataset,
                          "commit": commit, "files": checked})
     print(f"{now()} Verified {len(checked)} public research files at {commit}", flush=True)
