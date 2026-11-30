@@ -20,6 +20,8 @@ To refresh the bundled article and section notes, run `uv run python scripts/cat
 
 After a static build, `uv run python -m knowledge_atlas.monitor --serve` serves that reader with live measurements from the local source receipts. Use `uv run python -m knowledge_atlas.monitor --save public/data/build-status.json` to freeze a dated checkpoint for publication. The public article count comes from the independent data-host probe.
 
+During a long build the project publisher runs `uv run python -m knowledge_atlas.monitor --publish --every 1800`. Each successful upload refreshes a small, timestamped [public status record](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/status/build.json). The public dashboard checks this record while it is open and falls back to its bundled checkpoint during outages. The loop ends when both full publication and the held-out comparison are recorded.
+
 ## Regenerate the report
 
 The following command regenerates the dated PDF, summary, quantitative README section, vector figures, experiment ledger and internal methods review. Node.js is needed to import the same static lesson catalog used by the reader. The report uses the checked-in empirical and browser records. If the external data directory is absent, it reads the small release and reference manifests preserved in the repository. [Saved manifests](../reports/experiments/records) · [Raw observations](../results) · [Report generator](../scripts/report_atlas.py)

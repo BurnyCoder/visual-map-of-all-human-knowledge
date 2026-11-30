@@ -13,6 +13,9 @@ import json
 from pathlib import Path
 from math import ceil, sqrt
 import subprocess
+import tempfile
+import time
+from contextlib import contextmanager
 from xml.sax.saxutils import escape
 
 from reportlab.graphics import renderPDF, renderSVG
@@ -87,12 +90,33 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
+@contextmanager
+def atomic_output(path):
+    """Readers see a complete file. Independent regenerations use distinct staging names."""
+    path.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.NamedTemporaryFile(prefix=path.name+".",suffix=".tmp",dir=path.parent,delete=False) as stream:
+        temp = Path(stream.name)
+    try:
+        yield temp
+        if path.is_file() and temp.read_bytes()==path.read_bytes():
+            return
+        # Windows PDF viewers can briefly hold a non-shareable handle during a render.
+        for attempt in range(12):
+            try:
+                temp.replace(path)
+                break
+            except PermissionError:
+                if attempt==11:
+                    raise
+                time.sleep(.25)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
 def write(path, text):
-    path.parent.mkdir(parents=True, exist_ok=True)
     if not path.exists() or path.read_text(encoding="utf-8") != text:
-        temp = path.with_name(path.name + ".new")
-        temp.write_text(text, encoding="utf-8")
-        temp.replace(path)
+        with atomic_output(path) as temp:
+            temp.write_text(text, encoding="utf-8")
 
 
 def capture(name, source, transform=None):
@@ -234,8 +258,15 @@ class Evidence:
 
     def placement_rows(self):
         p = self.placement
-        return [[name, pct(p["macro"][key], 2) if p else "pending",
-                 pct(p["pageWeighted"][key], 2) if p else "pending"] for key, name in METHODS.items()]
+        rows = []
+        for key, name in METHODS.items():
+            macro = pct(p["macro"][key], 2) if p else "pending"
+            bounds = p.get("macro95",{}).get(key) if p else None
+            if bounds and all(v is not None for v in bounds):
+                lo, hi = bounds
+                macro += f" [{pct(lo)}, {pct(hi)}]"
+            rows.append([name, macro, pct(p["pageWeighted"][key],2) if p else "pending"])
+        return rows
 
     def intervention_rows(self):
         rows = []
@@ -293,6 +324,14 @@ class Evidence:
                 for key,g in self.review["strata"].items()]
 
     def source_quality(self):
+        if self.full and "revisionMatches" in self.full["counts"]:
+            counts = self.full["counts"]
+            keys = [("revisionMatches","revision-matched enrichments"),("renderedIntroductions","rendered introductions"),
+                    ("xmlIntroductions","XML introductions"),("missingSourceIntroductions","missing source introductions"),
+                    ("fallbackIntroductions","fallback introductions"),("referenceOnlyIntroductions","overview-only reference notes"),("disambiguations","disambiguation pages"),
+                    ("uncertainPlacements","uncertain placements")]
+            stats = [f"{pretty(counts[k])} {label}" for k,label in keys if k in counts]
+            return f"The {'complete' if self.complete else 'partial'} map manifest records "+", ".join(stats)+"."
         if not self.corpus:
             return "Independent source-partition enrichment and sparse-evidence counts are pending."
         parts = self.corpus["parts"]
@@ -307,7 +346,10 @@ class Evidence:
         rows = []
         for field, row in self.placement["perField"].items():
             n, rate = row["n"], row["combined"]
-            if n:
+            measured = (row.get("agreement95") or {}).get("combined")
+            if measured and all(v is not None for v in measured):
+                interval = f"{pct(measured[0])} to {pct(measured[1])}"
+            elif n:
                 # Wilson score interval for a binomial fraction. The reference is
                 # purposive, so this describes a hypothetical within-field resample.
                 z = 1.959963984540054
@@ -319,6 +361,28 @@ class Evidence:
                 interval = "no rows"
             rows.append([field, pretty(n), pct(rate), interval, pct(row["topicOnly"]), pct(row["shuffled"])])
         return rows
+
+    def field_bands(self):
+        if not self.placement:
+            return []
+        rows = []
+        for name, stats in self.placement["perField"].items():
+            limits = stats.get("agreement95")
+            if not limits:
+                continue
+            row = [name,stats["n"]]
+            for method in METHODS:
+                b = limits.get(method)
+                row.append(f"{pct(b[0])} to {pct(b[1])}" if b and all(v is not None for v in b) else "no rows")
+            paired=stats.get("pairedDifference95")
+            row.append(f"{100*paired[0]:+.2f} to {100*paired[1]:+.2f}" if paired and all(v is not None for v in paired) else "no rows")
+            rows.append(row)
+        return rows
+
+    def interval_note(self):
+        return ("The recorded per-field bootstrap intervals resample paired page outcomes within each frozen field. "
+                "The accompanying experiment ledger lists intervals for all three methods and for the paired within-field difference."
+                if self.field_bands() else "Wilson intervals describe a binomial resampling interpretation within each purposively selected field.")
 
     def placement_examples(self):
         path = RESULTS / "placement-cases.json.gz"
@@ -452,7 +516,8 @@ def save_figures(e):
     if measured:
         figures["placement"] = measured
     for name, drawing in figures.items():
-        renderSVG.drawToFile(drawing, str(FIGURES / (name + ".svg")))
+        svg = renderSVG.drawToString(drawing)
+        write(FIGURES/(name+".svg"),svg.decode("utf-8") if isinstance(svg,bytes) else svg)
     return figures
 
 
@@ -504,7 +569,10 @@ def build_markdown(e, edition):
     ref_text = (f"The frozen extraction contains {pretty(e.ref['entries'])} source entries from {len(e.ref['sources'])} subject lists, "
                 f"with {e.ref['unparsed']} unparsed numbered lines. The final comparison first resolves pages, deduplicates identities and excludes layout seeds."
                 if e.ref else "The frozen reference summary is pending.")
-    field_table = md_table(["Field","Pages","Combined","95% Wilson interval","Topic only","Shuffled"], e.field_rows()) if e.placement else ""
+    field_table = md_table(["Field","Pages","Combined","95% interval for combined","Topic only","Shuffled"], e.field_rows()) if e.placement else ""
+    bands = e.field_bands()
+    if bands:
+        field_table += "\n\n"+md_table(["Field","Pages","Combined 95%","Topic-only 95%","Shuffled 95%","Paired difference 95% (pp)"],bands)
     examples = " ".join(f"{text} [Revision]({link})" for text,link in e.placement_examples())
     neutral = (.5-0)**2
     cmp = sum((row['p']-row['outcome'])**2 < neutral for row in e.forecasts)
@@ -517,7 +585,7 @@ def build_markdown(e, edition):
            "An ID census establishes that each article in the tested input reaches each destination. The editorial catalog was chosen to illustrate routes. Its scientific denominator is the catalog itself. "+links("protocol","pack")),
         "placement": ("Held-out placement and sparse-page audit",
            ref_text+" "+links("vital","crosswalk")+"\n\n"+e.placement_status+" "+links("protocol","placement")+"\n\n"+p_table
-           +("\n\n"+field_table+"\n\nWilson intervals describe a binomial resampling interpretation within each purposively selected field. The preregistered inference uses the paired bootstrap on the overall difference." if field_table else "")
+           +("\n\n"+field_table+"\n\n"+e.interval_note()+" The preregistered inference uses the paired bootstrap on the overall difference." if field_table else "")
            +("\n\n"+examples if examples else "")+"\n\n"+e.audit_status(),
            "Home territory is an editorial classification. Multiple accepted homes allow a partial representation of cross-field topics. Choosing the lowest page ID within each discordant direction makes displayed examples reproducible. The fixed-seed permutation retains the overall frequency of predicted homes. "+links("topics","crosswalk","placement")),
         "intervention": ("Transformer copying intervention",
@@ -646,10 +714,13 @@ class Paper:
 
 def build_paper(e, edition, figures, rendered):
     """The narrative pages share the same evidence object as the public Markdown tables."""
+    with atomic_output(REPORTS/"paper.pdf") as path:
+        return draw_paper(path,e,edition,figures,rendered)
+
+
+def draw_paper(path, e, edition, figures, rendered):
     _, selection, reference, scoring, http_text = rendered
-    target = REPORTS / "paper.pdf"
-    temp = target.with_suffix(".new.pdf")
-    p = Paper(temp, edition, e.snapshot)
+    p = Paper(path, edition, e.snapshot)
     p.page("Research report")
     p.title("Atlas of Human Knowledge")
     p.para("A dated map of English Wikipedia with traceable routes from subjects to evidence",
@@ -675,7 +746,7 @@ def build_paper(e, edition, figures, rendered):
     p.table(["Release","Input IDs","Cards","Search","Browse","Map points"],e.coverage_rows(),[111,75,73,73,73,91])
     p.cap("Table 1. Counts are distinct canonical IDs from the emitted artifacts. The audit independently reads the maximum-zoom tiles, range-packed cards, search index and text outline. It checks duplicate and unexpected IDs, title/domain fingerprints and encoded coordinates.",("pack","store"))
     p.para(e.release_status)
-    if e.corpus:
+    if e.corpus or (e.full and "revisionMatches" in e.full["counts"]):
         p.cap(e.source_quality(),("pack",))
     if e.preview:
         c = e.preview["counts"]
@@ -705,9 +776,9 @@ def build_paper(e, edition, figures, rendered):
         p.page("Field estimates and disagreements")
         p.title("Agreement by reference field")
         p.figure(figures["placement"])
-        p.table(["Field","Pages","Combined","95% Wilson interval","Topic only","Shuffled"],e.field_rows(),
+        p.table(["Field","Pages","Combined","95% interval","Topic only","Shuffled"],e.field_rows(),
                 [111,48,70,133,71,63],font=7.5)
-        p.cap("Table 3. The intervals are descriptive Wilson score intervals for a hypothetical binomial resample within a field. The primary paired interval for the difference appears on the preceding page. Vital Articles are a purposively edited list.",("vital","placement"))
+        p.cap("Table 3. "+e.interval_note()+" The primary paired interval for the difference appears on the preceding page. Vital Articles are a purposively edited list.",("vital","placement"))
         p.para(f"The reference-to-page join excluded {pretty(sum(e.placement['exclusions'].values()))} entries. "
                +", ".join(f"{k}: {pretty(v)}" for k,v in e.placement['exclusions'].items())+".",("placement",))
         for text, url in e.placement_examples():
@@ -788,7 +859,6 @@ def build_paper(e, edition, figures, rendered):
     p.heading("AI authorship statement")
     p.para("Codex wrote this codebase and paper. A human provided the exact specification that Codex executed. Human cleanup and rewriting are in progress.",size=9.2,leading=13.4,gap=0)
     p.canvas.showPage();p.canvas.save()
-    temp.replace(target)
     return p.page_no
 
 

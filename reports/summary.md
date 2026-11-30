@@ -2,7 +2,7 @@
 
 2026-11-30 · Results for the 2026-11-01 English Wikipedia edition.
 
-The editorial preview resolves 334 of 334 IDs to a card, search entry, browse entry and selectable point. A complete, independently audited map of the snapshot is pending. 48 of 48 expected lesson journeys passed at 390 and 1100 CSS pixels. The map test log records 18 passes across 18 checks and 0 logged page errors. Its cases include browser history, keyboard entry and interrupted data requests. [Saved packaging manifests](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/tree/main/reports/experiments/records) · [Saved browser journeys](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/lesson-browser.json) · [Map navigation and recovery checks](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/atlas-browser.json)
+The editorial preview resolves 334 of 334 IDs to a card, search entry, browse entry and selectable point. A complete, independently audited map of the snapshot is pending. 48 of 48 expected lesson journeys passed at 390 and 1100 CSS pixels. The map test log records 24 passes across 24 checks and 0 logged page errors. Its cases include browser history, keyboard entry and interrupted data requests. [Saved packaging manifests](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/tree/main/reports/experiments/records) · [Saved browser journeys](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/lesson-browser.json) · [Map navigation and recovery checks](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/atlas-browser.json)
 
 | Release | Input IDs | Cards | Search | Browse | Map points |
 | --- | --- | --- | --- | --- | --- |
@@ -39,6 +39,6 @@ Sparse and multidisciplinary audit samples await the completed corpus.
 
 ## Data delivery
 
-The published probe on 2026-11-30 matched 8 of 8 queried titles in their archived map tiles. 19 of 19 recorded byte-range requests returned HTTP 206. The probed release version is `a7767ab1fb75d96185d2`. [Public range and tile checks](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/release-http.json)
+The published probe on 2026-11-30 matched 9 of 9 queried titles in their archived map tiles. 21 of 21 recorded byte-range requests returned HTTP 206. The probed release version is `a7767ab1fb75d96185d2`. [Public range and tile checks](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/release-http.json)
 
 [Technical paper](paper.pdf) · [Experiment ledger](experiments/experiments.md) · [Methods review](reviews/methods.md) · [Reproduction](../docs/reproduction.md)

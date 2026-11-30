@@ -24,7 +24,7 @@ Drag or pinch the map, use the zoom buttons, or focus it and press the arrow key
 
 <!-- atlas-results:start -->
 
-The editorial preview resolves 334 of 334 IDs to a card, search entry, browse entry and selectable point. A complete, independently audited map of the snapshot is pending. 48 of 48 expected lesson journeys passed at 390 and 1100 CSS pixels. The map test log records 18 passes across 18 checks and 0 logged page errors. Its cases include browser history, keyboard entry and interrupted data requests. [Saved packaging manifests](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/tree/main/reports/experiments/records) · [Saved browser journeys](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/lesson-browser.json) · [Map navigation and recovery checks](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/atlas-browser.json)
+The editorial preview resolves 334 of 334 IDs to a card, search entry, browse entry and selectable point. A complete, independently audited map of the snapshot is pending. 48 of 48 expected lesson journeys passed at 390 and 1100 CSS pixels. The map test log records 24 passes across 24 checks and 0 logged page errors. Its cases include browser history, keyboard entry and interrupted data requests. [Saved packaging manifests](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/tree/main/reports/experiments/records) · [Saved browser journeys](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/lesson-browser.json) · [Map navigation and recovery checks](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/atlas-browser.json)
 
 | Release | Input IDs | Cards | Search | Browse | Map points |
 | --- | --- | --- | --- | --- | --- |
@@ -48,6 +48,8 @@ On the sequence beginning “one, two, five”, the expected token “five” fe
 The preregistered question asks whether combining outlines, links and topic scores improves held-out field agreement. The comparison uses a Wikimedia-topic-only baseline and a shuffled-label control, with exclusions and a paired within-field interval. The tests also check coverage by ID and inspect both sparse and multidisciplinary pages. [Preregistration](reports/preregistration.md) · [Planned runs](reports/planned-runs.md) · [Literature](reports/literature-review.md) · [Comparable systems](reports/state-of-the-art-review.md)
 
 ## How it works
+
+[![A closer view of the Textile arts field with Weaving and Fiber crafts labeled](docs/figures/atlas-textiles.png)](https://burnycoder.github.io/visual-map-of-all-human-knowledge/#/subject/culture/Textile%20arts)
 
 ```mermaid
 flowchart LR
@@ -77,7 +79,7 @@ npm ci
 npm run dev
 ```
 
-Open the address printed by Vite. Run `npm run build` for the deployable `dist/` directory. Run `npm test` and `uv run pytest` for the model, evidence and pipeline checks. For browser acceptance against a running reader use `npx playwright install chromium`, then `node scripts/check-browser.mjs http://127.0.0.1:5173/`. Set `ATLAS_CHROMIUM` to select a locally installed Chromium browser. [Public dataset](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge) · [Hugging Face collection](https://huggingface.co/collections/BurnyCoder/atlas-of-human-knowledge-6b0d3bf26e3219e3f3671419)
+Open the address printed by Vite. Run `npm run build` for the deployable `dist/` directory. Run `npm test` and `uv run pytest` for the model, evidence and pipeline checks. For browser acceptance against a running reader use `npx playwright install chromium`, then `node scripts/check-browser.mjs http://127.0.0.1:5173/`. Set `ATLAS_CHROMIUM` to select a locally installed Chromium browser. The browser suite checks the mouse wheel, a two-finger touch gesture, keyboard controls, and recovery after a data-host interruption. [Public dataset](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge) · [Hugging Face collection](https://huggingface.co/collections/BurnyCoder/atlas-of-human-knowledge-6b0d3bf26e3219e3f3671419)
 
 ## Reproduce the snapshot and paper
 
