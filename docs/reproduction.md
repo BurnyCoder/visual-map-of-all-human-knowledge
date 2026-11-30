@@ -78,7 +78,7 @@ uv run python -m knowledge_atlas.pack_evaluate
 uv run python scripts/report_atlas.py --sync-readme
 ```
 
-For the December edition, run `uv run python scripts/check_report_reproduction.py --date 2026-12-01`. It regenerates the paper, figures, tables and experiment summaries from the checked-in evidence with an empty bulk-data directory, then compares their SHA-256 hashes to the edition you started with. [Saved reproduction check](../results/report-reproducibility.json)
+For the December edition, run `uv run python scripts/check_report_reproduction.py --date 2026-12-01`. It stages measurements, code and the two authored Markdown templates in an empty directory, then regenerates the paper, figures, tables and experiment summaries. It compares each file’s SHA-256 hash to the edition you started with. Text outputs use the same UTF-8 bytes and line endings as the public Git archive. [Saved reproduction check](../results/report-reproducibility.json)
 
 For the smaller editorial build, run `uv run python scripts/catalog.py` followed by `uv run python -m knowledge_atlas.pack_preview`. The checked-in editorial catalog already contains pinned article metadata. Consult the data-format guide to serve a rebuilt archive locally or to point the reader at its public release. [Release reader and range server](data-format.md) · [Dataset](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge)
 

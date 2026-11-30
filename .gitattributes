@@ -9,3 +9,12 @@ results/qualitative-sample.json -text diff
 results/qualitative-assessments.json -text diff
 results/qualitative-review.json -text diff
 *.pdf binary
+# Regenerated UTF-8 reports share their exact bytes with the public source archive.
+README.md text eol=lf
+docs/dataset-card.md text eol=lf
+docs/figures/*.svg text eol=lf
+reports/generated-results.md text eol=lf
+reports/summary.md text eol=lf
+reports/reviews/methods.md text eol=lf
+reports/experiments/placement/qualitative.md text eol=lf
+reports/experiments/*/experiment.md text eol=lf

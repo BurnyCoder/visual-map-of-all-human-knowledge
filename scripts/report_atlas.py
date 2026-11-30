@@ -129,9 +129,11 @@ def atomic_output(path):
 
 
 def write(path, text):
-    if not path.exists() or path.read_text(encoding="utf-8") != text:
+    """Keep archived report bytes identical on Windows and Unix, including line endings."""
+    data = text.encode("utf-8")
+    if not path.exists() or path.read_bytes() != data:
         with atomic_output(path) as temp:
-            temp.write_text(text, encoding="utf-8")
+            temp.write_bytes(data)
 
 
 def replace_measured_section(path, name, content):

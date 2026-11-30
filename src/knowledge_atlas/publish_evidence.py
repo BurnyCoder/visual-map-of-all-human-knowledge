@@ -13,6 +13,7 @@ import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 from urllib.parse import quote
+from zipfile import ZipFile
 
 from .corpus_fetch import DEFAULT_ROOT, now
 from .pack_store import write_json
@@ -93,6 +94,14 @@ def upload_and_verify(stage, paths, dataset, message):
     return commit, checked
 
 
+def check_archive_reports(archive, expected):
+    """Check that the downloadable source has the exact bytes produced by the isolated rebuild."""
+    with ZipFile(archive) as source:
+        for path, digest in expected.items():
+            if hashlib.sha256(source.read(path)).hexdigest() != digest:
+                raise ValueError(f"Source archive differs from the reproduced {path}")
+
+
 def publish(project, bulk, dataset, receipt):
     files = evidence_files(project, bulk)
     required = set(REPORTS) | {f"research/{name}" for name in (*SOURCE_FILES, *RESULTS, "report-reproducibility.json")}
@@ -114,6 +123,8 @@ def publish(project, bulk, dataset, receipt):
             ["git", "archive", "--format=zip", "-o", str(stage / bundle), source_commit, "--", *PROJECT_INPUTS],
             cwd=project, check=True,
         )
+        reproduction = json.loads((stage / "research/report-reproducibility.json").read_bytes())
+        check_archive_reports(stage / bundle, reproduction["sha256"])
         provenance = "research/project-source.json"
         write_json(stage / provenance, {"repository": "https://github.com/BurnyCoder/visual-map-of-all-human-knowledge",
                                         "commit": source_commit, "archive": bundle, "version": edition})
