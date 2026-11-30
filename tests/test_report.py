@@ -8,6 +8,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts import report_atlas as report
 
 
+def test_report_text_matches_git_archive_bytes_even_after_windows_checkout(tmp_path):
+    output = tmp_path / "summary.md"
+    output.write_bytes(b"Title\r\n\r\nA finding.\r\n")
+    report.write(output, "Title\n\nA finding.\n")
+    assert output.read_bytes() == b"Title\n\nA finding.\n"
+
+
 def test_packing_comparison_requires_identical_audited_inputs(tmp_path):
     import json
     import pytest

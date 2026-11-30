@@ -1,10 +1,11 @@
 """The scientific package must describe the same article population and release as the public reader."""
 import hashlib
 import json
+from zipfile import ZipFile
 
 import pytest
 
-from knowledge_atlas.publish_evidence import check_edition, evidence_files
+from knowledge_atlas.publish_evidence import check_archive_reports, check_edition, evidence_files
 
 
 def save(path,value):
@@ -60,3 +61,13 @@ def test_only_explicit_scientific_files_are_packaged(tmp_path):
     assert files['README.md']==project/'docs/dataset-card.md'
     assert files['research/navigation-index-bulk.json']==project/'results/navigation-index-bulk.json'
     assert all('embedding' not in remote for remote in files)
+
+
+def test_source_archive_matches_report_hashes_without_normalizing_line_endings(tmp_path):
+    archive = tmp_path / "source.zip"
+    with ZipFile(archive, "w") as bundle:
+        bundle.writestr("reports/summary.md", b"one\ntwo\n")
+    key = "reports/summary.md"
+    check_archive_reports(archive, {key: hashlib.sha256(b"one\ntwo\n").hexdigest()})
+    with pytest.raises(ValueError, match="reports/summary.md"):
+        check_archive_reports(archive, {key: hashlib.sha256(b"one\r\ntwo\r\n").hexdigest()})

@@ -100,11 +100,11 @@ def write_report(project: Path, *, location: Path | None = None) -> None:
                        "A future clean build could apply independently verified publisher category matches to the private workspace database before its first transfer. A separate read of the final bulk-drive SQL would still have to reproduce all expected page–revision pairs. This is a proposed test of write and commit costs. [Revision-matched category check](../../../src/knowledge_atlas/corpus_navigation_exact.py)"]
     else:
         experiment.append("The first indexed bulk-drive receipt is pending. The private SSD observations quantify lookup time in that workspace.")
-    (location/"experiment.md").write_text("\n".join(experiment)+"\n",encoding="utf-8")
+    (location/"experiment.md").write_text("\n".join(experiment)+"\n", encoding="utf-8", newline="\n")
     lessons = ("# Navigation-index findings\n\nThe same exact marker can support two physical access paths. A partial index is economical here because it retains only rows carrying that marker. The source corpus determines which revisions qualify, and exact final readback tests that membership after any correction. "
                + sqlite + " · [Experiment and field observations](experiment.md)\n\nThe CPU and storage cost of one warm lookup and the elapsed time to certify a production partition answer different questions. Tracking source selection, lookup, updates, commit and receipt publication exposes where release time went. "
                + "[Measurement code](../../../src/knowledge_atlas/corpus_navigation_index.py) · [Exact-closure code](../../../src/knowledge_atlas/corpus_navigation_exact.py)\n")
-    (location/"learnings.md").write_text(lessons,encoding="utf-8")
+    (location/"learnings.md").write_text(lessons, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
