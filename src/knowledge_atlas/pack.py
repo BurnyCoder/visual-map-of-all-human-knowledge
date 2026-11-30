@@ -20,6 +20,7 @@ from .corpus_fetch import DEFAULT_ROOT
 from .corpus_text import REFERENCE_LEAD
 from .pack_audit import audit
 from .pack_catalog import alternate_domains, anchor_records, build_catalog, readonly
+from .pack_families import publish_families
 from .pack_geometry import TerritoryMap
 from .pack_store import PackWriter, encoded, search_bucket, write_json
 from .pack_tiles import write_tiles
@@ -77,7 +78,7 @@ def release_identity(source, parts, territories, catalog, outlines, work, maximu
                        info.get("articles"), info.get("source_audit_pass"),
                        {key:info[key] for key in SOURCE_COUNTS.values() if key in info}])
     write_json(cache_path, cache)
-    names = ("pack.py","pack_audit.py","pack_catalog.py","pack_geometry.py","pack_store.py","pack_tiles.py",
+    names = ("pack.py","pack_audit.py","pack_catalog.py","pack_families.py","pack_geometry.py","pack_store.py","pack_tiles.py",
              "corpus_classify.py","corpus_text.py")
     files = [Path(__file__).parent / name for name in names]
     fingerprint = {"format": 1, "snapshot": SNAPSHOT, "sourceComplete": bool(source.get("complete")),
@@ -193,6 +194,14 @@ def build_release(corpus, territories, output, work, *, max_zoom=10, catalog=Non
         write_json(scratch / "coverage.json", coverage)
         if not coverage["artifactPass"]:
             raise ValueError(f"Published-artifact ID audit failed. See {scratch / 'coverage.json'}")
+        # Preserve the primary coverage gate and build the separately verified reader index afterwards.
+        with closing(readonly(catalog_db)) as db:
+            linked_families, family_buckets, family_audit = publish_families(
+                catalog,db,parts,base,scratch,state.get("familyBuckets"),log)
+        coverage["familyLinks"] = family_audit
+        state["familyBuckets"] = family_buckets
+        write_json(state_path,state)
+        write_json(scratch / "coverage.json",coverage)
         source_pass = all(part["sourceVerified"] for part in state["partitions"])
         counts = {**state["counts"],"fallbackIntroductions":state["fallbackIntroductions"],"referenceOnlyIntroductions":state["referenceOnly"],
                   "uncertainPlacements":state["buckets"]["browse"].get("uncertain",0)}
@@ -206,7 +215,8 @@ def build_release(corpus, territories, output, work, *, max_zoom=10, catalog=Non
                     "publisherNavigationChecked": source.get("publisher_navigation_checked"),
                     "complete": bool(source.get("complete")) and source_pass and coverage["artifactPass"],
                     "counts": counts,
-                    "buckets": state["buckets"], "minZoom": min(3,max_zoom), "maxZoom": max_zoom,
+                    "buckets": {**state["buckets"],"families":family_buckets}, "linkedFamilies":linked_families,
+                    "minZoom": min(3,max_zoom), "maxZoom": max_zoom,
                     "tiles": "articles.pmtiles", "layer": "articles", "coverage": coverage,
                     "parts": state["partitions"]}
         write_json(base / "provenance.json", inputs)

@@ -1,8 +1,8 @@
 {
-  "checkedAt": "2026-11-30T09:55:47.079Z",
+  "checkedAt": "2026-11-30T10:17:29.788Z",
   "origin": "https://burnycoder.github.io",
-  "base": "https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/resolve/480b18abe8b2de8b2aa58db37323af643194a944/atlas/",
-  "version": "a7767ab1fb75d96185d2",
+  "base": "https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/resolve/3721fd3d6907c4ecddb5cd1c23d51c57a1b09f20/atlas/",
+  "version": "8bd3adcea7706c4eb811",
   "snapshot": "2026-11-01",
   "complete": false,
   "inventory": 334,
@@ -233,7 +233,129 @@
       "source": "https://en.wikipedia.org/w/index.php?oldid=1382513816"
     }
   ],
-  "rangeCount": 21,
+  "familyCases": [
+    {
+      "path": [
+        "subject",
+        "culture",
+        "Textile arts",
+        "Weaving"
+      ],
+      "id": 87026,
+      "title": "Tapestry",
+      "revision": 1382064559,
+      "matched": "Weaving",
+      "memberId": 51970,
+      "member": "Weaving",
+      "source": "https://en.wikipedia.org/w/index.php?oldid=1382064559"
+    },
+    {
+      "path": [
+        "route",
+        "ai",
+        "Evaluation",
+        "Uncertainty"
+      ],
+      "id": 4079010,
+      "title": "Scoring rule",
+      "revision": 1382627543,
+      "matched": "calibration (statistics)",
+      "memberId": 740955,
+      "member": "Calibration (statistics)",
+      "source": "https://en.wikipedia.org/w/index.php?oldid=1382627543"
+    },
+    {
+      "path": [
+        "route",
+        "futurology",
+        "Forecasting",
+        "Judgment"
+      ],
+      "id": 7168897,
+      "title": "Backcasting",
+      "revision": 1375699278,
+      "matched": "forecasting",
+      "memberId": 246074,
+      "member": "Forecasting",
+      "source": "https://en.wikipedia.org/w/index.php?oldid=1375699278"
+    },
+    {
+      "path": [
+        "route",
+        "intelligence",
+        "Memory and learning",
+        "Learning signals"
+      ],
+      "id": 1164,
+      "title": "Artificial intelligence",
+      "revision": 1382961533,
+      "matched": "learning",
+      "memberId": 183403,
+      "member": "Learning",
+      "source": "https://en.wikipedia.org/w/index.php?oldid=1382961533"
+    },
+    {
+      "path": [
+        "route",
+        "mathematics",
+        "Analysis and equations",
+        "Fluids"
+      ],
+      "id": 12024,
+      "title": "General relativity",
+      "revision": 1382597885,
+      "matched": "partial differential equation",
+      "memberId": 52564,
+      "member": "Partial differential equation",
+      "source": "https://en.wikipedia.org/w/index.php?oldid=1382597885"
+    },
+    {
+      "path": [
+        "route",
+        "philosophy",
+        "Knowing and being",
+        "Knowledge"
+      ],
+      "id": 1112531,
+      "title": "African philosophy",
+      "revision": 1382448867,
+      "matched": "epistemology",
+      "memberId": 9247,
+      "member": "Epistemology",
+      "source": "https://en.wikipedia.org/w/index.php?oldid=1382448867"
+    },
+    {
+      "path": [
+        "route",
+        "physics",
+        "Heat and matter",
+        "Materials"
+      ],
+      "id": 25267,
+      "title": "Quantum field theory",
+      "revision": 1376859318,
+      "matched": "condensed matter physics",
+      "memberId": 5387,
+      "member": "Condensed matter physics",
+      "source": "https://en.wikipedia.org/w/index.php?oldid=1376859318"
+    },
+    {
+      "path": [
+        "route",
+        "stem",
+        "Earth and design",
+        "Earth systems"
+      ],
+      "id": 12207,
+      "title": "Geology",
+      "revision": 1381723201,
+      "matched": "Earth science",
+      "memberId": 20653168,
+      "member": "Earth science",
+      "source": "https://en.wikipedia.org/w/index.php?oldid=1381723201"
+    }
+  ],
+  "rangeCount": 38,
   "ranges": [
     {
       "status": 206,
@@ -248,7 +370,7 @@
     {
       "status": 206,
       "cors": "*",
-      "contentRange": "bytes 91454-142177/207418"
+      "contentRange": "bytes 89730-143143/209295"
     },
     {
       "status": 206,
@@ -263,7 +385,7 @@
     {
       "status": 206,
       "cors": "*",
-      "contentRange": "bytes 0-91453/207418"
+      "contentRange": "bytes 0-89729/209295"
     },
     {
       "status": 206,
@@ -313,7 +435,7 @@
     {
       "status": 206,
       "cors": "*",
-      "contentRange": "bytes 142178-154396/207418"
+      "contentRange": "bytes 143144-155443/209295"
     },
     {
       "status": 206,
@@ -339,6 +461,91 @@
       "status": 206,
       "cors": "*",
       "contentRange": "bytes 96012-96118/115028"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 19324-19391/20406"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 8314-8492/8493"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 5067-5161/20406"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 156567-160840/209295"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 19392-19593/20406"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 164495-166412/209295"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 11132-11278/20406"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 89730-143143/209295"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 3975-4342/8493"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 14151-14335/20406"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 0-89729/209295"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 11518-11693/20406"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 2077-2538/8493"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 9561-9659/20406"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 942-1801/8493"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 1247-1383/20406"
+    },
+    {
+      "status": 206,
+      "cors": "*",
+      "contentRange": "bytes 187159-188436/209295"
     }
   ]
 }

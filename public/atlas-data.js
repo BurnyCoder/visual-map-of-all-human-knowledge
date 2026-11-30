@@ -49,7 +49,7 @@ export async function openAtlas(baseURL, {signal} = {}) {
     return value;
   }
   async function directory(kind, bucket, signal) {
-    if (!Object.hasOwn(manifest.buckets[kind], bucket)) return {total: 0, pages: []};
+    if (!Object.hasOwn(manifest.buckets[kind] ?? {}, bucket)) return {total: 0, pages: []};
     const key = `index/${kind}/${bucket}.json`;
     return cache.get(key) || remember(key, await readJSON(new URL(key, base), signal));
   }
@@ -125,13 +125,17 @@ export async function openAtlas(baseURL, {signal} = {}) {
     if (!page || page[0] > number) return null;
     return (await block("cards", page, signal)).find(row => row.id === number) ?? null;
   }
-  async function browse(domain, {page = 0, signal} = {}) {
-    const {total, pages} = await directory("browse", domain, signal);
+  async function pageOf(kind, bucket, {page = 0, signal} = {}) {
+    const {total, pages} = await directory(kind, bucket, signal);
     if (!Number.isInteger(page) || page < 0 || page >= pages.length) {
       return {items:[], page, pages:pages.length, total};
     }
-    const records = await block("browse", pages[page], signal);
-    return {items: records.map(([title,id]) => ({id,title,domain})), page, pages:pages.length, total};
+    const records = await block(kind, pages[page], signal);
+    const items = kind === "families"
+      ? records.map(([id,title,rev,matched,memberId,member]) => ({id,title,rev,matched,memberId,member}))
+      : records.map(([title,id]) => ({id,title,domain:bucket}));
+    return {items,page,pages:pages.length,total};
   }
-  return {manifest, search, article, browse, url: file => new URL(file, base).href};
+  return {manifest, search, article, browse:(domain,options)=>pageOf("browse",domain,options),
+    family:(bucket,options)=>pageOf("families",bucket,options),url: file => new URL(file, base).href};
 }
