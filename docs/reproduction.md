@@ -69,6 +69,8 @@ For the smaller editorial build, run `uv run python scripts/catalog.py` followed
 
 On a Windows machine with a second disk, an optional worker can parse an already verified search shard while the main importer reads XML. Run `uv run python -m knowledge_atlas.corpus_local_stage enwiki_content-20261101-00038.json.bz2`, substituting a verified filename from `sources.json`. It copies the input into temporary workspace storage, rechecks its hash, uses the same parser, and verifies the gzip output and row counts before offering the completed directory to the importer. The November build used this path when the bulk disk was busy. Its log records working bytes and elapsed time for each shard. [Recorded staging runs](../results/staging-assist.jsonl) · [Staging implementation](../src/knowledge_atlas/corpus_local_stage.py)
 
+Use `uv run python -m knowledge_atlas.corpus_local_stage --assist` to process available unclaimed shards one at a time. The worker waits for verified inputs and sufficient local space and exits once the remaining work belongs to the main importer.
+
 ## Repeat the checks
 
 ```powershell

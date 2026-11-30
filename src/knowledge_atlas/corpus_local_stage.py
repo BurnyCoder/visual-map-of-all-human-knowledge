@@ -24,13 +24,15 @@ from knowledge_atlas.corpus import part_number, stage_cirrus, stage_dir
 from knowledge_atlas.corpus_fetch import DEFAULT_ROOT, now
 from knowledge_atlas.corpus_navigation import PAIR
 
+SSD_RESERVE_BYTES = 12 * 1024**3
+
 
 def digest(path: Path) -> str:
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def stage_verified(root: Path, scratch: Path, name: str, *, reserve_bytes: int = 12 * 1024**3) -> dict:
+def stage_verified(root: Path, scratch: Path, name: str, *, reserve_bytes: int = SSD_RESERVE_BYTES) -> dict:
     """Re-use the corpus parser and atomically publish only validated, disjoint outputs."""
     if os.name != "nt":
         raise OSError("This live-edition helper uses Windows' no-overwrite directory rename.")
@@ -104,14 +106,41 @@ def stage_verified(root: Path, scratch: Path, name: str, *, reserve_bytes: int =
                 "parse_seconds": parsed - copied, "total_seconds": time.perf_counter() - started}
 
 
+def record(root: Path, result: dict) -> None:
+    """Keep the measured resource use and identity of each assisted transfer."""
+    line = json.dumps(result, separators=(",", ":"))
+    with (root / "logs" / "corpus-local-stage.jsonl").open("a", encoding="utf-8") as log:
+        log.write(line + "\n")
+    print(line, flush=True)
+
+
+def assist(root: Path, scratch: Path) -> None:
+    """Take one already verified tail shard at a time, leaving the primary queue live."""
+    inventory = json.loads((root / "sources.json").read_text(encoding="utf-8"))["files"]
+    names = sorted((row["name"] for row in inventory if row["kind"] == "cirrus"), reverse=True)
+    sizes = {row["name"]: row["size"] for row in inventory}
+    scratch.mkdir(parents=True, exist_ok=True)
+    while True:
+        unclaimed = [name for name in names if not (stage_dir(root) / "cirrus" / name).exists()]
+        if not unclaimed:
+            record(root, {"at": now(), "outcome": "all_search_shards_staged_or_owned"})
+            return
+        eligible = [name for name in unclaimed if (root / "raw/cirrus" / (name + ".sha256.json")).is_file()]
+        if not eligible or shutil.disk_usage(scratch).free < SSD_RESERVE_BYTES + 2 * sizes[eligible[0]]:
+            time.sleep(30)
+            continue
+        record(root, stage_verified(root, scratch, eligible[0]))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", help="Exact verified Cirrus filename from sources.json")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("source", nargs="?", help="Exact verified Cirrus filename from sources.json")
+    mode.add_argument("--assist", action="store_true", help="Process verified, unclaimed tail shards sequentially")
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
     parser.add_argument("--scratch", type=Path, default=Path("tmp/corpus-local-stage"))
     args = parser.parse_args()
-    result = stage_verified(args.root, args.scratch, args.source)
-    line = json.dumps(result, separators=(",", ":"))
-    with (args.root / "logs" / "corpus-local-stage.jsonl").open("a", encoding="utf-8") as log:
-        log.write(line + "\n")
-    print(line, flush=True)
+    if args.assist:
+        assist(args.root, args.scratch)
+    else:
+        record(args.root, stage_verified(args.root, args.scratch, args.source))
