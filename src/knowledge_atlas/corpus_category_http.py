@@ -85,7 +85,12 @@ def fetch(root: Path, item: dict) -> dict:
     directory.mkdir(parents=True, exist_ok=True)
     cache = directory / (item["file"] + ".ids")
     if cache.exists():
-        return dict(at=now(), source=item["file"], outcome="already_complete")
+        current = cache.read_bytes()
+        if len(current) % PAIR.size:
+            raise ValueError(f"Incomplete existing category cache: {item['file']}")
+        return dict(at=now(), source=item["file"], url=item["url"], outcome="already_complete",
+                    source_bytes=item["bytes"], source_sha256=item["sha256"], cache_bytes=len(current),
+                    cache_sha256=hashlib.sha256(current).hexdigest(), pairs=len(current)//PAIR.size)
     request = urllib.request.Request(item["url"], headers={"User-Agent": USER_AGENT, "Accept-Encoding": "identity"})
     started = time.perf_counter()
     with urllib.request.urlopen(request, timeout=120) as response:
@@ -97,6 +102,32 @@ def fetch(root: Path, item: dict) -> dict:
     return dict(at=now(), source=item["file"], url=item["url"], elapsed_seconds=time.perf_counter()-started, **output)
 
 
+def run(root: Path, items: list[dict], workers: int) -> bool:
+    """Record every outcome independently and retry failed transfers at lower concurrency."""
+    outstanding = list(items)
+    for attempt in range(1,4):
+        failed = []
+        with ThreadPoolExecutor(max_workers=workers if attempt==1 else 1) as pool:
+            jobs = {pool.submit(fetch,root,item):item for item in outstanding}
+            for task in as_completed(jobs):
+                item = jobs[task]
+                try:
+                    result = task.result()
+                except Exception as error:
+                    result = dict(at=now(),source=item["file"],outcome="failed",error=f"{type(error).__name__}: {error}")
+                    failed.append(item)
+                line = json.dumps(dict(attempt=attempt,**result),separators=(",",":"))
+                with (root/"logs/corpus-category-http.jsonl").open("a",encoding="utf-8") as log:
+                    log.write(line+"\n")
+                print(line,flush=True)
+        if not failed:
+            return True
+        outstanding = failed
+        if attempt<3:
+            time.sleep(10*attempt)
+    return False
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("sources", nargs="+", help="Exact search filenames in the verified source manifest")
@@ -105,10 +136,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     inventory = json.loads((result_dir(args.root)/"source-manifest.json").read_text(encoding="utf-8"))["inputs"]
     indexed = {item["file"]: item for item in inventory if item["kind"] == "cirrus"}
-    with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        jobs = [pool.submit(fetch,args.root,indexed[name]) for name in dict.fromkeys(args.sources)]
-        for task in as_completed(jobs):
-            data = json.dumps(task.result(),separators=(",",":"))
-            with (args.root/"logs/corpus-category-http.jsonl").open("a",encoding="utf-8") as log:
-                log.write(data+"\n")
-            print(data,flush=True)
+    if not run(args.root,[indexed[name] for name in dict.fromkeys(args.sources)],args.workers):
+        raise SystemExit("Some category projections remain unverified")
