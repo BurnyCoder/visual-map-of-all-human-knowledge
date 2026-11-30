@@ -1,0 +1,17 @@
+# Building and verifying article partitions
+
+2026-11-30
+
+The worker copied the XML database and the matching search extracts to the SSD, joined exact article revisions, and copied the result back to the bulk drive. It compared the source and output ID digests and reread the transferred bytes for a checksum. Durations are elapsed minutes. An em dash marks an unrecorded phase. [Raw partition timings and hashes](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/join-assist.jsonl) · [Verified workspace join](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/src/knowledge_atlas/corpus_local_join.py)
+
+![Observed phase durations in minutes](../../../docs/figures/source-joins.svg)
+
+| First page ID | Articles | Copy source inputs (min) | Join article revisions (min) | Independent XML census (min) | Transfer and verify (min) | Complete join (min) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 80,168,734 | 288,031 | 4.20 | 1.30 | — | 5.37 | 10.86 |
+| 75,691,485 | 279,165 | 4.39 | 1.35 | 0.05 | 0.29 | 6.08 |
+| 71,248,854 | 274,317 | 4.20 | 1.40 | 0.08 | 0.23 | 5.91 |
+| 67,100,833 | 293,847 | 3.84 | 1.47 | 0.03 | 0.21 | 5.54 |
+| 62,793,778 | 302,833 | 4.13 | 1.46 | 2.34 | 2.40 | 10.33 |
+| 58,091,703 | 332,911 | 4.59 | 1.68 | 0.02 | 0.08 | 6.36 |
+| 10 | 346,381 | 9.63 | 2.61 | 2.19 | 1.94 | 16.37 |

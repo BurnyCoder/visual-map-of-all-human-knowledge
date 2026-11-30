@@ -44,6 +44,7 @@ Omit `--date` for an edition dated today. The default bulk location is `D:/AI/kn
 | `evaluation/reference.json.gz` under the bulk directory | Frozen reference-list revisions, extracted entries and skipped numbered lines |
 | `results/placement.json`, `placement-cases.json.gz`, `qualitative-sample.json`, `qualitative-review.json` | Combined, topic-only and permuted-control agreement, paired bootstrap interval, disagreement examples and audit status once available |
 | `results/lesson-browser.json`, `results/atlas-browser.json`, `results/release-http.json` | Actual lesson journeys, map navigation/recovery checks and requests made against a particular deployed package |
+| `results/join-assist.jsonl` | Per-partition durations, source and transfer digests, phase medians and observed ranges in the build appendix |
 | `public/data/lessons/` | Trained-model interventions, historical forecast aggregates, detector samples, conditional pathways and source links |
 
 The architecture, model and detector figures are vector outputs in `docs/figures`. The placement figure is emitted when the matching complete map evaluation exists. The PDF contains live citations and the study date. To inspect a regenerated PDF locally, render every page with Poppler. [ReportLab graphics](https://docs.reportlab.com/reportlab/graphics/) · [Poppler tools](https://poppler.freedesktop.org/)

@@ -29,6 +29,8 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph, Table, TableStyle
 
+from knowledge_atlas.join_timings import PHASES, completed_joins, timing_ranges
+
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports"
@@ -56,6 +58,9 @@ SOURCES = {
     "export": ("Wikimedia · dated export and checksums", "https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/SHA256SUMS"),
     "input_ledger": ("Verified source files and hashes", repo("results/source-manifest.json")),
     "xml_census": ("Article and redirect census", repo("results/xml-census.json")),
+    "join_times": ("Raw partition timings and hashes", repo("results/join-assist.jsonl")),
+    "handoff": ("Source-preserving storage handoff", repo("results/corpus-join-handoff.json")),
+    "join_method": ("Verified workspace join", repo("src/knowledge_atlas/corpus_local_join.py")),
     "outline": ("Wikipedia contributors · subject outlines", "https://en.wikipedia.org/wiki/Wikipedia:Contents/Outlines"),
     "permanent": ("MediaWiki · permanent revision links", "https://www.mediawiki.org/wiki/Help:PermanentLink"),
     "cartograph": ("Sen et al. · Cartograph", "https://brenthecht.com/publications/iui_cartograph.pdf"),
@@ -169,6 +174,11 @@ def md_table(header, rows):
     return "\n".join("| " + " | ".join(str(x).replace("|", "\\|") for x in row) + " |" for row in lines)
 
 
+def join_time_note(runs):
+    n,low,middle,high=dict(timing_ranges(runs))['Complete join']
+    return f"Across {n} completed workspace joins, the median elapsed time per article group was {middle:.2f} minutes. The recorded range was {low:.2f} to {high:.2f} minutes."
+
+
 class Evidence:
     """Expose one explicitly scoped set of saved results to PDF, Markdown and plots."""
 
@@ -177,6 +187,7 @@ class Evidence:
         self.snapshot = self.catalog["snapshot"]
         source_ledger = RESULTS / "source-manifest.json"
         self.inputs = read(source_ledger) if source_ledger.is_file() else None
+        self.joins = completed_joins(RESULTS / "join-assist.jsonl")
         if self.inputs and self.inputs["snapshot"] != self.snapshot:
             raise ValueError("Source ledger and editorial snapshot dates differ")
         census_path = RESULTS / "xml-census.json"
@@ -610,12 +621,40 @@ def placement_figure(e):
     return d
 
 
+def join_figure(runs):
+    """Show the full observed range and median for each phase on a single zero-based axis."""
+    phases=timing_ranges(runs)
+    d=Drawing(WIDTH,166)
+    left,span=131,315
+    step=max(1,ceil(max(values[3] for _,values in phases)/4))
+    axis_max=step*4
+    label(d,0,152,"Elapsed minutes per article partition",10,INK,True)
+    label(d,WIDTH,152,"Runs",8,FAINT,True,"end")
+    for tick in range(5):
+        x=left+span*tick/4
+        rule(d,x,31,x,140)
+        label(d,x,18,tick*step,8,FAINT,align="middle")
+    for i,(phase,(n,low,middle,high)) in enumerate(phases):
+        y=132-i*22
+        start,mid,end=(left+span*x/axis_max for x in (low,middle,high))
+        label(d,0,y-3,phase,9,INK,phase=="Complete join")
+        rule(d,start,y,end,y,TEAL,2)
+        for x in (start,end):
+            rule(d,x,y-3.5,x,y+3.5,TEAL,1)
+        d.add(Circle(mid,y,3.2,fillColor=BLUE,strokeColor=BLUE))
+        label(d,WIDTH,y-3,n,9,INK,align="end")
+    label(d,0,2,"Bars show observed minima and maxima. Dots mark medians.",8,FAINT)
+    return d
+
+
 def save_figures(e):
     FIGURES.mkdir(parents=True, exist_ok=True)
     figures = {"architecture": architecture(), "induction": induction_figure(e), "detectors": detector_figure(e)}
     measured = placement_figure(e)
     if measured:
         figures["placement"] = measured
+    if e.joins:
+        figures["source-joins"] = join_figure(e.joins)
     for name, drawing in figures.items():
         svg = renderSVG.drawToString(drawing)
         write(FIGURES/(name+".svg"),svg.decode("utf-8") if isinstance(svg,bytes) else svg)
@@ -647,6 +686,7 @@ def make_results(e):
             + links("pack", "browser","navigation") + "\n\n"
             + md_table(["Release","Input IDs","Cards","Search","Browse","Map points"],rows)
             + ("\n\n"+e.acquisition_status+" "+links(*source_keys) if e.inputs else "")
+            + ("\n\n"+join_time_note(e.joins)+f" [Phase timings and storage conditions]({repo('reports/experiments/storage/experiment.md')})" if e.joins else "")
             + "\n\n"+e.placement_status+" "+links("protocol","placement")+placement_view+"\n\n"
             +e.induction_status+" "+links("replay","circuit")+"\n\n"
             +md_table(["Expected token",*CONDITIONS.values(),"Selected minus intact (pp)"],e.intervention_rows())
@@ -680,6 +720,10 @@ def build_markdown(e, edition):
     if tile_receipt.is_file():
         tile_checks=read(tile_receipt)["cases"]
         http_text += f" With Twill withheld from the bundled catalog, {sum(c['status']=='pass' for c in tile_checks)} of {len(tile_checks)} browser viewports opened its card from a rendered tile."
+        crowded=[c['overlap'] for c in tile_checks if 'overlap' in c]
+        if crowded:
+            resolved=sum(row['selected'] in row['ids'] and row['selected']!=row['top'] for row in crowded)
+            http_text += f" In {resolved} of {len(crowded)} overlapping-pin tests the reader opened an article beneath the top pin."
     ref_text = (f"The frozen extraction contains {pretty(e.ref['entries'])} source entries from {len(e.ref['sources'])} subject lists, "
                 f"with {e.ref['unparsed']} unparsed numbered lines. The final comparison first resolves pages, deduplicates identities and excludes layout seeds."
                 if e.ref else "The frozen reference summary is pending.")
@@ -710,6 +754,13 @@ def build_markdown(e, edition):
            e.browser_status+" "+links("browser")+"\n\n"+e.detector_status+" "+links("gwosc","ligo")+"\n\n"+forecast_table+"\n\n"+scoring_note+" "+links("gjp","lessons"),
            "A probability issued before closure can be evaluated after resolution. A conditional pathway fixes assumptions and a horizon. A mouse axon fluorescence trace, a numerical prediction-error diagram and a simultaneous detector trace each have different units and supporting evidence. Browser completion measures access to these distinctions. "+links("reward","td","ar6","lessons")),
     }
+    if e.joins:
+        rows=[[pretty(r['partition']),pretty(r['articles']),*[f"{r[key]/60:.2f}" if key in r else '—' for _,key in PHASES]] for r in e.joins]
+        timing=join_time_note(e.joins)+" Groups differ in article count, source size and concurrent disk activity. Several workers ran at the same time."
+        method=("The worker copied the XML database and the matching search extracts to the SSD, joined exact article revisions, and copied the result back to the bulk drive. It compared the source and output ID digests and reread the transferred bytes for a checksum. Durations are elapsed minutes. An em dash marks an unrecorded phase. "
+                +links('join_times','join_method')+"\n\n![Observed phase durations in minutes](../../../docs/figures/source-joins.svg)\n\n"
+                +md_table(['First page ID','Articles',*[name+' (min)' for name,_ in PHASES]],rows))
+        ledger['storage']=("Building and verifying article partitions",method,timing+" Estimating a storage-device effect would require matched inputs and controlled load. "+links('join_times','handoff'))
     table = []
     for slug, (name, method, learning) in ledger.items():
         write(REPORTS / "experiments" / slug / "experiment.md", f"# {name}\n\n{edition.isoformat()}\n\n{method}\n")
@@ -963,6 +1014,16 @@ def draw_paper(path, e, edition, figures, rendered):
     p.para("Readers can inspect the identity and revision behind an article and alter the inputs of source-linked examples. Publishing the denominators and the conditional results makes it possible to distinguish a functioning route from a tested scientific explanation.",("pack","browser","replay"))
     p.heading("Implications for study design")
     p.para("A subsequent navigation study could compare time to a specified revision and the accuracy of explaining a relationship, with randomized interface order and the same prompts across conditions. This would test whether spatial landmarks and source passages help readers complete those tasks.",("protocol","cartograph"))
+    if e.joins:
+        p.page("Appendix · build measurements")
+        p.title("How long a verified article join took")
+        p.para("Each worker read an XML partition and its search records, joined matching page and revision IDs on the workspace drive, and transferred its verified output back to bulk storage. The timing receipt records a monotonic elapsed duration and a UTC completion time. Individual rows and source digests are available in the experiment ledger.",("join_method","join_times"))
+        p.figure(figures['source-joins'])
+        p.cap("Figure A1. Each bar spans the observed run times of one phase. The first group's independent census ran separately from its timed join. The complete-join interval includes all time measured by the worker.",('join_times',))
+        times=[[name,str(n),f'{low:.2f}',f'{middle:.2f}',f'{high:.2f}'] for name,(n,low,middle,high) in timing_ranges(e.joins)]
+        p.table(['Phase','Runs','Min (min)','Median (min)','Max (min)'],times,[172,55,84,98,87])
+        p.heading("Interpreting the variation")
+        p.para("The original bulk-disk workers were observed during their intermediate SQLite lookups. The handoff retained those temporary files and checked the source ledger. Group sizes and simultaneous disk activity varied across the completed SSD-assisted runs. Estimating a storage-device effect would require matched inputs and controlled load. End-to-end release time also includes map construction, artifact audits and publication.",('handoff','join_times'))
     p.page("Appendix · source trail")
     p.title("Tracing an example to its source")
     p.para("Each route below links to the pinned Wikipedia revision for an example used in the lessons. The application adds the original experiment, mathematical argument or archive whenever a stronger claim requires it.",("lessons","models","permanent"))
