@@ -28,7 +28,7 @@ During a long build the project publisher runs `uv run python -m knowledge_atlas
 
 ## Regenerate the report
 
-The following command regenerates the dated PDF, summary, quantitative README section, vector figures, experiment ledger and internal methods review. Node.js is needed to import the same static lesson catalog used by the reader. The report uses the checked-in empirical and browser records. If the external data directory is absent, it reads the small release and reference manifests preserved in the repository. [Saved manifests](../reports/experiments/records) · [Raw observations](../results) · [Report generator](../scripts/report_atlas.py)
+The following command regenerates the dated PDF, summary, figures, experiment ledger and internal methods review. It updates the measured results in the README and the public edition described in the Hugging Face dataset card. Node.js imports the same lesson catalog as the reader. The report reads the checked-in observations and can reproduce its tables from the saved manifests when the bulk directory is absent. [Saved manifests](../reports/experiments/records) · [Raw observations](../results) · [Report generator](../scripts/report_atlas.py)
 
 ```powershell
 uv run python scripts/report_atlas.py --date 2026-11-30 --sync-readme

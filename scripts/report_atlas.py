@@ -125,6 +125,16 @@ def write(path, text):
             temp.write_text(text, encoding="utf-8")
 
 
+def replace_measured_section(path, name, content):
+    """Keep authored documentation around the marker pair when measurements change."""
+    start, end = f"<!-- {name}:start -->", f"<!-- {name}:end -->"
+    original = path.read_text(encoding="utf-8")
+    if original.count(start) != 1 or original.count(end) != 1 or original.index(start) > original.index(end):
+        raise ValueError(f"Expected one ordered {name} marker pair in {path.name}")
+    before, after = original.split(start,1)[0], original.split(end,1)[1]
+    write(path, before + start + "\n\n" + content.rstrip() + "\n\n" + end + after)
+
+
 def capture(name, source, transform=None):
     """Keep lightweight exact manifests or declared summaries usable on a clean checkout."""
     target = RECORDS / (name + ".json")
@@ -255,6 +265,22 @@ class Evidence:
             c = self.full["coverage"]
             return f"The partial corpus build maps {pretty(c['allFourDestinations'])} of its {pretty(c['expected'])} input IDs. Full-snapshot coverage is pending."
         return "A complete, independently audited map of the snapshot is pending."
+
+    def dataset_edition(self):
+        """Describe the remotely probed release even when a larger local build is ready."""
+        edition = "snapshot" if self.http["complete"] else "preview"
+        text = (f"The public {edition} contains **{pretty(self.http['inventory'])} searchable, mapped articles**. "
+                f"[Manifest for this verified edition]({self.http['base']}manifest.json)")
+        if self.census:
+            text += (f"\n\nThe November XML inventory contains {pretty(self.census['canonical_ids'])} eligible articles "
+                     f"and {pretty(self.census['redirects'])} redirect titles. "
+                     f"[XML census]({HUB}/blob/main/research/xml-census.json) · "
+                     f"[Checksummed source files]({HUB}/blob/main/research/source-manifest.json)")
+        if self.http["complete"] and self.complete and self.http["version"] == self.full["version"]:
+            counts = self.full["counts"]
+            text += (f"\n\nThe title index resolves {pretty(counts['aliasesResolved'])} redirects. "
+                     f"{pretty(counts['aliasesUnresolved'])} have no eligible destination in the snapshot.")
+        return text
 
     @property
     def preview_status(self):
@@ -953,20 +979,15 @@ def main():
     parser.add_argument("--data-root",type=Path,default=Path("D:/AI/knowledge-atlas-20261101"),
                         help="Bulk project directory. Saved report evidence is used when it is absent.")
     parser.add_argument("--date",type=date.fromisoformat,default=date.today(),help="ISO date printed in the paper.")
-    parser.add_argument("--sync-readme",action="store_true",help="Replace the existing paired atlas-results markers.")
+    parser.add_argument("--sync-readme",action="store_true",help="Update the measured sections in the README and Hugging Face dataset card.")
     args=parser.parse_args()
     evidence=Evidence(args.data_root)
     rendered=build_markdown(evidence,args.date)
     figures=save_figures(evidence)
     pages=build_paper(evidence,args.date,figures,rendered)
     if args.sync_readme:
-        readme=ROOT/"README.md"
-        start,end="<!-- atlas-results:start -->","<!-- atlas-results:end -->"
-        original=readme.read_text(encoding="utf-8")
-        if original.count(start)!=1 or original.count(end)!=1 or original.index(start)>original.index(end):
-            raise SystemExit("Expected exactly one ordered atlas-results marker pair in README.md")
-        before=original.split(start,1)[0];after=original.split(end,1)[1]
-        write(readme,before+start+"\n\n"+rendered[0]+"\n"+end+after)
+        replace_measured_section(ROOT/"README.md", "atlas-results", rendered[0])
+        replace_measured_section(ROOT/"docs/dataset-card.md", "atlas-edition", evidence.dataset_edition())
     print(f"{args.date.isoformat()} | Wrote {pages} PDF pages, {len(figures)} source-linked figures, study tables and experiment records.")
 
 

@@ -17,6 +17,12 @@ The preregistration and run matrix precede evaluation. See the [source repositor
 
 ## Explore the release
 
+<!-- atlas-edition:start -->
+
+The public preview contains **334 searchable, mapped articles**. [Manifest for this verified edition](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/resolve/3721fd3d6907c4ecddb5cd1c23d51c57a1b09f20/atlas/manifest.json)
+
+<!-- atlas-edition:end -->
+
 The public reader looks up article titles and redirect aliases in a prefix index. The territory placement uses subject outlines, Wikipedia links and available Wikimedia topic probabilities. Open the manifest to inspect the published coverage and the checks that produced it. [Release manifest](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/atlas/manifest.json) · [Data format](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/docs/data-format.md) · [Interactive atlas](https://burnycoder.github.io/visual-map-of-all-human-knowledge/)
 
 The vector tiles store the points and labels that draw the map. A separate pilot computed article embeddings locally and kept them on the project data drive. [Tile specification](https://mapbox.github.io/vector-tile-spec/) · [Pilot disposition](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/reports/embedding-extension.md)

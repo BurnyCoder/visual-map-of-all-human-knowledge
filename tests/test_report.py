@@ -23,6 +23,10 @@ def test_complete_report_fits_with_field_intervals_and_case_readings(tmp_path, m
                 "aliasesResolved", "aliasesUnresolved", "modelExcludedDisambiguations", "disambiguationsWithStoredTopics"):
         evidence.full["counts"][key] = large_count
     evidence.census = {"canonical_ids": large_count, "redirects": large_count}
+    evidence.http = {**evidence.http, "complete": False, "inventory": len(evidence.catalog["articles"])}
+    assert f"public preview contains **{evidence.http['inventory']:,}" in evidence.dataset_edition()
+    evidence.http.update(complete=True, version=evidence.full["version"], inventory=large_count)
+    assert f"title index resolves {large_count:,} redirects" in evidence.dataset_edition()
     rates = dict.fromkeys(report.METHODS, 0.5)
     bands = {method: [0.49, 0.51] for method in rates}
     fields = {p["field"]: {"n": 9999, **rates, "agreement95": bands, "pairedDifference95": [-0.01, 0.01]}
