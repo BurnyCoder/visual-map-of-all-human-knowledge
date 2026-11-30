@@ -18,6 +18,14 @@ dependencies = [
     "shapely>=2.2.0",
 ]
 
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["knowledge_atlas*"]
+
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",

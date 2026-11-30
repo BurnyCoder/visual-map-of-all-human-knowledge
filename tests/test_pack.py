@@ -6,6 +6,7 @@ import json
 import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 
 from knowledge_atlas.pack import build_release
@@ -33,7 +34,7 @@ class PackTests(unittest.TestCase):
         for index, articles in enumerate(([(2, "Café", "culture"), (4, "𐐀 word", "uncertain")],
                                            [(11, "Weaving", "culture")])):
             name = f"part-{index}.sqlite"
-            with sqlite3.connect(self.corpus / name) as db:
+            with closing(sqlite3.connect(self.corpus / name)) as db, db:
                 db.executescript("""CREATE TABLE articles(id INTEGER PRIMARY KEY,rev,title,
                   lead,sections,links,topics,domain,why);
                   CREATE TABLE redirects(title TEXT PRIMARY KEY,target TEXT);""")
