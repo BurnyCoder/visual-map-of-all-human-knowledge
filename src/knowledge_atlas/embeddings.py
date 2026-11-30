@@ -75,12 +75,13 @@ def inspect_block(path: Path, expected: list) -> dict:
     table = pq.read_table(path)
     ids = table["page_id"].to_pylist()
     revs = table["revision_id"].to_pylist()
+    titles = table["title"].to_pylist()
     hashes = table["input_sha256"].to_pylist()
     texts = table["input_text"].to_pylist()
     if len(ids) != len(expected) or len(set(ids)) != len(ids):
         raise ValueError("Duplicate or missing output page IDs")
     for i,row in enumerate(expected):
-        if (ids[i],revs[i],hashes[i],texts[i]) != (row[0],row[1],row[4],row[3]) or hashlib.sha256(texts[i].encode()).digest() != hashes[i]:
+        if (ids[i],revs[i],titles[i],texts[i],hashes[i]) != row or hashlib.sha256(texts[i].encode()).digest() != hashes[i]:
             raise ValueError(f"Output identity mismatch at row {i}")
     values = table["embedding"].combine_chunks().values.to_numpy(zero_copy_only=False).reshape(-1,DIM)
     return dict(count=len(ids),first_id=ids[0],last_id=ids[-1],identity_sha256=identity_hash(expected),
@@ -174,7 +175,7 @@ def process_source(root: Path, release: Path, encoder: Encoder, split: str, name
         emit(root,"embedding_shard",split=split,source=name,count=len(block),source_total=total,rows_per_second=round(len(block)/max(seconds,.001),2))
     if total!=source_count or (source_hash and ids.hexdigest()!=source_hash):
         raise ValueError(f"Source and output ID counts/digests disagree for {name}")
-    manifest=dict(source=name,count=total,source_id_sha256=ids.hexdigest(),files=files)
+    manifest=dict(source=name,count=total,source_id_sha256=ids.hexdigest(),runtime=encoder.identity,files=files)
     atomic_json(progress/(name+".source.json"),manifest)
     return manifest
 
@@ -184,6 +185,12 @@ def publish_manifest(release: Path, full_sources: int, encoder: Encoder) -> None
     groups={}
     for split in ("preview","articles"):
         infos=[json.loads(p.read_text()) for p in sorted((release/"manifests"/split).glob("*.source.json"))]
+        previous=0
+        for source in infos:
+            for block in source["files"]:
+                if block["first_id"] <= previous:
+                    raise ValueError(f"Overlapping page ID ranges across {split} blocks")
+                previous=block["last_id"]
         groups[split]=dict(count=sum(m["count"] for m in infos),sources=len(infos),source_files=[m["source"] for m in infos])
     output=dict(snapshot=SNAPSHOT,model=MODEL,model_revision=REVISION,model_onnx_sha256=MODEL_SHA,tokenizer_sha256=TOKENIZER_SHA,
                 dimension=DIM,vector_dtype="float16",maximum_wordpieces=MAX_TOKENS,created=timestamp(),
@@ -198,7 +205,8 @@ def run(args) -> None:
     release.mkdir(parents=True,exist_ok=True)
     encoder=Encoder(args.model_dir or root/"embedding-tools"/"minilm",args.device,args.batch)
     audit=encoder.reference_check()
-    atomic_json(release/"model-validation.json",dict(model=MODEL,revision=REVISION,runtime=encoder.identity,**audit))
+    validation="model-validation.json" if args.phase=="preview" else "model-validation-articles.json"
+    atomic_json(release/validation,dict(model=MODEL,revision=REVISION,runtime=encoder.identity,**audit))
     emit(root,"embedding_model_validated",**encoder.identity,**audit)
     inventory=json.loads((root/"sources.json").read_text()) if (root/"sources.json").exists() else {"files":[]}
     expected=sum(f["kind"]=="xml" for f in inventory["files"])

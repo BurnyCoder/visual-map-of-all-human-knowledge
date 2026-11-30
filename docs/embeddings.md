@@ -1,6 +1,8 @@
-# Article embeddings
+# Archived local article-vector pilot
 
-Each canonical article gets a 384-coordinate vector from the published `sentence-transformers/all-MiniLM-L6-v2` checkpoint. Use cosine similarity to compare the texts represented by two vectors. A high similarity is evidence of resemblance under this model. It provides no independent support for a factual or causal relationship. [Model card and intended uses](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41)
+The reader uses title and redirect indexes and cited subject links. The pilot below is an optional, local experiment that was discontinued after the user limited distribution to data used by the atlas. Its vectors stayed on the data drive. The release and publication commands operate on the atlas package only. [Protocol disposition](../reports/embedding-extension.md)
+
+The pilot represented a sampled article with a 384-coordinate vector from the published `sentence-transformers/all-MiniLM-L6-v2` checkpoint. Cosine similarity measures resemblance between the encoded texts under this model. [Model card and intended uses](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41)
 
 ## Inputs and computation
 

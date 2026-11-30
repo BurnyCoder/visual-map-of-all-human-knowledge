@@ -154,6 +154,7 @@ class Encoder:
         self.options.enable_mem_pattern = False
         self.options.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
         self.options.intra_op_num_threads = 2
+        self.options.log_severity_level = 3
         self.model_dir = model_dir
         provider = {"dml":"DmlExecutionProvider","cuda":"CUDAExecutionProvider","cpu":"CPUExecutionProvider"}[device]
         if provider not in ort.get_available_providers():
@@ -205,7 +206,8 @@ class Encoder:
         cpu = ort.InferenceSession(str(self.model_dir/"onnx/model.onnx"),self.options,providers=["CPUExecutionProvider"])
         reference = reference_pool(cpu.run(["last_hidden_state"],feed)[0],feed["attention_mask"])
         actual = self.encode(examples).astype(np.float32)
-        cosines = np.sum(reference*actual,axis=1) / np.linalg.norm(actual,axis=1)
+        ref64,actual64 = reference.astype(np.float64),actual.astype(np.float64)
+        cosines = np.sum(ref64*actual64,axis=1)/(np.linalg.norm(ref64,axis=1)*np.linalg.norm(actual64,axis=1))
         if min(cosines) < 0.999 or len(tokens[-1].ids) != MAX_TOKENS:
             raise ValueError(f"Published-graph check failed: {cosines.tolist()}")
         return dict(cases=len(examples),minimum_cosine=float(min(cosines)),maximum_coordinate_error=float(np.max(np.abs(reference-actual))),long_input_tokens=len(tokens[-1].ids))
