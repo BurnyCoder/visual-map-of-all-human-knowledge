@@ -3,6 +3,7 @@
 import bz2
 import hashlib
 import json
+import os
 import sqlite3
 import sys
 import tempfile
@@ -14,9 +15,30 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from knowledge_atlas import corpus, corpus_classify as classify, corpus_text as content, corpus_navigation as navigation
 from knowledge_atlas.corpus_navigation_observation import measure
+from knowledge_atlas.corpus_local_stage import stage_verified
 
 
 class CorpusTests(unittest.TestCase):
+    @unittest.skipUnless(os.name == "nt", "The live edition uses Windows' no-overwrite directory rename")
+    def test_local_stage_adopts_complete_output_once_and_preserves_existing_owner(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            (root / "stage/cirrus").mkdir(parents=True)
+            (root / "stage/navigation").mkdir()
+            (root / "raw/cirrus").mkdir(parents=True)
+            name = "enwiki_content-20261101-00000.json.bz2"
+            raw = root / "raw/cirrus" / name
+            row = dict(namespace=0, page_type="primary", page_id=7, version=23, category=[navigation.TAG])
+            raw.write_bytes(bz2.compress(("{}\n" + json.dumps(row) + "\n").encode()))
+            checksum = hashlib.sha256(raw.read_bytes()).hexdigest()
+            raw.with_suffix(".bz2.sha256.json").write_text(json.dumps({"sha256": checksum}))
+            files = [dict(kind="xml", name="enwiki-2026-11-01-p2p15.xml.bz2"), dict(kind="cirrus", name=name, size=raw.stat().st_size)]
+            (root / "sources.json").write_text(json.dumps({"files": files}))
+            result = stage_verified(root, root / "scratch", name, reserve_bytes=0)
+            self.assertEqual((result["outcome"], result["records"], result["navigation_pairs"]), ("adopted", 1, 1))
+            self.assertEqual(json.loads((root / "stage/cirrus" / name / "meta.json").read_text())["primary"], 1)
+            self.assertEqual(stage_verified(root, root / "scratch", name, reserve_bytes=0)["outcome"], "owned_by_primary_importer")
+
     def test_exploratory_counts_use_exact_search_fields_and_verify_compressed_input(self):
         with tempfile.TemporaryDirectory() as scratch:
             root = Path(scratch)
