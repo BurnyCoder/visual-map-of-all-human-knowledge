@@ -105,6 +105,16 @@ def emitted_set(db: sqlite3.Connection) -> set:
     return set(db.execute("SELECT id,rev FROM articles WHERE substr(why,1,?)=?", (len(PREFIX), PREFIX)))
 
 
+def acknowledged_partition(folder: Path, target: Path, number: int, source_digest: str) -> bool:
+    """Only the primary coordinator may acknowledge ownership of a finished range."""
+    manifest = folder / "corpus-manifest.json"
+    if target.with_suffix(".building").exists() or not manifest.is_file():
+        return False
+    published = json.loads(manifest.read_text(encoding="utf-8"))["parts"]
+    return any(item["number"] == number and item["file"] == target.name and item.get("source_audit_pass")
+               and item.get("source_id_sha256") == source_digest for item in published)
+
+
 def certify_part(root: Path, number: int, candidates: set, cache_hash: str) -> dict | None:
     """Commit only exact navigation membership, then publish a resumable independent proof."""
     folder = result_dir(root)
@@ -115,6 +125,8 @@ def certify_part(root: Path, number: int, candidates: set, cache_hash: str) -> d
     part = json.loads(part_path.read_text(encoding="utf-8"))
     if not part.get("source_audit_pass") or part["number"] != number:
         raise ValueError(f"Unverified source partition: {target.name}")
+    if not acknowledged_partition(folder, target, number, part["source_id_sha256"]):
+        return None
     proof_dir = folder / "navigation-exact"
     proof_dir.mkdir(exist_ok=True)
     proof_path = proof_dir / part_path.name
@@ -130,6 +142,8 @@ def certify_part(root: Path, number: int, candidates: set, cache_hash: str) -> d
                 and proof["navigation_expected_pairs_sha256"] == proof["navigation_emitted_pairs_sha256"]):
             return proof
     expected, prior, matched, evidence = expected_set(root, stage_dir(root) / "xml" / target.name, candidates)
+    if not acknowledged_partition(folder, target, number, part["source_id_sha256"]):
+        return None
     with closing(sqlite3.connect(target, timeout=90)) as db:
         # SQLite rolls back an interrupted update. A restart before the atomic proof
         # or stamp write re-reads the actual database and safely verifies it again.
@@ -174,7 +188,10 @@ def publish_global(root: Path, catalog: dict, by_number: dict, proofs: dict) -> 
         return False
     for part in parts:
         proof = proofs[part["number"]]
-        actual = (folder / part["file"]).stat()
+        target = folder / part["file"]
+        if target.with_suffix(".building").exists():
+            return False
+        actual = target.stat()
         counts = (part["disambiguations"], part["navigation_expected_count"], part["navigation_emitted_count"],
                   proof["navigation_expected_count"], proof["navigation_emitted_count"])
         digests = (part["navigation_expected_pairs_sha256"], part["navigation_emitted_pairs_sha256"],

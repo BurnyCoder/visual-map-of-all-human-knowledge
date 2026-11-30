@@ -41,7 +41,18 @@ class NavigationExactTests(unittest.TestCase):
             db.commit()
         self.part = dict(number=10, file=self.target.name, source_audit_pass=True, source_id_sha256="a"*64)
         atomic_json(self.stamp, self.part)
+        atomic_json(self.folder/"corpus-manifest.json",dict(snapshot="2026-11-01",complete=False,expected_parts=1,parts=[self.part]))
         self.candidates = {(11,102),(12,999),(13,105),(99,188)}
+
+    def test_assisted_output_waits_for_primary_acknowledgment_and_active_writer(self):
+        manifest = self.folder/"corpus-manifest.json"
+        atomic_json(manifest,dict(parts=[]))
+        self.assertIsNone(exact.certify_part(self.root,10,self.candidates,"cache"))
+        atomic_json(manifest,dict(parts=[self.part]))
+        self.target.with_suffix(".building").touch()
+        self.assertIsNone(exact.certify_part(self.root,10,self.candidates,"cache"))
+        self.target.with_suffix(".building").unlink()
+        self.assertTrue(exact.certify_part(self.root,10,self.candidates,"cache")["navigation_exact_set_verified"])
 
     def test_mixed_sources_mismatched_revisions_and_exact_readback(self):
         proof = exact.certify_part(self.root, 10, self.candidates, "cache")
