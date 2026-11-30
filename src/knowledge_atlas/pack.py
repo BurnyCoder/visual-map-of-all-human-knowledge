@@ -145,6 +145,7 @@ def write_indexes(db, parts, base, outlines, log):
     log("Encoded revision-cited cards; indexing canonical titles and redirect aliases")
     search = PackWriter(base, "search", 1024)
     db.execute("PRAGMA temp_store=FILE")
+    db.execute("PRAGMA temp.cache_size=-131072")
     canonical = db.execute(CANONICAL_SEARCH_SQL)
     aliases = db.execute(ALIAS_SEARCH_SQL)
     for raw in heapq.merge(canonical, aliases, key=lambda row: (row[0], row[1])):
@@ -186,7 +187,7 @@ def build_release(corpus, territories, output, work, *, max_zoom=10, catalog=Non
                                            max_zoom, log)
             state.update(counts=counts, partitions=audits)
             write_json(state_path, state)
-        with closing(readonly(catalog_db)) as db:
+        with closing(readonly(catalog_db,cache_mib=256)) as db:
             prior_cached = "buckets" in state or (base / "articles.pmtiles").is_file()
             if "buckets" not in state or not (base / "index").exists():
                 state["buckets"], state["fallbackIntroductions"], state["referenceOnly"] = write_indexes(db, parts, base, outlines, log)

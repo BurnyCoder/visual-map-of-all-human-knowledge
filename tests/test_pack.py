@@ -172,6 +172,19 @@ class PackTests(unittest.TestCase):
             db.execute(TILE_INDEX_SQL)
             self.assertTrue(any("COVERING INDEX tile_order" in step for step in plan(db,TILE_ROWS_SQL)))
 
+    def test_redirect_residuals_resolve_before_one_final_copy_to_the_catalog(self):
+        from knowledge_atlas.pack_catalog import resolve_redirect_chains
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.executescript("CREATE TABLE aliases(title TEXT NOT NULL,target TEXT,id INTEGER);"
+                             "CREATE UNIQUE INDEX alias_title ON aliases(title)")
+            db.executemany("INSERT INTO aliases VALUES(?,?,?)",[
+                ("A","B",None),("B","C",None),("C","D",None),("D","Landmark",11),
+                ("Distant","Missing",None),("Loop A","Loop B",None),("Loop B","Loop A",None)])
+            resolve_redirect_chains(db)
+            self.assertEqual(dict(db.execute("SELECT title,id FROM aliases")),
+                             {"A":11,"B":11,"C":11,"D":11,"Distant":None,"Loop A":None,"Loop B":None})
+            self.assertFalse(db.execute("SELECT name FROM sqlite_temp_master WHERE name='residual_aliases'").fetchall())
+
     def test_navigation_count_must_match_independent_source_receipt(self):
         source = self.corpus/"corpus-manifest.json"
         state = json.loads(source.read_bytes())
@@ -228,6 +241,10 @@ class PackTests(unittest.TestCase):
         records = [row for _,block in read_blocks(base,"families",{weaving["bucket"]:2}) for row in block]
         self.assertEqual(records,[[2,"Café",102,"Alias",11,"Weaving"],[4,"𐐀 word",104,"Chain",11,"Weaving"]])
         self.assertEqual(manifest["coverage"]["familyLinks"],{"verified":True,"postings":4,"families":3})
+        with closing(readonly(self.work/manifest["version"]/"family-postings.sqlite")) as stage:
+            self.assertEqual(stage.execute("SELECT wr FROM pragma_table_list WHERE name='posts'").fetchone()[0],1)
+            long_query="SELECT bucket,key,id,title,rev,matched,member FROM posts ORDER BY bucket,key,title,id"
+            self.assertEqual([step[-1] for step in stage.execute("EXPLAIN QUERY PLAN "+long_query)],["SCAN posts"])
         for page_id, title, rev, literal, _, _ in records:
             card = next(r for _, block in read_blocks(base,"cards",manifest["buckets"]["cards"])
                         for r in block if r["id"]==page_id)

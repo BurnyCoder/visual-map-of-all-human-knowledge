@@ -73,11 +73,18 @@ class Families:
 def stage_postings(path, parts, families, log):
     """External-sort source-derived memberships on the bulk volume; commit only a finished stage."""
     temporary = path.with_suffix(".building")
+    spool = path.with_suffix(".spool")
     temporary.unlink(missing_ok=True)
+    spool.unlink(missing_ok=True)
     with closing(sqlite3.connect(temporary)) as stage:
+        stage.execute("ATTACH DATABASE ? AS spool",(str(spool),))
         stage.executescript("""PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF;
-            PRAGMA temp_store=FILE; PRAGMA cache_size=-32768;
-            CREATE TABLE posts(bucket TEXT,key TEXT,id INTEGER,title TEXT,rev INTEGER,matched TEXT,member INTEGER);""")
+            PRAGMA spool.journal_mode=OFF; PRAGMA spool.synchronous=OFF;
+            PRAGMA temp_store=FILE; PRAGMA cache_size=-131072;
+            PRAGMA spool.cache_size=-65536; PRAGMA temp.cache_size=-65536;
+            CREATE TABLE spool.unordered(bucket TEXT,key TEXT,id INTEGER,title TEXT,rev INTEGER,matched TEXT,member INTEGER);
+            CREATE TABLE posts(bucket TEXT,key TEXT,id INTEGER,title TEXT,rev INTEGER,matched TEXT,member INTEGER,
+                               PRIMARY KEY(bucket,key,title,id)) WITHOUT ROWID;""")
         pending = []
         if families.names:
             for part, _ in parts:
@@ -89,14 +96,18 @@ def stage_postings(path, parts, families, log):
                             pending.extend((bucket,key,page_id,title,revision,literal,member)
                                            for bucket,(literal,member) in found.items())
                         if len(pending) >= 8192:
-                            stage.executemany("INSERT INTO posts VALUES(?,?,?,?,?,?,?)",pending)
+                            stage.executemany("INSERT INTO spool.unordered VALUES(?,?,?,?,?,?,?)",pending)
                             pending.clear()
                 log(f"Collected literal family links from {part.name}")
-        stage.executemany("INSERT INTO posts VALUES(?,?,?,?,?,?,?)",pending)
-        # A source ID occurs at most once per family; its title and canonical identity travel together.
-        stage.execute("CREATE UNIQUE INDEX posting_order ON posts(bucket,key,title,id)")
+        stage.executemany("INSERT INTO spool.unordered VALUES(?,?,?,?,?,?,?)",pending)
+        # Sort the append-only spool once. A WITHOUT ROWID table stores each evidence
+        # payload alongside its unique ordering key, so both subsequent passes scan it
+        # sequentially. https://www.sqlite.org/withoutrowid.html
+        stage.execute("""INSERT INTO posts SELECT bucket,key,id,title,rev,matched,member
+                         FROM spool.unordered ORDER BY bucket,key,title,id""")
         stage.commit()
     temporary.replace(path)
+    spool.unlink()
 
 
 def source_rows(stage, families):
