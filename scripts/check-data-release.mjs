@@ -37,6 +37,10 @@ probes.push({query:"Moral philosophy",kind:"redirect",expectedId:9258});
 // On the completed corpus exercise ordinary cards from across the entire territory outline.
 // Fixed midpoints keep this small deployment check repeatable, without a title popularity filter.
 if (api.manifest.complete) {
+  // The original revisions identify the named senses and an article-namespace list.
+  // https://en.wikipedia.org/w/index.php?oldid=1380113383 and https://en.wikipedia.org/w/index.php?oldid=1377683963
+  probes.push({query:"Mercury",kind:"disambiguation",expectedId:19007,expectedRevision:1380113383},
+              {query:"List of chemical elements",kind:"list",expectedId:2152181,expectedRevision:1377683963});
   for (const domain of Object.keys(api.manifest.buckets.browse).sort()) {
     const first=await api.browse(domain);
     const middle=first.pages>1 ? await api.browse(domain,{page:Math.floor(first.pages/2)}) : first;
@@ -46,12 +50,21 @@ if (api.manifest.complete) {
   }
 }
 const cases=[];
-for (const {query,kind,expectedId} of probes) {
+for (const {query,kind,expectedId,expectedRevision} of probes) {
   const matches=await api.search(query);
   const hit=matches.find(x=>x.matched===query && (!expectedId || x.id===expectedId));
   if (!hit) throw new Error(`No exact route from search to ${query}`);
   if (kind==="redirect" && hit.title===hit.matched) throw new Error(`Expected a redirect for ${query}`);
   const card=await api.article(hit.id);
+  if (expectedRevision && card.rev!==expectedRevision) throw new Error(`Wrong snapshot revision for ${query}`);
+  let navigation;
+  if (kind==="disambiguation") {
+    const senses=["Mercury (planet)","Mercury (element)","Mercury (mythology)"];
+    if (!card.disambiguation || !["general-reference","outline","landmark"].includes(card.navigationPlacement) ||
+        card.topics.length || card.alternateDomains.some(a=>a.basis!=="outline") ||
+        !senses.every(title=>card.links.includes(title))) throw new Error("Mercury lacks its audited navigation evidence");
+    navigation={placement:card.navigationPlacement,senses};
+  }
   const zoom=api.manifest.maxZoom;
   const px=(card.lon+180)/360*2**zoom;
   const py=(1-Math.asinh(Math.tan(card.lat*Math.PI/180))/Math.PI)/2*2**zoom;
@@ -75,7 +88,7 @@ for (const {query,kind,expectedId} of probes) {
   if (!expectedPoint || !card.rev || !card.lead) throw new Error(`Incomplete public path for ${query}`);
   cases.push({query,kind,id:hit.id,title:card.title,revision:card.rev,domain:card.domain,
     location:[card.lon,card.lat],tile:[zoom,x,y],tileContainsTitle:true,featureId:card.id,
-    featurePoint:expectedPoint,extent:layer.extent,source:card.source});
+    featurePoint:expectedPoint,extent:layer.extent,source:card.source,...(navigation?{navigation}:{})});
 }
 const manifest=api.manifest;
 const familyCases=[];

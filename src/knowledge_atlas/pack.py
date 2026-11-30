@@ -101,9 +101,9 @@ def write_indexes(db, parts, base, outlines, log):
         cursors = [s.execute("SELECT id,rev,title,lead,sections,links,topics FROM articles ORDER BY id")
                    for s in sources]
         ordered = heapq.merge(*cursors, key=lambda row: row["id"])
-        positions = db.execute("SELECT id,domain,lon,lat,why FROM pages ORDER BY id")
+        positions = db.execute("SELECT id,domain,lon,lat,why,navigation FROM pages ORDER BY id")
         for row, location in zip(ordered, positions, strict=True):
-            page_id, domain, lon, lat, why = location
+            page_id, domain, lon, lat, why, navigation = location
             if row["id"] != page_id:
                 raise ValueError("Source revision and catalog page identity differ")
             lead = row["lead"] or ""
@@ -117,12 +117,14 @@ def write_indexes(db, parts, base, outlines, log):
             elif lead.startswith(("This Wikipedia entry includes sections on ", "The cited Wikipedia revision identifies this entry.",
                                   "Wikipedia uses this page to distinguish subjects with similar names.", "The English Wikipedia snapshot lists “")):
                 kind = "description"
-            topics = json.loads(row["topics"] or "[]")
+            topics = [] if navigation else json.loads(row["topics"] or "[]")
             card = {"id": page_id, "rev": row["rev"], "title": row["title"], "lead": lead,
                     "sections": json.loads(row["sections"] or "[]"), "links": json.loads(row["links"] or "[]"),
                     "introKind": kind, "topics": topics, "domain": domain, "why": why,
                     "alternateDomains": alternate_domains(row["title"],domain,topics,outlines),
                     "lon": lon, "lat": lat, "source": f"https://en.wikipedia.org/w/index.php?oldid={row['rev']}"}
+            if navigation:
+                card.update(disambiguation=True,navigationPlacement=navigation)
             cards.add(str(page_id//1048576), page_id, card)
     buckets = {"cards": cards.finish()}
     log("Encoded revision-cited cards; indexing canonical titles and redirect aliases")
@@ -165,7 +167,7 @@ def build_release(corpus, territories, output, work, *, max_zoom=10, catalog=Non
         catalog_db, state_path = scratch / "catalog.sqlite", scratch / "stages.json"
         state = json.loads(state_path.read_bytes()) if state_path.exists() else {}
         if "counts" not in state or not catalog_db.exists():
-            counts, audits = build_catalog(catalog_db, parts, TerritoryMap(territories), anchor_records(catalog),
+            counts, audits = build_catalog(catalog_db, parts, TerritoryMap(territories), anchor_records(catalog), outlines,
                                            max_zoom, log)
             state.update(counts=counts, partitions=audits)
             write_json(state_path, state)

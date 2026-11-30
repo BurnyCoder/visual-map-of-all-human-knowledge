@@ -17,6 +17,17 @@ from .pack_geometry import earliest_zoom, world_pixel
 from .pack_store import normalized_key
 
 MODEL_SOURCE = "https://meta.wikimedia.org/wiki/Machine_learning_models/Production/Language_agnostic_link-based_article_topic"
+NAVIGATION_PREFIX = "Disambiguation page."
+
+
+def is_disambiguation(why):
+    """The certified corpus producer writes this fixed prefix for revision-checked navigation pages."""
+    return (why or "").startswith(NAVIGATION_PREFIX)
+
+
+def applicable_topics(why, raw):
+    """The pinned Wikimedia model card excludes concept-navigation pages from its intended scope."""
+    return [] if is_disambiguation(why) else json.loads(raw or "[]")
 
 
 def readonly(path: Path):
@@ -74,30 +85,49 @@ def alternate_domains(title, home, topics, outlines):
     return sorted(options.values(),key=lambda choice:(choice["basis"]!="outline",choice["domain"]))
 
 
-def article_position(row, atlas, anchors):
+def article_position(row, atlas, anchors, outlines):
     """Respect matching editorial revisions and retain a truthful fallback for unmatched labels."""
     domain = row["domain"] if row["domain"] in atlas.regions else "uncertain"
+    navigation = is_disambiguation(row["why"])
     anchor = anchors.get(row["id"])
     if anchor and int(anchor["rev"]) == row["rev"] and all(k in anchor for k in ("lon", "lat", "domain")):
         domain = anchor["domain"]
         lon, lat = float(anchor["lon"]), float(anchor["lat"])
         if domain not in atlas.regions or not shapely.intersects_xy(atlas.regions[domain].geometry, lon, lat):
             raise ValueError(f"Catalog point {row['id']} is outside its declared {domain!r} territory")
-        return domain, lon, lat, anchor.get("why") or "Placed on the curated subject route.", True
+        why = anchor.get("why") or "Placed on the curated subject route."
+        if navigation and not is_disambiguation(why):
+            why = f"{NAVIGATION_PREFIX} {why}"
+        return domain, lon, lat, why, True, "landmark" if navigation else ""
+    if navigation:
+        direct = outlines.get(canonical_title(row["title"]),{})
+        if direct:
+            domain = min(direct)
+            page,revision = direct[domain]
+            why = f"{NAVIGATION_PREFIX} Listed in {page} (Wikipedia revision {revision})."
+            placement = "outline"
+        else:
+            domain = "reference"
+            why = f"{NAVIGATION_PREFIX} General reference collects navigation pages that distinguish the senses of a shared title."
+            placement = "general-reference"
+        # Both the territory decision and its local coordinates are independent of upstream topic scores.
+        lon, lat = atlas.locate(row["id"],domain)
+        return domain,lon,lat,why,False,placement
     # Cirrus weighted_tags has no ranking contract. Pick the strongest supported
     # subject within the assigned field; alphabetical order breaks confidence ties.
     family = region_labels(json.loads(row["topics"] or "[]")).get(domain,(0,""))[1]
     lon, lat = atlas.locate(row["id"], domain, family)
     why = row["why"] or "The source inventory gives no confident subject assignment."
-    return domain, lon, lat, why, False
+    return domain, lon, lat, why, False, ""
 
 
-def build_catalog(path, parts, atlas, anchors, max_zoom, log):
+def build_catalog(path, parts, atlas, anchors, outlines, max_zoom, log):
     """Validate each XML-qualified ID inventory before resolving cross-partition redirect chains."""
     stage = path.with_suffix(".building.sqlite")
     if stage.exists():
         stage.unlink()
-    counts = {"articles": 0, "redirects": 0, "anchors": 0}
+    counts = {"articles": 0, "redirects": 0, "anchors": 0,
+              "modelExcludedDisambiguations":0,"disambiguationsWithStoredTopics":0}
     audits = []
     # SQLite pragmas apply only to replaceable scratch data. Source databases are read-only.
     with closing(sqlite3.connect(stage)) as db:
@@ -110,7 +140,7 @@ def build_catalog(path, parts, atlas, anchors, max_zoom, log):
                 id INTEGER PRIMARY KEY, title TEXT NOT NULL, key TEXT NOT NULL,
                 domain TEXT NOT NULL, lon REAL NOT NULL, lat REAL NOT NULL,
                 wx INTEGER NOT NULL, wy INTEGER NOT NULL, minzoom INTEGER NOT NULL,
-                seeded INTEGER NOT NULL, why TEXT NOT NULL
+                seeded INTEGER NOT NULL, why TEXT NOT NULL, navigation TEXT NOT NULL
             );
             CREATE TABLE aliases(title TEXT PRIMARY KEY, key TEXT NOT NULL, target TEXT NOT NULL,
                                  first_letter TEXT, id INTEGER);
@@ -118,6 +148,7 @@ def build_catalog(path, parts, atlas, anchors, max_zoom, log):
         for srcpath, info in parts:
             digest = hashlib.sha256()
             count = 0
+            navigation_count = 0
             with closing(readonly(srcpath)) as source:
                 cur = source.execute("SELECT id,rev,title,domain,why,topics FROM articles ORDER BY id")
                 while rows := cur.fetchmany(4096):
@@ -126,14 +157,17 @@ def build_catalog(path, parts, atlas, anchors, max_zoom, log):
                         page_id = row["id"]
                         if not isinstance(page_id, int) or page_id < 1 or not isinstance(row["rev"], int) or row["rev"] < 1:
                             raise ValueError(f"Missing page ID or revision in {srcpath.name}")
-                        domain, lon, lat, why, seeded = article_position(row, atlas, anchors)
+                        domain, lon, lat, why, seeded, navigation = article_position(row, atlas, anchors, outlines)
                         wx, wy = world_pixel(lon, lat)
                         minzoom = min(3, max_zoom) if seeded else earliest_zoom(page_id, max_zoom, min(3, max_zoom))
                         insert.append((page_id, row["title"], normalized_key(row["title"]), domain,
-                                       lon, lat, wx, wy, minzoom, int(seeded), why))
+                                       lon, lat, wx, wy, minzoom, int(seeded), why, navigation))
                         digest.update(f"{page_id}\n".encode("ascii"))
                         counts["anchors"] += seeded
-                    db.executemany("INSERT INTO pages VALUES(?,?,?,?,?,?,?,?,?,?,?)", insert)
+                        if navigation:
+                            navigation_count += 1
+                            counts["disambiguationsWithStoredTopics"] += bool(json.loads(row["topics"] or "[]"))
+                    db.executemany("INSERT INTO pages VALUES(?,?,?,?,?,?,?,?,?,?,?,?)", insert)
                     count += len(rows)
                 cur = source.execute("SELECT title,target FROM redirects")
                 while rows := cur.fetchmany(4096):
@@ -145,12 +179,15 @@ def build_catalog(path, parts, atlas, anchors, max_zoom, log):
             sql_hash = info.get("sql_id_sha256")
             if info.get("articles") is not None and int(info["articles"]) != count:
                 raise ValueError(f"Canonical row count differs from source manifest for {srcpath.name}")
+            if "disambiguations" in info and navigation_count != info["disambiguations"]:
+                raise ValueError(f"Disambiguation count differs from source receipt for {srcpath.name}")
             if (source_hash and observed != source_hash) or (sql_hash and observed != sql_hash):
                 raise ValueError(f"Article ID digest disagrees with {srcpath.name} source manifest")
             audits.append({"part": srcpath.name, "count": count, "sql_sha256": observed,
                             "source_sha256": source_hash,
                             "sourceVerified": bool(info.get("source_audit_pass") and source_hash == observed == sql_hash)})
             counts["articles"] += count
+            counts["modelExcludedDisambiguations"] += navigation_count
             db.commit()
             log(f"Indexed {count:,} canonical pages from {srcpath.name}")
         if not counts["articles"]:

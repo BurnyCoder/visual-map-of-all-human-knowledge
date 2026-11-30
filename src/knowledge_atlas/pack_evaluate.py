@@ -18,7 +18,7 @@ import numpy as np
 from .corpus_classify import classifier_domain, topic_scores
 from .corpus_text import canonical_title
 from .pack import DATA_HOME, source_inventory
-from .pack_catalog import alternate_domains, readonly
+from .pack_catalog import alternate_domains, applicable_topics, is_disambiguation, readonly
 from .pack_reference import CROSSWALK
 from .pack_store import encoded, write_json
 
@@ -68,10 +68,11 @@ def add_topic_baseline(cases, parts):
         with closing(readonly(path)) as db:
             for start in range(0,len(ordered),500):
                 group = ordered[start:start+500]
-                sql = "SELECT id,rev,topics FROM articles WHERE id IN (" + ",".join("?" for _ in group) + ")"
-                for page_id, rev, topics in db.execute(sql,group):
+                sql = "SELECT id,rev,topics,why FROM articles WHERE id IN (" + ",".join("?" for _ in group) + ")"
+                for page_id, rev, topics, why in db.execute(sql,group):
                     cases[page_id]["rev"] = rev
-                    cases[page_id]["topicOnly"] = classifier_domain(json.loads(topics or "[]"))
+                    cases[page_id]["disambiguation"] = is_disambiguation(why)
+                    cases[page_id]["topicOnly"] = classifier_domain(applicable_topics(why,topics))
     if any("topicOnly" not in r for r in cases.values()):
         raise ValueError("Reference ID missing from committed source partitions")
 
@@ -127,7 +128,7 @@ def audit_sample(parts, released, outlines):
     for path, _ in parts:
         with closing(readonly(path)) as db:
             for r in db.execute("SELECT id,rev,title,domain,why,links,topics FROM articles"):
-                links, domains = json.loads(r["links"] or "[]"), topic_scores(json.loads(r["topics"] or "[]"))
+                links, domains = json.loads(r["links"] or "[]"), topic_scores(applicable_topics(r["why"],r["topics"]))
                 strata = []
                 if len(links)<=2:
                     strata.append("lowLink")
@@ -142,6 +143,7 @@ def audit_sample(parts, released, outlines):
                         continue
                     item = {"id":r["id"],"title":r["title"],"revision":r["rev"],"domain":r["domain"],
                             "why":r["why"],"evidenceDomains":sorted(domains),"links":links,
+                            "disambiguation":is_disambiguation(r["why"]),
                             "source":f"https://en.wikipedia.org/w/index.php?oldid={r['rev']}"}
                     entry = (-priority,r["id"],item)
                     if len(heap)<30:
@@ -159,11 +161,11 @@ def audit_sample(parts, released, outlines):
         placeholders = ",".join("?" for _ in ids)
         homes = {r["id"]:(r["domain"],r["why"]) for r in released.execute(
             "SELECT id,domain,why FROM pages WHERE id IN (" + placeholders + ")",ids)}
-        query = "SELECT id,lead,sections,topics FROM articles WHERE id IN (" + placeholders + ")"
+        query = "SELECT id,lead,sections,topics,why FROM articles WHERE id IN (" + placeholders + ")"
         for path, _ in parts:
             with closing(readonly(path)) as db:
-                for page_id, lead, headings, raw_topics in db.execute(query,ids):
-                    topics = json.loads(raw_topics or "[]")
+                for page_id, lead, headings, raw_topics, why in db.execute(query,ids):
+                    topics = applicable_topics(why,raw_topics)
                     for record in held[page_id]:
                         record["lead"] = lead
                         record["firstHeadings"] = json.loads(headings or "[]")[:5]
@@ -193,6 +195,7 @@ def evaluate(corpus, release, work, reference_path, out, crosswalk=CROSSWALK):
     rows = list(cases.values())
     summary = calculate(rows, json.loads(crosswalk.read_bytes())["lists"])
     summary.update({"version":manifest["version"],"referenceEntries":len(reference["records"]),
+                    "topicOnlyAbstainedDisambiguations":sum(r["disambiguation"] and r["topicOnly"]=="uncertain" for r in rows),
                     "multipleSourceMemberships":sum(len(r["fields"])>1 for r in rows),
                     "exclusions":dict(Counter(r["reason"] for r in exclusions)),
                     "unparsedNumberedItems":len(reference["unparsed"]),

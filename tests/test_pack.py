@@ -11,9 +11,10 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 
-from knowledge_atlas.pack import build_release
+from knowledge_atlas.pack import build_release, source_inventory
+from knowledge_atlas.pack_catalog import readonly
 from knowledge_atlas.pack_geometry import TerritoryMap
-from knowledge_atlas.pack_evaluate import calculate
+from knowledge_atlas.pack_evaluate import add_topic_baseline, audit_sample, calculate
 from knowledge_atlas.pack_reference import parse_entries
 from knowledge_atlas.pack_serve import server
 from knowledge_atlas.pack_store import normalized_key, read_blocks
@@ -110,6 +111,15 @@ class PackTests(unittest.TestCase):
             build_release(self.corpus, self.territories, self.out, self.work, max_zoom=5)
         self.assertFalse((self.out / "manifest.json").exists())
 
+    def test_navigation_count_must_match_independent_source_receipt(self):
+        source = self.corpus/"corpus-manifest.json"
+        state = json.loads(source.read_bytes())
+        state["parts"][0]["disambiguations"] = 1
+        source.write_text(json.dumps(state))
+        with self.assertRaisesRegex(ValueError,"Disambiguation count"):
+            build_release(self.corpus,self.territories,self.out,self.work,max_zoom=5)
+        self.assertFalse((self.out/"manifest.json").exists())
+
     def test_full_release_waits_for_published_navigation_check(self):
         source = self.corpus/"corpus-manifest.json"
         state = json.loads(source.read_bytes())
@@ -167,6 +177,60 @@ class PackTests(unittest.TestCase):
     def test_normalization(self):
         self.assertEqual(normalized_key("  Crème__BRÛLÉE "), "creme brulee")
         self.assertEqual(normalized_key("𐐀 script"), "𐐨 script")
+
+    def test_disambiguation_preserves_senses_and_excludes_model_at_all_publication_boundaries(self):
+        regions = json.loads(self.territories.read_bytes())
+        regions["features"].extend([square("reference",-20),square("nature",-10),square("technology",0)])
+        self.territories.write_text(json.dumps(regions))
+        anchors = {"Café":{"nature":["Outline of physics",221],"culture":["Outline of art",222]},
+                   "Weaving":{"nature":["Outline of physics",221]}}
+        (self.corpus/"outline-anchors.json").write_text(json.dumps({"anchors":anchors}))
+        records = json.loads(self.catalog.read_bytes())
+        records["articles"][1].update(domain="culture",lon=12,lat=0.3,why="On the weaving route.")
+        self.catalog.write_text(json.dumps(records))
+        raw_scores = json.dumps(["STEM.Physics|900","STEM.Engineering|800"])
+        manifest = json.loads((self.corpus/"corpus-manifest.json").read_bytes())
+        for index, info in enumerate(manifest["parts"]):
+            with closing(sqlite3.connect(self.corpus/info["file"])) as db, db:
+                db.execute("UPDATE articles SET why='Disambiguation page. Inferred from topics.',topics=?,domain='nature'",
+                           (raw_scores,))
+                info["disambiguations"] = info["articles"]
+                if index==1:
+                    db.execute("INSERT INTO articles VALUES(12,112,'Ordinary','Introduction','[]','[]',?,'nature','Fixture')",
+                               (raw_scores,))
+                    digest = hashlib.sha256(b"11\n12\n").hexdigest()
+                    info.update(articles=2,source_id_sha256=digest,sql_id_sha256=digest)
+        (self.corpus/"corpus-manifest.json").write_text(json.dumps(manifest))
+        release = build_release(self.corpus,self.territories,self.out,self.work,catalog=self.catalog,max_zoom=5)
+        base = self.out/release["dataRoot"]
+        cards = {r["id"]:r for _,block in read_blocks(base,"cards",release["buckets"]["cards"]) for r in block}
+        self.assertEqual(release["counts"]["modelExcludedDisambiguations"],3)
+        self.assertEqual(release["counts"]["disambiguationsWithStoredTopics"],3)
+        self.assertEqual(release["coverage"]["disambiguation"],{"verified":True,"expected":3,"cards":3,
+                                                                "generalReference":1,"outline":1,"landmark":1})
+        self.assertEqual((cards[4]["domain"],cards[4]["navigationPlacement"]),("reference","general-reference"))
+        self.assertEqual((cards[2]["domain"],cards[2]["navigationPlacement"]),("culture","outline"))
+        self.assertEqual((cards[11]["domain"],cards[11]["navigationPlacement"]),("culture","landmark"))
+        self.assertEqual((cards[11]["lon"],cards[11]["lat"]),(12,0.3))
+        atlas = TerritoryMap(self.territories)
+        self.assertEqual((cards[2]["lon"],cards[2]["lat"]),atlas.locate(2,"culture"))
+        self.assertEqual((cards[4]["lon"],cards[4]["lat"]),atlas.locate(4,"reference"))
+        for page_id in (2,4,11):
+            card = cards[page_id]
+            self.assertIs(card["disambiguation"],True)
+            self.assertEqual((card["topics"],card["links"],card["sections"]),([],["Culture"],["Examples"]))
+            self.assertTrue(all(item["basis"]=="outline" for item in card["alternateDomains"]))
+        self.assertEqual([v["domain"] for v in cards[2]["alternateDomains"]],["nature"])
+        self.assertEqual(cards[12]["topics"],json.loads(raw_scores))
+        _,parts = source_inventory(self.corpus)
+        cases = {page_id:{} for page_id in cards}
+        add_topic_baseline(cases,parts)
+        self.assertEqual([cases[i]["topicOnly"] for i in (2,4,11,12)],["uncertain"]*3+["nature"])
+        with closing(readonly(self.work/release["version"]/"catalog.sqlite")) as db:
+            audit = audit_sample(parts,db,anchors)
+        self.assertEqual([row["id"] for row in audit["multiDomain"]["cases"]],[12])
+        self.assertEqual(audit["lowLink"]["eligible"],4)
+        self.assertTrue(all(not row["evidenceDomains"] for row in audit["lowLink"]["cases"] if row["id"]!=12))
 
     def test_alternate_domains_preserve_evidence_and_change_release_identity(self):
         with closing(sqlite3.connect(self.corpus/"part-1.sqlite")) as db, db:
