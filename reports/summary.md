@@ -21,7 +21,11 @@ Across 5,503 eligible pages, the combined method differs from topic-only placeme
 | Wikimedia topics only | 54.86% [53.6%, 56.2%] | 58.75% |
 | Permuted domain control | 11.43% [10.7%, 12.3%] | 15.10% |
 
+The combined method had higher observed agreement in 8 of 11 fields. Agreement fell in Everyday life (-2.96 pp), Geography (-0.92 pp), People (-3.54 pp). These are descriptive field comparisons. [Placement evaluator and bootstrap](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/src/knowledge_atlas/pack_evaluate.py)
+
 ![Held-out agreement across fields with bootstrap confidence intervals](https://raw.githubusercontent.com/BurnyCoder/visual-map-of-all-human-knowledge/main/docs/figures/placement.svg)
+
+The seeded audit sampled 30 of 533,588 low-link pages, 30 of 3,484,073 multi-domain pages. Across stratum-specific reviews, 8 placements were judged misplaced, 3 relationships lacked support and 0 sources were missing. Pages appearing in both strata retain one judgment per stratum. [Individual readings and citations](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/reports/experiments/placement/qualitative.md)
 
 Suppressing the selected head reduced the repeated continuation's probability on 3 of 3 fixed prompts. [Archived intervention outputs](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/public/data/lessons/induction.json) · [Olsson et al. · induction heads](https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html)
 

@@ -1,6 +1,12 @@
 {
-  "recorded": "2026-11-30T23:10:14.756Z",
+  "recorded": "2026-11-30T23:16:46.848Z",
   "target": "http://127.0.0.1:4174/",
+  "edition": {
+    "snapshot": "2026-11-01",
+    "url": "https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/resolve/74776c7a2f9190dd4405fa812486c9b17758956c/atlas/",
+    "state": "snapshot",
+    "dataset": "https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge"
+  },
   "cases": [
     {
       "label": "Accessible overview and responsive world map",

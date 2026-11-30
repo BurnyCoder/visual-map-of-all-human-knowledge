@@ -27,6 +27,10 @@ The title index resolves 12,060,612 redirects. 31,451 have no eligible destinati
 
 The released cards contain 7,164,339 source excerpts, 10,535 atlas descriptions and 82,168 overview-only reference notes. 6,896,618 cards provide 39,832,752 section links. 7,234,229 articles matched a search-export revision. 61,804 have uncertain placement.
 
+Across 5,503 eligible pages, the combined method differs from topic-only placement by +6.32 percentage points (paired 95% interval +5.31 to +7.35). The preregistered decision is supported. [Placement results](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/research/placement.json)
+
+The seeded audit sampled 30 of 533,588 low-link pages, 30 of 3,484,073 multi-domain pages. Across stratum-specific reviews, 8 placements were judged misplaced, 3 relationships lacked support and 0 sources were missing. Pages appearing in both strata retain one judgment per stratum. [Case-level source readings](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/research/qualitative-review.json)
+
 <!-- atlas-edition:end -->
 
 The public reader looks up article titles and redirect aliases in a prefix index. The territory placement uses subject outlines, Wikipedia links and available Wikimedia topic probabilities. Open the manifest to inspect the published coverage and the checks that produced it. [Release manifest](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/atlas/manifest.json) · [Data format](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/docs/data-format.md) · [Interactive atlas](https://burnycoder.github.io/visual-map-of-all-human-knowledge/)
