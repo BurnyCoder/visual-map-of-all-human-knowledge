@@ -1,8 +1,8 @@
 # Findings and limits
 
-**Catalog.** The editorial preview resolves 334 of 334 IDs to a card, search entry, browse entry and selectable point. A complete, independently audited map of the snapshot is pending. [Saved packaging manifests](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/tree/main/reports/experiments/records)
+**Catalog.** The editorial preview resolves 334 of 334 IDs to a card, search entry, browse entry and selectable point. The audited snapshot map covers 7,257,042 canonical page IDs. Search resolves 12,060,612 redirect titles. 31,451 redirects have no eligible destination. [Saved packaging manifests](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/tree/main/reports/experiments/records)
 
-**Placement.** Held-out placement agreement and its paired confidence interval await the complete audited inventory. [Placement evaluator and bootstrap](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/src/knowledge_atlas/pack_evaluate.py)
+**Placement.** Across 5,503 eligible pages, the combined method differs from topic-only placement by +6.32 percentage points (paired 95% interval +5.31 to +7.35). The preregistered decision is supported. [Placement evaluator and bootstrap](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/src/knowledge_atlas/pack_evaluate.py)
 
 **Intervention.** On the sequence beginning “one, two, five”, the expected token “five” fell from 23.31% to 13.71% and became the top prediction. The original winner, “four”, lost more probability than the target. [Archived intervention outputs](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/public/data/lessons/induction.json)
 

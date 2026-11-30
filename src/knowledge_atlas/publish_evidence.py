@@ -23,7 +23,7 @@ REPORTS = {"README.md": "docs/dataset-card.md", "research/paper.pdf": "reports/p
 SOURCE_FILES = ("source-manifest.json", "corpus-manifest.json", "navigation-exact-manifest.json")
 RESULTS = ("xml-census.json", "hub-files.json", "release-http.json", "placement.json",
            "placement-cases.json.gz", "placement-exclusions.json", "qualitative-sample.json",
-           "qualitative-assessments.json", "qualitative-review.json",
+           "qualitative-assessments.json", "qualitative-review.json", "qualitative-source-checks.json",
            "pages-browser.json", "pages-tiles.json", "pages-lessons.json")
 MEASUREMENTS = ("join-assist.jsonl", "navigation-index-bulk.json", "navigation-index-handoff.json",
                 "pack-mechanical-slice.json", "pack-mechanical-slice-prepublication.json")

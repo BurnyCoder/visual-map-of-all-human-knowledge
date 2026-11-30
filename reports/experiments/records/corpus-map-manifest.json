@@ -1,0 +1,1794 @@
+{
+  "format": 1,
+  "snapshot": "2026-11-01",
+  "version": "5380871823399a0671b8",
+  "dataRoot": "versions/5380871823399a0671b8/",
+  "sourceComplete": true,
+  "sourceAuditPass": true,
+  "publisherNavigationChecked": true,
+  "navigationExactSetVerified": true,
+  "complete": true,
+  "counts": {
+    "articles": 7257042,
+    "redirects": 12092063,
+    "anchors": 334,
+    "modelExcludedDisambiguations": 381619,
+    "disambiguationsWithStoredTopics": 329250,
+    "aliasesResolved": 12060612,
+    "aliasesUnresolved": 31451,
+    "fallbackIntroductions": 0,
+    "referenceOnlyIntroductions": 82168,
+    "uncertainPlacements": 61804,
+    "revisionMatches": 7234229,
+    "renderedIntroductions": 6950842,
+    "missingSourceIntroductions": 10562,
+    "disambiguations": 381619,
+    "xmlIntroductions": 295638
+  },
+  "buckets": {
+    "cards": {
+      "0": 332476,
+      "1": 212565,
+      "2": 180869,
+      "3": 146817,
+      "4": 128363,
+      "5": 129564,
+      "6": 107269,
+      "7": 98331,
+      "8": 91766,
+      "9": 82219,
+      "10": 83281,
+      "11": 111944,
+      "12": 108175,
+      "13": 86324,
+      "14": 99441,
+      "15": 84201,
+      "16": 82063,
+      "17": 103574,
+      "18": 97539,
+      "19": 84939,
+      "20": 105224,
+      "21": 96615,
+      "22": 108685,
+      "23": 91096,
+      "24": 92381,
+      "25": 87046,
+      "26": 89885,
+      "27": 81226,
+      "28": 72088,
+      "29": 85714,
+      "30": 86128,
+      "31": 89628,
+      "32": 87332,
+      "33": 73082,
+      "34": 103783,
+      "35": 86922,
+      "36": 86629,
+      "37": 91544,
+      "38": 93666,
+      "39": 96264,
+      "40": 87740,
+      "41": 96576,
+      "42": 85876,
+      "43": 50433,
+      "44": 84393,
+      "45": 78535,
+      "46": 81423,
+      "47": 64971,
+      "48": 85712,
+      "49": 73742,
+      "50": 80947,
+      "51": 84105,
+      "52": 63271,
+      "53": 84372,
+      "54": 95307,
+      "55": 72812,
+      "56": 67517,
+      "57": 74555,
+      "58": 81173,
+      "59": 77114,
+      "60": 80321,
+      "61": 71206,
+      "62": 69166,
+      "63": 74356,
+      "64": 77506,
+      "65": 80180,
+      "66": 70461,
+      "67": 69120,
+      "68": 64774,
+      "69": 62800,
+      "70": 58873,
+      "71": 70239,
+      "72": 67480,
+      "73": 65410,
+      "74": 69466,
+      "75": 61006,
+      "76": 66483,
+      "77": 69043,
+      "78": 66089,
+      "79": 68517,
+      "80": 47314
+    },
+    "search": {
+      "00": 1,
+      "21": 264,
+      "22": 3551,
+      "23": 49,
+      "24": 428,
+      "25": 143,
+      "26": 212,
+      "27": 3114,
+      "28": 11285,
+      "29": 17,
+      "2a": 243,
+      "2b": 544,
+      "2c": 15,
+      "2d": 513,
+      "2e": 5587,
+      "2f": 670,
+      "30": 2285,
+      "31": 496201,
+      "32": 553555,
+      "33": 35311,
+      "34": 25900,
+      "35": 21101,
+      "36": 14413,
+      "37": 14118,
+      "38": 11194,
+      "39": 11967,
+      "3a": 4,
+      "3b": 28,
+      "3c": 10,
+      "3d": 81,
+      "3e": 4,
+      "3f": 138,
+      "40": 1352,
+      "5b": 18,
+      "5c": 209,
+      "5d": 2,
+      "5e": 63,
+      "5f": 7,
+      "60": 305,
+      "61": 1328790,
+      "62": 1004517,
+      "63": 1321076,
+      "64": 765229,
+      "65": 608510,
+      "66": 582155,
+      "67": 693538,
+      "68": 741125,
+      "69": 443297,
+      "6a": 688715,
+      "6b": 574407,
+      "6c": 1060485,
+      "6d": 1262765,
+      "6e": 606738,
+      "6f": 343100,
+      "70": 966456,
+      "71": 69098,
+      "72": 736866,
+      "73": 1631991,
+      "74": 1130277,
+      "75": 294469,
+      "76": 308673,
+      "77": 522941,
+      "78": 41711,
+      "79": 142486,
+      "7a": 111407,
+      "7b": 3,
+      "7c": 1,
+      "7d": 3,
+      "7e": 41,
+      "c2": 1044,
+      "c3": 2929,
+      "c4": 1655,
+      "c5": 2394,
+      "c6": 45,
+      "c7": 219,
+      "c8": 26,
+      "c9": 685,
+      "ca": 1131,
+      "cb": 70,
+      "cc": 84,
+      "cd": 41,
+      "ce": 6557,
+      "cf": 1836,
+      "d0": 6852,
+      "d1": 2826,
+      "d2": 125,
+      "d3": 54,
+      "d4": 26,
+      "d5": 274,
+      "d6": 74,
+      "d7": 18251,
+      "d8": 4054,
+      "d9": 2003,
+      "da": 240,
+      "db": 112,
+      "dc": 110,
+      "dd": 37,
+      "de": 71,
+      "df": 61,
+      "e0": 3427,
+      "e1": 12251,
+      "e2": 3716,
+      "e3": 3399,
+      "e4": 3024,
+      "e5": 8105,
+      "e6": 6166,
+      "e7": 3092,
+      "e8": 2872,
+      "e9": 4250,
+      "ea": 1611,
+      "ed": 72,
+      "ee": 4095,
+      "ef": 2406,
+      "f0": 9148,
+      "f1": 8,
+      "f2": 8,
+      "f3": 344,
+      "f4": 2
+    },
+    "browse": {
+      "culture": 1282248,
+      "geography": 2235606,
+      "health": 61722,
+      "history": 217020,
+      "human-activities": 990104,
+      "mathematics": 23759,
+      "nature": 685736,
+      "people": 784343,
+      "philosophy": 1694,
+      "reference": 386188,
+      "religion": 16508,
+      "society": 255675,
+      "technology": 254635,
+      "uncertain": 61804
+    },
+    "families": {
+      "f-05dd23eaca109f7a3624": 4097,
+      "f-093e2bf7ef548c95c00c": 23586,
+      "f-098a0d89d1415c51d36f": 4628,
+      "f-09a78e4e4e8de6194351": 9945,
+      "f-0c97da862d23217e86f7": 2461,
+      "f-0d8934e79932c0016ede": 2269,
+      "f-0e0f463df6c66098a8e0": 12869,
+      "f-0fc4d3b20c282dc3125e": 5946,
+      "f-14274b1c984fef02dbf7": 2411,
+      "f-148c634b206af22f1ca1": 2403,
+      "f-157a6d98d2f152dae58b": 4036,
+      "f-1786e30b66f69738eafb": 3173,
+      "f-185798a2f8ab04d46233": 2545,
+      "f-18c9d993f37df6aa14b4": 398,
+      "f-1995da493cff749b8d40": 173,
+      "f-1a8bb889bf7105eaacb0": 11643,
+      "f-1b136c139f0dc6ee1655": 515,
+      "f-1b2245679c8c773d4b08": 1856,
+      "f-1b99a88094e10e4ac623": 1452,
+      "f-1de192833e491f3b5567": 4604,
+      "f-21b1a857b9b8af108a4c": 1649,
+      "f-230905af0b344f44a302": 1344,
+      "f-2404f380256871f22449": 137,
+      "f-2464642f92134de6b9b5": 7809,
+      "f-2479740bbafc68633a4b": 571,
+      "f-24c2b783dacfed4e90dc": 724,
+      "f-30b8cc0ab6ff4025ea0e": 4036,
+      "f-318ff388aff500726231": 437,
+      "f-327bc0cd732060ee9694": 1953,
+      "f-34dab3d41e84aabab480": 2004,
+      "f-3625a1d8a2609d9ae9d4": 3101,
+      "f-3a16c11eb15539469045": 9693,
+      "f-3d53cb0e29a854a0b2bf": 1535,
+      "f-3f3609ac2060601eada4": 5011,
+      "f-43d5a1b12ee0f5f83732": 69,
+      "f-463324591cf6a1e14a86": 1831,
+      "f-465debc2f811a6a505aa": 643,
+      "f-4668d625c41b6b94702b": 1045,
+      "f-475c363d4ab7dfe2a431": 257,
+      "f-49c536911ab4fb1c64cd": 1137,
+      "f-4ac6104337633fbdb404": 1790,
+      "f-4c7b585335920b27631c": 570,
+      "f-4d13dfd9369962ac0b0f": 300,
+      "f-51cc9c2299c2792210d4": 3584,
+      "f-52bcd6c82e770f491b5f": 30068,
+      "f-54bef3d9a614862f5ead": 8598,
+      "f-5bc5ebb654e9291f07c9": 5071,
+      "f-5e7c39e457e69b6a4095": 284,
+      "f-62a6dbba68d41f1a1ef0": 1322,
+      "f-635174912137f12d536c": 1604,
+      "f-65d741143c29158ada1f": 1855,
+      "f-6609dafd98c66ba9b85e": 4883,
+      "f-661d8e77c0b74bf03124": 1926,
+      "f-668002990996e1b652c1": 2695,
+      "f-6a086b09d65f30b6b5f1": 830,
+      "f-6b49647a04f8d755ffdc": 17676,
+      "f-6c5e789a61b9a90f0546": 5732,
+      "f-6cb0a5485f5e0c79f731": 4455,
+      "f-710f1b15b8294addc49a": 681,
+      "f-7158e034972a21e565e7": 1922,
+      "f-721ba747eeb2104f474c": 2729,
+      "f-757e893b3c9d61bd4dab": 1418,
+      "f-7588c9fdf1dfbe0e73db": 2857,
+      "f-7e778ee0543eaa46bcca": 2890,
+      "f-801e6fb545f00b84c8e0": 2416,
+      "f-82937178d0f1988ff4b7": 1304,
+      "f-84333a0973d076cf52f3": 778,
+      "f-859035222ae5320d35ca": 722,
+      "f-865949d401ae925ec097": 683,
+      "f-8b00e2acdc157e0d5f2f": 15918,
+      "f-8dcb4f1a513babaa0daf": 172,
+      "f-8f25693f5b8925d8c499": 797,
+      "f-9134deb2af8a772c1435": 822,
+      "f-91c455f9f7f98fbc15d0": 769,
+      "f-94b946016fadbd406742": 1562,
+      "f-94c6a6085d82ede88341": 3477,
+      "f-957d54df75008d1b9328": 4882,
+      "f-95d6a4e8629232bf8965": 1283,
+      "f-968f9d0fbce9f87016d3": 4141,
+      "f-975a55e293c2f78250ca": 881,
+      "f-9b2286435060c46e11ca": 1024,
+      "f-9d2640f12a4d9a8c1c5d": 2215,
+      "f-a6b1cd480cd08aedbc8e": 2266,
+      "f-a6ddaec144193dd1dfab": 3422,
+      "f-a846d53c8ac24483cf3d": 2280,
+      "f-acbfc6f046fed185bad2": 578,
+      "f-af285cd093dbecca7e32": 743,
+      "f-b111e70bd2ca14200ad4": 24,
+      "f-b4f0445d14782616a620": 3884,
+      "f-bb42c0be19659b62cab5": 17624,
+      "f-bba4a0c799796e840492": 130,
+      "f-c1a709291f927c8d7517": 1674,
+      "f-c3afe73d21f4ba99be9b": 2045,
+      "f-c5ae24d4b3581d6f939d": 1414,
+      "f-c85684ef6f37465ce6be": 4281,
+      "f-ca3804ca5f45f97d5500": 2052,
+      "f-cf27960d37f857c01142": 614,
+      "f-d33106988d118c98e074": 11088,
+      "f-d8eea2be0d4adae1775b": 7085,
+      "f-dbd43ecc4d68175fba20": 9309,
+      "f-dc70454aac75df79a0e8": 1138,
+      "f-e04fd817ede227dc56f5": 3910,
+      "f-e29eb966f73d82ca6e00": 3649,
+      "f-e3d44fcc525b6e057716": 407,
+      "f-e7d88bf419ac4196aade": 4501,
+      "f-ed9f375526feba58671e": 8429,
+      "f-f1107fde9ff60a69263d": 1818,
+      "f-f282489d46a62ebb8b87": 259,
+      "f-f4ed85c6d2d5c57fc6c3": 1798,
+      "f-f5fe3726e14dad3baf0c": 4105,
+      "f-f97a0ef27d6621be9e5b": 197,
+      "f-fa758c9419ef4223f208": 10132,
+      "f-fc260cfc7de7313b07ad": 1870,
+      "f-feb6d5f34472db953207": 1154
+    }
+  },
+  "linkedFamilies": [
+    {
+      "path": [
+        "route",
+        "ai",
+        "Evaluation",
+        "Generalization"
+      ],
+      "bucket": "f-8dcb4f1a513babaa0daf",
+      "count": 172
+    },
+    {
+      "path": [
+        "route",
+        "ai",
+        "Evaluation",
+        "Uncertainty"
+      ],
+      "bucket": "f-2404f380256871f22449",
+      "count": 137
+    },
+    {
+      "path": [
+        "route",
+        "ai",
+        "Learning algorithms",
+        "Decisions"
+      ],
+      "bucket": "f-475c363d4ab7dfe2a431",
+      "count": 257
+    },
+    {
+      "path": [
+        "route",
+        "ai",
+        "Learning algorithms",
+        "Optimization"
+      ],
+      "bucket": "f-668002990996e1b652c1",
+      "count": 2695
+    },
+    {
+      "path": [
+        "route",
+        "ai",
+        "Neural representations",
+        "Attention"
+      ],
+      "bucket": "f-865949d401ae925ec097",
+      "count": 683
+    },
+    {
+      "path": [
+        "route",
+        "ai",
+        "Neural representations",
+        "Representation"
+      ],
+      "bucket": "f-43d5a1b12ee0f5f83732",
+      "count": 69
+    },
+    {
+      "path": [
+        "route",
+        "ai",
+        "Search and planning",
+        "Heuristic search"
+      ],
+      "bucket": "f-1995da493cff749b8d40",
+      "count": 173
+    },
+    {
+      "path": [
+        "route",
+        "ai",
+        "Search and planning",
+        "Symbolic systems"
+      ],
+      "bucket": "f-4d13dfd9369962ac0b0f",
+      "count": 300
+    },
+    {
+      "path": [
+        "route",
+        "futurology",
+        "Forecasting",
+        "Judgment"
+      ],
+      "bucket": "f-f282489d46a62ebb8b87",
+      "count": 259
+    },
+    {
+      "path": [
+        "route",
+        "futurology",
+        "Forecasting",
+        "Scoring"
+      ],
+      "bucket": "f-b111e70bd2ca14200ad4",
+      "count": 24
+    },
+    {
+      "path": [
+        "route",
+        "futurology",
+        "Foresight",
+        "Methods"
+      ],
+      "bucket": "f-bba4a0c799796e840492",
+      "count": 130
+    },
+    {
+      "path": [
+        "route",
+        "futurology",
+        "Foresight",
+        "Society"
+      ],
+      "bucket": "f-f97a0ef27d6621be9e5b",
+      "count": 197
+    },
+    {
+      "path": [
+        "route",
+        "futurology",
+        "Long horizons",
+        "Climate and energy"
+      ],
+      "bucket": "f-e3d44fcc525b6e057716",
+      "count": 407
+    },
+    {
+      "path": [
+        "route",
+        "futurology",
+        "Long horizons",
+        "Space"
+      ],
+      "bucket": "f-6a086b09d65f30b6b5f1",
+      "count": 830
+    },
+    {
+      "path": [
+        "route",
+        "intelligence",
+        "Memory and learning",
+        "Learning signals"
+      ],
+      "bucket": "f-710f1b15b8294addc49a",
+      "count": 681
+    },
+    {
+      "path": [
+        "route",
+        "intelligence",
+        "Memory and learning",
+        "Memory systems"
+      ],
+      "bucket": "f-1b136c139f0dc6ee1655",
+      "count": 515
+    },
+    {
+      "path": [
+        "route",
+        "intelligence",
+        "Minds and machines",
+        "Mechanisms"
+      ],
+      "bucket": "f-8f25693f5b8925d8c499",
+      "count": 797
+    },
+    {
+      "path": [
+        "route",
+        "intelligence",
+        "Perception and attention",
+        "Cognitive control"
+      ],
+      "bucket": "f-2479740bbafc68633a4b",
+      "count": 571
+    },
+    {
+      "path": [
+        "route",
+        "intelligence",
+        "Perception and attention",
+        "Perception"
+      ],
+      "bucket": "f-1b99a88094e10e4ac623",
+      "count": 1452
+    },
+    {
+      "path": [
+        "route",
+        "intelligence",
+        "Reasoning and transfer",
+        "Language"
+      ],
+      "bucket": "f-cf27960d37f857c01142",
+      "count": 614
+    },
+    {
+      "path": [
+        "route",
+        "intelligence",
+        "Reasoning and transfer",
+        "Reasoning"
+      ],
+      "bucket": "f-9b2286435060c46e11ca",
+      "count": 1024
+    },
+    {
+      "path": [
+        "route",
+        "mathematics",
+        "Analysis and equations",
+        "Fluids"
+      ],
+      "bucket": "f-95d6a4e8629232bf8965",
+      "count": 1283
+    },
+    {
+      "path": [
+        "route",
+        "mathematics",
+        "Analysis and equations",
+        "Frequencies"
+      ],
+      "bucket": "f-465debc2f811a6a505aa",
+      "count": 643
+    },
+    {
+      "path": [
+        "route",
+        "mathematics",
+        "Foundations and algebra",
+        "Algebra"
+      ],
+      "bucket": "f-1786e30b66f69738eafb",
+      "count": 3173
+    },
+    {
+      "path": [
+        "route",
+        "mathematics",
+        "Foundations and algebra",
+        "Foundations"
+      ],
+      "bucket": "f-1b2245679c8c773d4b08",
+      "count": 1856
+    },
+    {
+      "path": [
+        "route",
+        "mathematics",
+        "Probability and computation",
+        "Computation"
+      ],
+      "bucket": "f-4668d625c41b6b94702b",
+      "count": 1045
+    },
+    {
+      "path": [
+        "route",
+        "mathematics",
+        "Probability and computation",
+        "Probability"
+      ],
+      "bucket": "f-968f9d0fbce9f87016d3",
+      "count": 4141
+    },
+    {
+      "path": [
+        "route",
+        "mathematics",
+        "Shape and topology",
+        "Geometry"
+      ],
+      "bucket": "f-157a6d98d2f152dae58b",
+      "count": 4036
+    },
+    {
+      "path": [
+        "route",
+        "mathematics",
+        "Shape and topology",
+        "Invariants"
+      ],
+      "bucket": "f-c3afe73d21f4ba99be9b",
+      "count": 2045
+    },
+    {
+      "path": [
+        "route",
+        "philosophy",
+        "Knowing and being",
+        "Knowledge"
+      ],
+      "bucket": "f-757e893b3c9d61bd4dab",
+      "count": 1418
+    },
+    {
+      "path": [
+        "route",
+        "philosophy",
+        "Knowing and being",
+        "Reality"
+      ],
+      "bucket": "f-7e778ee0543eaa46bcca",
+      "count": 2890
+    },
+    {
+      "path": [
+        "route",
+        "philosophy",
+        "Logic and value",
+        "Inference"
+      ],
+      "bucket": "f-463324591cf6a1e14a86",
+      "count": 1831
+    },
+    {
+      "path": [
+        "route",
+        "philosophy",
+        "Logic and value",
+        "Value"
+      ],
+      "bucket": "f-b4f0445d14782616a620",
+      "count": 3884
+    },
+    {
+      "path": [
+        "route",
+        "philosophy",
+        "Society and inquiry",
+        "Justice"
+      ],
+      "bucket": "f-82937178d0f1988ff4b7",
+      "count": 1304
+    },
+    {
+      "path": [
+        "route",
+        "philosophy",
+        "Society and inquiry",
+        "Understanding minds"
+      ],
+      "bucket": "f-94b946016fadbd406742",
+      "count": 1562
+    },
+    {
+      "path": [
+        "route",
+        "philosophy",
+        "World traditions",
+        "Debates"
+      ],
+      "bucket": "f-975a55e293c2f78250ca",
+      "count": 881
+    },
+    {
+      "path": [
+        "route",
+        "physics",
+        "Heat and matter",
+        "Materials"
+      ],
+      "bucket": "f-65d741143c29158ada1f",
+      "count": 1855
+    },
+    {
+      "path": [
+        "route",
+        "physics",
+        "Heat and matter",
+        "Thermal systems"
+      ],
+      "bucket": "f-661d8e77c0b74bf03124",
+      "count": 1926
+    },
+    {
+      "path": [
+        "route",
+        "physics",
+        "Motion and fields",
+        "Forces and fields"
+      ],
+      "bucket": "f-dc70454aac75df79a0e8",
+      "count": 1138
+    },
+    {
+      "path": [
+        "route",
+        "physics",
+        "Motion and fields",
+        "Orbits"
+      ],
+      "bucket": "f-1de192833e491f3b5567",
+      "count": 4604
+    },
+    {
+      "path": [
+        "route",
+        "physics",
+        "Quantum physics",
+        "Experiments"
+      ],
+      "bucket": "f-a6b1cd480cd08aedbc8e",
+      "count": 2266
+    },
+    {
+      "path": [
+        "route",
+        "physics",
+        "Quantum physics",
+        "Particles"
+      ],
+      "bucket": "f-a846d53c8ac24483cf3d",
+      "count": 2280
+    },
+    {
+      "path": [
+        "route",
+        "physics",
+        "Relativity and space",
+        "Observations"
+      ],
+      "bucket": "f-24c2b783dacfed4e90dc",
+      "count": 724
+    },
+    {
+      "path": [
+        "route",
+        "physics",
+        "Relativity and space",
+        "Spacetime"
+      ],
+      "bucket": "f-0d8934e79932c0016ede",
+      "count": 2269
+    },
+    {
+      "path": [
+        "route",
+        "stem",
+        "Earth and design",
+        "Earth systems"
+      ],
+      "bucket": "f-0c97da862d23217e86f7",
+      "count": 2461
+    },
+    {
+      "path": [
+        "route",
+        "stem",
+        "Earth and design",
+        "Feedback"
+      ],
+      "bucket": "f-098a0d89d1415c51d36f",
+      "count": 4628
+    },
+    {
+      "path": [
+        "route",
+        "stem",
+        "Mathematical models",
+        "Probability"
+      ],
+      "bucket": "f-acbfc6f046fed185bad2",
+      "count": 578
+    },
+    {
+      "path": [
+        "route",
+        "stem",
+        "Mathematical models",
+        "Waves"
+      ],
+      "bucket": "f-9134deb2af8a772c1435",
+      "count": 822
+    },
+    {
+      "path": [
+        "route",
+        "stem",
+        "Matter and life",
+        "Inheritance"
+      ],
+      "bucket": "f-3f3609ac2060601eada4",
+      "count": 5011
+    },
+    {
+      "path": [
+        "route",
+        "stem",
+        "Matter and life",
+        "Molecular systems"
+      ],
+      "bucket": "f-6c5e789a61b9a90f0546",
+      "count": 5732
+    },
+    {
+      "path": [
+        "route",
+        "stem",
+        "Scientific inquiry",
+        "Experiments"
+      ],
+      "bucket": "f-859035222ae5320d35ca",
+      "count": 722
+    },
+    {
+      "path": [
+        "route",
+        "stem",
+        "Scientific inquiry",
+        "Measurement"
+      ],
+      "bucket": "f-c5ae24d4b3581d6f939d",
+      "count": 1414
+    },
+    {
+      "path": [
+        "subject",
+        "culture",
+        "Language and literature",
+        "Language"
+      ],
+      "bucket": "f-2464642f92134de6b9b5",
+      "count": 7809
+    },
+    {
+      "path": [
+        "subject",
+        "culture",
+        "Language and literature",
+        "Written forms"
+      ],
+      "bucket": "f-fa758c9419ef4223f208",
+      "count": 10132
+    },
+    {
+      "path": [
+        "subject",
+        "culture",
+        "Textile arts",
+        "Fiber crafts"
+      ],
+      "bucket": "f-21b1a857b9b8af108a4c",
+      "count": 1649
+    },
+    {
+      "path": [
+        "subject",
+        "culture",
+        "Textile arts",
+        "Weaving"
+      ],
+      "bucket": "f-f1107fde9ff60a69263d",
+      "count": 1818
+    },
+    {
+      "path": [
+        "subject",
+        "culture",
+        "Visual and performing arts",
+        "Image and space"
+      ],
+      "bucket": "f-6b49647a04f8d755ffdc",
+      "count": 17676
+    },
+    {
+      "path": [
+        "subject",
+        "culture",
+        "Visual and performing arts",
+        "Performance"
+      ],
+      "bucket": "f-8b00e2acdc157e0d5f2f",
+      "count": 15918
+    },
+    {
+      "path": [
+        "subject",
+        "geography",
+        "Human geography",
+        "Regions"
+      ],
+      "bucket": "f-5e7c39e457e69b6a4095",
+      "count": 284
+    },
+    {
+      "path": [
+        "subject",
+        "geography",
+        "Human geography",
+        "Settlement"
+      ],
+      "bucket": "f-6609dafd98c66ba9b85e",
+      "count": 4883
+    },
+    {
+      "path": [
+        "subject",
+        "geography",
+        "Physical geography",
+        "Landforms"
+      ],
+      "bucket": "f-bb42c0be19659b62cab5",
+      "count": 17624
+    },
+    {
+      "path": [
+        "subject",
+        "geography",
+        "Physical geography",
+        "Mapping"
+      ],
+      "bucket": "f-185798a2f8ab04d46233",
+      "count": 2545
+    },
+    {
+      "path": [
+        "subject",
+        "health",
+        "Human biology",
+        "Body systems"
+      ],
+      "bucket": "f-e04fd817ede227dc56f5",
+      "count": 3910
+    },
+    {
+      "path": [
+        "subject",
+        "health",
+        "Human biology",
+        "Health across life"
+      ],
+      "bucket": "f-c1a709291f927c8d7517",
+      "count": 1674
+    },
+    {
+      "path": [
+        "subject",
+        "health",
+        "Population health",
+        "Care"
+      ],
+      "bucket": "f-d8eea2be0d4adae1775b",
+      "count": 7085
+    },
+    {
+      "path": [
+        "subject",
+        "health",
+        "Population health",
+        "Evidence"
+      ],
+      "bucket": "f-05dd23eaca109f7a3624",
+      "count": 4097
+    },
+    {
+      "path": [
+        "subject",
+        "history",
+        "Studying the past",
+        "Historical evidence"
+      ],
+      "bucket": "f-3a16c11eb15539469045",
+      "count": 9693
+    },
+    {
+      "path": [
+        "subject",
+        "history",
+        "Studying the past",
+        "Time and chronology"
+      ],
+      "bucket": "f-91c455f9f7f98fbc15d0",
+      "count": 769
+    },
+    {
+      "path": [
+        "subject",
+        "history",
+        "World history",
+        "Historical change"
+      ],
+      "bucket": "f-62a6dbba68d41f1a1ef0",
+      "count": 1322
+    },
+    {
+      "path": [
+        "subject",
+        "history",
+        "World history",
+        "Societies"
+      ],
+      "bucket": "f-e7d88bf419ac4196aade",
+      "count": 4501
+    },
+    {
+      "path": [
+        "subject",
+        "human-activities",
+        "Food and agriculture",
+        "Growing food"
+      ],
+      "bucket": "f-0e0f463df6c66098a8e0",
+      "count": 12869
+    },
+    {
+      "path": [
+        "subject",
+        "human-activities",
+        "Food and agriculture",
+        "Preparing food"
+      ],
+      "bucket": "f-49c536911ab4fb1c64cd",
+      "count": 1137
+    },
+    {
+      "path": [
+        "subject",
+        "human-activities",
+        "Work and play",
+        "Craft"
+      ],
+      "bucket": "f-a6ddaec144193dd1dfab",
+      "count": 3422
+    },
+    {
+      "path": [
+        "subject",
+        "human-activities",
+        "Work and play",
+        "Recreation"
+      ],
+      "bucket": "f-94c6a6085d82ede88341",
+      "count": 3477
+    },
+    {
+      "path": [
+        "subject",
+        "mathematics",
+        "Algebra and number theory",
+        "Integers"
+      ],
+      "bucket": "f-9d2640f12a4d9a8c1c5d",
+      "count": 2215
+    },
+    {
+      "path": [
+        "subject",
+        "mathematics",
+        "Algebra and number theory",
+        "Structure"
+      ],
+      "bucket": "f-f4ed85c6d2d5c57fc6c3",
+      "count": 1798
+    },
+    {
+      "path": [
+        "subject",
+        "mathematics",
+        "Analysis and probability",
+        "Functions"
+      ],
+      "bucket": "f-fc260cfc7de7313b07ad",
+      "count": 1870
+    },
+    {
+      "path": [
+        "subject",
+        "mathematics",
+        "Analysis and probability",
+        "Uncertainty"
+      ],
+      "bucket": "f-f5fe3726e14dad3baf0c",
+      "count": 4105
+    },
+    {
+      "path": [
+        "subject",
+        "mathematics",
+        "Foundations",
+        "Logic and proof"
+      ],
+      "bucket": "f-34dab3d41e84aabab480",
+      "count": 2004
+    },
+    {
+      "path": [
+        "subject",
+        "mathematics",
+        "Geometry and topology",
+        "Invariants"
+      ],
+      "bucket": "f-635174912137f12d536c",
+      "count": 1604
+    },
+    {
+      "path": [
+        "subject",
+        "mathematics",
+        "Geometry and topology",
+        "Shape"
+      ],
+      "bucket": "f-30b8cc0ab6ff4025ea0e",
+      "count": 4036
+    },
+    {
+      "path": [
+        "subject",
+        "nature",
+        "Earth sciences",
+        "Earth systems"
+      ],
+      "bucket": "f-3625a1d8a2609d9ae9d4",
+      "count": 3101
+    },
+    {
+      "path": [
+        "subject",
+        "nature",
+        "Earth sciences",
+        "Geology"
+      ],
+      "bucket": "f-957d54df75008d1b9328",
+      "count": 4882
+    },
+    {
+      "path": [
+        "subject",
+        "nature",
+        "Life sciences",
+        "Inheritance"
+      ],
+      "bucket": "f-7158e034972a21e565e7",
+      "count": 1922
+    },
+    {
+      "path": [
+        "subject",
+        "nature",
+        "Life sciences",
+        "Organisms"
+      ],
+      "bucket": "f-1a8bb889bf7105eaacb0",
+      "count": 11643
+    },
+    {
+      "path": [
+        "subject",
+        "nature",
+        "Physical sciences",
+        "Astronomy"
+      ],
+      "bucket": "f-6cb0a5485f5e0c79f731",
+      "count": 4455
+    },
+    {
+      "path": [
+        "subject",
+        "nature",
+        "Physical sciences",
+        "Chemistry"
+      ],
+      "bucket": "f-0fc4d3b20c282dc3125e",
+      "count": 5946
+    },
+    {
+      "path": [
+        "subject",
+        "nature",
+        "Physical sciences",
+        "Physics"
+      ],
+      "bucket": "f-dbd43ecc4d68175fba20",
+      "count": 9309
+    },
+    {
+      "path": [
+        "subject",
+        "people",
+        "Mind and experience",
+        "Cognition"
+      ],
+      "bucket": "f-14274b1c984fef02dbf7",
+      "count": 2411
+    },
+    {
+      "path": [
+        "subject",
+        "people",
+        "Mind and experience",
+        "Identity"
+      ],
+      "bucket": "f-318ff388aff500726231",
+      "count": 437
+    },
+    {
+      "path": [
+        "subject",
+        "people",
+        "The individual",
+        "Biography"
+      ],
+      "bucket": "f-c85684ef6f37465ce6be",
+      "count": 4281
+    },
+    {
+      "path": [
+        "subject",
+        "people",
+        "The individual",
+        "Development"
+      ],
+      "bucket": "f-4c7b585335920b27631c",
+      "count": 570
+    },
+    {
+      "path": [
+        "subject",
+        "philosophy",
+        "Knowledge and reality",
+        "Epistemology"
+      ],
+      "bucket": "f-230905af0b344f44a302",
+      "count": 1344
+    },
+    {
+      "path": [
+        "subject",
+        "philosophy",
+        "Knowledge and reality",
+        "Metaphysics"
+      ],
+      "bucket": "f-148c634b206af22f1ca1",
+      "count": 2403
+    },
+    {
+      "path": [
+        "subject",
+        "philosophy",
+        "Philosophical traditions",
+        "Mind and science"
+      ],
+      "bucket": "f-7588c9fdf1dfbe0e73db",
+      "count": 2857
+    },
+    {
+      "path": [
+        "subject",
+        "philosophy",
+        "Philosophical traditions",
+        "Traditions"
+      ],
+      "bucket": "f-84333a0973d076cf52f3",
+      "count": 778
+    },
+    {
+      "path": [
+        "subject",
+        "philosophy",
+        "Value and reasoning",
+        "Arguments"
+      ],
+      "bucket": "f-ca3804ca5f45f97d5500",
+      "count": 2052
+    },
+    {
+      "path": [
+        "subject",
+        "philosophy",
+        "Value and reasoning",
+        "Ethics"
+      ],
+      "bucket": "f-801e6fb545f00b84c8e0",
+      "count": 2416
+    },
+    {
+      "path": [
+        "subject",
+        "reference",
+        "Information organization",
+        "Classification"
+      ],
+      "bucket": "f-af285cd093dbecca7e32",
+      "count": 743
+    },
+    {
+      "path": [
+        "subject",
+        "reference",
+        "Information organization",
+        "Retrieval"
+      ],
+      "bucket": "f-327bc0cd732060ee9694",
+      "count": 1953
+    },
+    {
+      "path": [
+        "subject",
+        "reference",
+        "Reference works",
+        "Dictionaries"
+      ],
+      "bucket": "f-3d53cb0e29a854a0b2bf",
+      "count": 1535
+    },
+    {
+      "path": [
+        "subject",
+        "reference",
+        "Reference works",
+        "Encyclopedias"
+      ],
+      "bucket": "f-4ac6104337633fbdb404",
+      "count": 1790
+    },
+    {
+      "path": [
+        "subject",
+        "religion",
+        "Beliefs and practice",
+        "Narratives"
+      ],
+      "bucket": "f-51cc9c2299c2792210d4",
+      "count": 3584
+    },
+    {
+      "path": [
+        "subject",
+        "religion",
+        "Beliefs and practice",
+        "Practice"
+      ],
+      "bucket": "f-e29eb966f73d82ca6e00",
+      "count": 3649
+    },
+    {
+      "path": [
+        "subject",
+        "religion",
+        "Religious studies",
+        "Approaches"
+      ],
+      "bucket": "f-feb6d5f34472db953207",
+      "count": 1154
+    },
+    {
+      "path": [
+        "subject",
+        "religion",
+        "Religious studies",
+        "Traditions"
+      ],
+      "bucket": "f-52bcd6c82e770f491b5f",
+      "count": 30068
+    },
+    {
+      "path": [
+        "subject",
+        "society",
+        "Social change",
+        "Futures"
+      ],
+      "bucket": "f-18c9d993f37df6aa14b4",
+      "count": 398
+    },
+    {
+      "path": [
+        "subject",
+        "society",
+        "Social change",
+        "Population"
+      ],
+      "bucket": "f-721ba747eeb2104f474c",
+      "count": 2729
+    },
+    {
+      "path": [
+        "subject",
+        "society",
+        "Social sciences",
+        "Institutions"
+      ],
+      "bucket": "f-d33106988d118c98e074",
+      "count": 11088
+    },
+    {
+      "path": [
+        "subject",
+        "society",
+        "Social sciences",
+        "Societies"
+      ],
+      "bucket": "f-093e2bf7ef548c95c00c",
+      "count": 23586
+    },
+    {
+      "path": [
+        "subject",
+        "technology",
+        "Computing",
+        "Algorithms"
+      ],
+      "bucket": "f-ed9f375526feba58671e",
+      "count": 8429
+    },
+    {
+      "path": [
+        "subject",
+        "technology",
+        "Computing",
+        "Artificial intelligence"
+      ],
+      "bucket": "f-54bef3d9a614862f5ead",
+      "count": 8598
+    },
+    {
+      "path": [
+        "subject",
+        "technology",
+        "Engineering",
+        "Infrastructure"
+      ],
+      "bucket": "f-09a78e4e4e8de6194351",
+      "count": 9945
+    },
+    {
+      "path": [
+        "subject",
+        "technology",
+        "Engineering",
+        "Systems"
+      ],
+      "bucket": "f-5bc5ebb654e9291f07c9",
+      "count": 5071
+    }
+  ],
+  "minZoom": 3,
+  "maxZoom": 10,
+  "tiles": "articles.pmtiles",
+  "layer": "articles",
+  "coverage": {
+    "expected": 7257042,
+    "card": 7257042,
+    "search": 7257042,
+    "browse": 7257042,
+    "tile": 7257042,
+    "allFourDestinations": 7257042,
+    "artifactPass": true,
+    "content": {
+      "introductions": {
+        "excerpt": 7164339,
+        "description": 10535,
+        "reference": 82168
+      },
+      "cardsWithSections": 6896618,
+      "sectionLinks": 39832752,
+      "cardsWithRelatedTopics": 7143377,
+      "retainedArticleLinks": 94021669
+    },
+    "identityFingerprint": {
+      "expected": "0f03fd5bfe0dddab2e08ad9162f1d8f0",
+      "card": "0f03fd5bfe0dddab2e08ad9162f1d8f0",
+      "search": "0f03fd5bfe0dddab2e08ad9162f1d8f0",
+      "browse": "0f03fd5bfe0dddab2e08ad9162f1d8f0",
+      "tile": "0f03fd5bfe0dddab2e08ad9162f1d8f0"
+    },
+    "coordinateFingerprint": {
+      "expected": "dd7e2ab5a0f15f3cdcb386d1fa8e9b15",
+      "card": "dd7e2ab5a0f15f3cdcb386d1fa8e9b15",
+      "tile": "dd7e2ab5a0f15f3cdcb386d1fa8e9b15"
+    },
+    "duplicateOrUnexpectedExamples": [],
+    "revisionPairs": {
+      "verified": true,
+      "sourceSha256": "bc16fefb8e4b7e4ead208c40dd2aa7c08df3a59cd15723cb2ac51a172326e873",
+      "cardSha256": "bc16fefb8e4b7e4ead208c40dd2aa7c08df3a59cd15723cb2ac51a172326e873",
+      "navigationSourceSha256": "f3669123b2390ace434c80e11b88b0b371c514602f767af252fb57f2c1d59574",
+      "navigationCardSha256": "f3669123b2390ace434c80e11b88b0b371c514602f767af252fb57f2c1d59574"
+    },
+    "disambiguation": {
+      "verified": true,
+      "expected": 381619,
+      "cards": 381619,
+      "generalReference": 381601,
+      "outline": 16,
+      "landmark": 2
+    },
+    "familyLinks": {
+      "verified": true,
+      "postings": 409462,
+      "families": 114
+    }
+  },
+  "parts": [
+    {
+      "part": "part-000000010.sqlite",
+      "count": 346381,
+      "sql_sha256": "14c87e4c8d96c3a1a22285392ed87a227f16cfadb16443dc4e90b2779bd49100",
+      "source_sha256": "14c87e4c8d96c3a1a22285392ed87a227f16cfadb16443dc4e90b2779bd49100",
+      "navigationCount": 28793,
+      "navigationReadPairsSha256": "8339f8740ca9609cbf6266cf6f482d16339543814d831be653ba8d80174a43e2",
+      "navigationExpectedPairsSha256": "8339f8740ca9609cbf6266cf6f482d16339543814d831be653ba8d80174a43e2",
+      "navigationEmittedPairsSha256": "8339f8740ca9609cbf6266cf6f482d16339543814d831be653ba8d80174a43e2",
+      "navigationExactSetVerified": true,
+      "sourceVerified": true
+    },
+    {
+      "part": "part-001108872.sqlite",
+      "count": 482500,
+      "sql_sha256": "c365b2775c730f859735e877d2fb36b520f1cd0c931325445fba9b0b0084cceb",
+      "source_sha256": "c365b2775c730f859735e877d2fb36b520f1cd0c931325445fba9b0b0084cceb",
+      "navigationCount": 36328,
+      "navigationReadPairsSha256": "0d481772b3a7cf42b8c45058a82e3c5b7ba54aac099a9414b5589053bf0b0933",
+      "navigationExpectedPairsSha256": "0d481772b3a7cf42b8c45058a82e3c5b7ba54aac099a9414b5589053bf0b0933",
+      "navigationEmittedPairsSha256": "0d481772b3a7cf42b8c45058a82e3c5b7ba54aac099a9414b5589053bf0b0933",
+      "navigationExactSetVerified": true,
+      "sourceVerified": true
+    },
+    {
+      "part": "part-003856168.sqlite",
+      "count": 468159,
+      "sql_sha256": "c23c416e2cc0937af54e9c1841265f92541f0bf1889f0a1fb22b3ea87b3ae7d8",
+      "source_sha256": "c23c416e2cc0937af54e9c1841265f92541f0bf1889f0a1fb22b3ea87b3ae7d8",
+      "navigationCount": 31475,
+      "navigationReadPairsSha256": "04d2f2d3952ba2340d2e6dec252ca7b28f896de54deb21f8f3715f0be489cc6e",
+      "navigationExpectedPairsSha256": "04d2f2d3952ba2340d2e6dec252ca7b28f896de54deb21f8f3715f0be489cc6e",
+      "navigationEmittedPairsSha256": "04d2f2d3952ba2340d2e6dec252ca7b28f896de54deb21f8f3715f0be489cc6e",
+      "navigationExactSetVerified": true,
+      "sourceVerified": true
+    },
+    {
+      "part": "part-007952928.sqlite",
+      "count": 459195,
+      "sql_sha256": "7322feea20cca381da19ef5e3623a8f2e47a2f4077e7b333f4f5953577e191bf",
+      "source_sha256": "7322feea20cca381da19ef5e3623a8f2e47a2f4077e7b333f4f5953577e191bf",
+      "navigationCount": 25486,
+      "navigationReadPairsSha256": "713af12176695cbd00a8b660868291bd1741081de9b279d35a261c565524cc86",
+      "navigationExpectedPairsSha256": "713af12176695cbd00a8b660868291bd1741081de9b279d35a261c565524cc86",
+      "navigationEmittedPairsSha256": "713af12176695cbd00a8b660868291bd1741081de9b279d35a261c565524cc86",
+      "navigationExactSetVerified": true,
+      "sourceVerified": true
+    },
+    {
+      "part": "part-013004135.sqlite",
+      "count": 462395,
+      "sql_sha256": "bc5d2c619dfef258b3ea6071b66aae537de38606263cb2e224683040114d4008",
+      "source_sha256": "bc5d2c619dfef258b3ea6071b66aae537de38606263cb2e224683040114d4008",
+      "navigationCount": 26967,
+      "navigationReadPairsSha256": "6b4524c9f9836dcbc8a042e526504b27d69fb74cf58c49c140064956735dea9a",
+      "navigationExpectedPairsSha256": "6b4524c9f9836dcbc8a042e526504b27d69fb74cf58c49c140064956735dea9a",
+      "navigationEmittedPairsSha256": "6b4524c9f9836dcbc8a042e526504b27d69fb74cf58c49c140064956735dea9a",
+      "navigationExactSetVerified": true,
+      "sourceVerified": true
+    },
+    {
+      "part": "part-018449444.sqlite",
+      "count": 494631,
+      "sql_sha256": "be3c0259353240cfdfe57be8557aaf67580e70a68d09ac2b9d7487d1b6516777",
+      "source_sha256": "be3c0259353240cfdfe57be8557aaf67580e70a68d09ac2b9d7487d1b6516777",
+      "navigationCount": 27589,
+      "navigationReadPairsSha256": "fa6da5410b83e066802bdd132697d0a8b3b0d037d12a78127eb128d09fb099a7",
+      "navigationExpectedPairsSha256": "fa6da5410b83e066802bdd132697d0a8b3b0d037d12a78127eb128d09fb099a7",
+      "navigationEmittedPairsSha256": "fa6da5410b83e066802bdd132697d0a8b3b0d037d12a78127eb128d09fb099a7",
+      "navigationExactSetVerified": true,
+      "sourceVerified": true
+    },
+    {
+      "part": "part-023662497.sqlite",
+      "count": 434571,
+      "sql_sha256": "36cf0c5698e425a56fb682e4033544e7babb9a70bbd3d56732523c530f30fe88",
+      "source_sha256": "36cf0c5698e425a56fb682e4033544e7babb9a70bbd3d56732523c530f30fe88",
+      "navigationCount": 22259,
+      "navigationReadPairsSha256": "d7bc02a765c7b646dc50586e93becc0f3db3c5d381b931636a72ae7b8a5c67b1",
+      "navigationExpectedPairsSha256": "d7bc02a765c7b646dc50586e93becc0f3db3c5d381b931636a72ae7b8a5c67b1",
+      "navigationEmittedPairsSha256": "d7bc02a765c7b646dc50586e93becc0f3db3c5d381b931636a72ae7b8a5c67b1",
+      "navigationExactSetVerified": true,
+      "sourceVerified": true
+    },
+    {
+      "part": "part-028635111.sqlite",
+      "count": 404386,
+      "sql_sha256": "04f17b9d9aa8901bee992f63a7a962f6856378fe2e075e8b7044b14aa2119899",
+      "source_sha256": "04f17b9d9aa8901bee992f63a7a962f6856378fe2e075e8b7044b14aa2119899",
+      "navigationCount": 20157,
+      "navigationReadPairsSha256": "c165ded95b7703eabcbb58dacf69c65a9d1f634a96e42127951e45305a07a715",
+      "navigationExpectedPairsSha256": "c165ded95b7703eabcbb58dacf69c65a9d1f634a96e42127951e45305a07a715",
+      "navigationEmittedPairsSha256": "c165ded95b7703eabcbb58dacf69c65a9d1f634a96e42127951e45305a07a715",
+      "navigationExactSetVerified": true,
+      "sourceVerified": true
+    },
+    {
+      "part": "part-033726593.sqlite",
+      "count": 421191,
+      "sql_sha256": "46e13e4adf3aadb6073b6349071088fa73323d91c4fe55bb09e2a5f974b1fa94",
+      "source_sha256": "46e13e4adf3aadb6073b6349071088fa73323d91c4fe55bb09e2a5f974b1fa94",
+      "navigationCount": 23201,
+      "navigationReadPairsSha256": "5a3f8742cc4b48f29983355f336aa33281e666345580873fc3b53937b1505e60",
+      "navigationExpectedPairsSha256": "5a3f8742cc4b48f29983355f336aa33281e666345580873fc3b53937b1505e60",
+      "navigationEmittedPairsSha256": "5a3f8742cc4b48f29983355f336aa33281e666345580873fc3b53937b1505e60",
+      "navigationExactSetVerified": true,
+      "sourceVerified": true
+    },
+    {
+      "part": "part-038775513.sqlite",
+      "count": 416439,
+      "sql_sha256": "e84940b571aa41664c6bd00dc2213b676f7a9146e79a98e43db0023d8069170d",
+      "source_sha256": "e84940b571aa41664c6bd00dc2213b676f7a9146e79a98e43db0023d8069170d",
+      "navigationCount": 19922,
+      "navigationReadPairsSha256": "42b19401ced7723d19aa23410f03964fd70044b088612c43e56e66b6524691bf",
+      "navigationExpectedPairsSha256": "42b19401ced7723d19aa23410f03964fd70044b088612c43e56e66b6524691bf",
+      "navigationEmittedPairsSha256": "42b19401ced7723d19aa23410f03964fd70044b088612c43e56e66b6524691bf",
+      "navigationExactSetVerified": true,
+      "sourceVerified": true
+    },
+    {
+      "part": "part-043447717.sqlite",
+      "count": 350333,
+      "sql_sha256": "dcc54c4cf96308ff36cbcf00ff3b835985428616c5ddc4b0edf69faffa82dee3",
+      "source_sha256": "dcc54c4cf96308ff36cbcf00ff3b835985428616c5ddc4b0edf69faffa82dee3",
+      "navigationCount": 12690,
+      "navigationReadPairsSha256": "b26710b993006116dcb6280c6ee07a0beca942ee53e88b2fbd674de57882e4e6",
+      "navigationExpectedPairsSha256": "b26710b993006116dcb6280c6ee07a0beca942ee53e88b2fbd674de57882e4e6",
+      "navigationEmittedPairsSha256": "b26710b993006116dcb6280c6ee07a0beca942ee53e88b2fbd674de57882e4e6",
+      "navigationExactSetVerified": true,
+      "sourceVerified": true
+    },
+    {
+      "part": "part-048234153.sqlite",
+      "count": 378411,
+      "sql_sha256": "3f8d41b23fffff9a2f52143e3ac19d616782e98beb60bc827885dc76454ffa0d",
+      "source_sha256": "3f8d41b23fffff9a2f52143e3ac19d616782e98beb60bc827885dc76454ffa0d",
+      "navigationCount": 14354,
+      "navigationReadPairsSha256": "7a789e98626f9b6491ac25df31dd11eaa45424b59b2e2f0765762a420afb8d2b",
+      "navigationExpectedPairsSha256": "7a789e98626f9b6491ac25df31dd11eaa45424b59b2e2f0765762a420afb8d2b",
+      "navigationEmittedPairsSha256": "7a789e98626f9b6491ac25df31dd11eaa45424b59b2e2f0765762a420afb8d2b",
+      "navigationExactSetVerified": true,
+      "sourceVerified": true
+    },
+    {
+      "part": "part-053377744.sqlite",
+      "count": 367346,
+      "sql_sha256": "6dc5dab0cca109f8b1019a4dec693b8395551d9c29129d4788166246f55c9f30",
+      "source_sha256": "6dc5dab0cca109f8b1019a4dec693b8395551d9c29129d4788166246f55c9f30",
+      "navigationCount": 12715,
+      "navigationReadPairsSha256": "77691fd4db691a94372e6572def96ba86c3078e875a385c44aa94e5deefb2686",
+      "navigationExpectedPairsSha256": "77691fd4db691a94372e6572def96ba86c3078e875a385c44aa94e5deefb2686",
+      "navigationEmittedPairsSha256": "77691fd4db691a94372e6572def96ba86c3078e875a385c44aa94e5deefb2686",
+      "navigationExactSetVerified": true,
+      "sourceVerified": true
+    },
+    {
+      "part": "part-058091703.sqlite",
+      "count": 332911,
+      "sql_sha256": "63fe87924df629bdaee019f3e8fcedff92d22b0ea3e453b3e9dfbf8bca819516",
+      "source_sha256": "63fe87924df629bdaee019f3e8fcedff92d22b0ea3e453b3e9dfbf8bca819516",
+      "navigationCount": 12528,
+      "navigationReadPairsSha256": "e2d732cab8ac41b81bc7e0ea3d513fc63bd8d099e04b4be834fad1cfdb018ecf",
+      "navigationExpectedPairsSha256": "e2d732cab8ac41b81bc7e0ea3d513fc63bd8d099e04b4be834fad1cfdb018ecf",
+      "navigationEmittedPairsSha256": "e2d732cab8ac41b81bc7e0ea3d513fc63bd8d099e04b4be834fad1cfdb018ecf",
+      "navigationExactSetVerified": true,
+      "sourceVerified": true
+    },
+    {
+      "part": "part-062793778.sqlite",
+      "count": 302833,
+      "sql_sha256": "4c7f4e62afd4feafdb365388006c68cbcc6e2022b6ec9fed25e5a1efdb86dd73",
+      "source_sha256": "4c7f4e62afd4feafdb365388006c68cbcc6e2022b6ec9fed25e5a1efdb86dd73",
+      "navigationCount": 13581,
+      "navigationReadPairsSha256": "2d691e438203093207a34471b98fe53cffc6cb270085e5c50f7fb6d75fca0c31",
+      "navigationExpectedPairsSha256": "2d691e438203093207a34471b98fe53cffc6cb270085e5c50f7fb6d75fca0c31",
+      "navigationEmittedPairsSha256": "2d691e438203093207a34471b98fe53cffc6cb270085e5c50f7fb6d75fca0c31",
+      "navigationExactSetVerified": true,
+      "sourceVerified": true
+    },
+    {
+      "part": "part-067100833.sqlite",
+      "count": 293847,
+      "sql_sha256": "77fe20098da64e3c8f7fc98f33927a0da0dbe3c18153df799e7d098b26e036a1",
+      "source_sha256": "77fe20098da64e3c8f7fc98f33927a0da0dbe3c18153df799e7d098b26e036a1",
+      "navigationCount": 14854,
+      "navigationReadPairsSha256": "77ac13c9affd2eafe857f603ee327e42d7902f4afa93e853b0087c5eab18759c",
+      "navigationExpectedPairsSha256": "77ac13c9affd2eafe857f603ee327e42d7902f4afa93e853b0087c5eab18759c",
+      "navigationEmittedPairsSha256": "77ac13c9affd2eafe857f603ee327e42d7902f4afa93e853b0087c5eab18759c",
+      "navigationExactSetVerified": true,
+      "sourceVerified": true
+    },
+    {
+      "part": "part-071248854.sqlite",
+      "count": 274317,
+      "sql_sha256": "03577082a3666e3b5252a572f58e941e96a5c98d6b1adedd794505f0e6530439",
+      "source_sha256": "03577082a3666e3b5252a572f58e941e96a5c98d6b1adedd794505f0e6530439",
+      "navigationCount": 13669,
+      "navigationReadPairsSha256": "f00280199a2820e3d6c8fe3978fda58ff031eabd5887375478ad0f1fa7ad9720",
+      "navigationExpectedPairsSha256": "f00280199a2820e3d6c8fe3978fda58ff031eabd5887375478ad0f1fa7ad9720",
+      "navigationEmittedPairsSha256": "f00280199a2820e3d6c8fe3978fda58ff031eabd5887375478ad0f1fa7ad9720",
+      "navigationExactSetVerified": true,
+      "sourceVerified": true
+    },
+    {
+      "part": "part-075691485.sqlite",
+      "count": 279165,
+      "sql_sha256": "f6a6e033e6bb555d3185ac48c4c1cbfeed42c3d57aaa19af8d2df834be3a6c34",
+      "source_sha256": "f6a6e033e6bb555d3185ac48c4c1cbfeed42c3d57aaa19af8d2df834be3a6c34",
+      "navigationCount": 12063,
+      "navigationReadPairsSha256": "4e76ea323cb003b1b1b3325e45cd5b06bc55918b8ba207c04df7d72af679531c",
+      "navigationExpectedPairsSha256": "4e76ea323cb003b1b1b3325e45cd5b06bc55918b8ba207c04df7d72af679531c",
+      "navigationEmittedPairsSha256": "4e76ea323cb003b1b1b3325e45cd5b06bc55918b8ba207c04df7d72af679531c",
+      "navigationExactSetVerified": true,
+      "sourceVerified": true
+    },
+    {
+      "part": "part-080168734.sqlite",
+      "count": 288031,
+      "sql_sha256": "bc6d6e0ebe7806a1ce0fc144b338893a92f83219eb8e25630303846535c088b6",
+      "source_sha256": "bc6d6e0ebe7806a1ce0fc144b338893a92f83219eb8e25630303846535c088b6",
+      "navigationCount": 12988,
+      "navigationReadPairsSha256": "a5870bbfac55b3cd6cb629ec37478747e22db9255deeae42b4de3830ee936389",
+      "navigationExpectedPairsSha256": "a5870bbfac55b3cd6cb629ec37478747e22db9255deeae42b4de3830ee936389",
+      "navigationEmittedPairsSha256": "a5870bbfac55b3cd6cb629ec37478747e22db9255deeae42b4de3830ee936389",
+      "navigationExactSetVerified": true,
+      "sourceVerified": true
+    }
+  ]
+}

@@ -64,7 +64,13 @@ The artifact audit repeats this SHA-256 comparison over the decoded public cards
 
 `coverage.content` counts what readers can open in the decoded cards. `introductions.excerpt` counts shortened source text, `description` counts descriptions supplied by the atlas, and `reference` counts overview-only notes. It also reports how many cards have section or related-topic links and the total number of each link type. These measurements distinguish a selectable article from an article with extractable prose or headings. [Card encoder](../src/knowledge_atlas/pack.py) · [Readback](../src/knowledge_atlas/pack_audit.py)
 
+### Historical passages
+
+When a card supplies a descriptive note, its overview button can request a paragraph for the exact page and revision from Wikipedia. It checks the introduction, then the first eligible descriptive section, and links to the passage it found. The published inventory measures the stored card. Wikipedia can render transcluded content using newer templates when serving a historical revision. [MediaWiki parsing API](https://www.mediawiki.org/wiki/API:Parsing_wikitext) · [Wikipedia permanent links](https://en.wikipedia.org/wiki/Help:Permanent_link) · [Historical glacier description](https://en.wikipedia.org/w/index.php?oldid=1362433278#Description)
+
 ### Reading the qualitative cases
+
+The fixed review sample can be reopened with `uv run python scripts/qualitative_sources.py`. The source receipt lists the article, outline and guidance revisions and the hashes of their rendered HTML. A missing source in this audit means an unavailable or unidentifiable source for the article or its placement. The review also records subject labels and named relationships that the available evidence does not justify. The saved assessments reproduce the judgments of one reviewer. [Source receipt](../results/qualitative-source-checks.json) · [Assessments](../results/qualitative-assessments.json)
 
 The descriptive audit uses two fixed samples from the full release. Its low-link criterion counts the published links and serves as a proxy for sparse coverage. Reviewers examine the pinned article and placement evidence for each case. A supported home has direct article evidence. A plausible home is defensible alongside a meaningful alternate. A misplaced home conflicts with the available evidence. Abstained indicates that the atlas assigned its uncertain region. Insufficient evidence records a named home whose available material leaves the judgment unresolved. Each reading can identify an alternate home, a specific unsupported relationship, or missing supporting evidence. Measuring agreement among human readers would require independent reviewers.
 

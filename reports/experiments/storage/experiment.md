@@ -1,6 +1,6 @@
 # Building and verifying article partitions
 
-2026-11-30
+2026-12-01
 
 The worker copied the XML database and the matching search extracts to the SSD, joined exact article revisions, and copied the result back to the bulk drive. It compared the source and output ID digests and reread the transferred bytes for a checksum. Durations are elapsed minutes. An em dash marks an unrecorded phase. [Raw partition timings and hashes](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/join-assist.jsonl) · [Verified workspace join](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/src/knowledge_atlas/corpus_local_join.py)
 

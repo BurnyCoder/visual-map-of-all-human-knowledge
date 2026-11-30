@@ -1,0 +1,78 @@
+{
+  "recorded": "2026-11-30T23:06:40.314Z",
+  "target": "http://127.0.0.1:4174/",
+  "cases": [
+    {
+      "label": "Accessible overview and responsive world map",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "All seven specialist entry points lead to article families",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "Culture to Twill and back through browser history",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "Zoomed map labels open fields and topic families",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "Find an article and inspect a sourced cross-field connection",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "A redirect title opens its canonical article",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "Map controls and keyboard zoom",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "Mouse-wheel map zoom",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "Keyboard outline and citation access",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "Shareable article section and revision passage",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "Measured release status",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "Bundled cards survive data-host interruption",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "A delayed title search waits for the index and opens a remote-only card",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "A card with a heading-only summary recovers an overview from its pinned revision",
+      "width": 1420,
+      "status": "fail",
+      "message": "locator.click: Timeout 30000ms exceeded."
+    }
+  ],
+  "errors": []
+}

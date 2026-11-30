@@ -5,6 +5,7 @@ import './style.css';
 import {AtlasMap} from './map.js';
 import {mountEvaluation} from './evaluation.js';
 import {sectionPane} from './sections.js';
+import {mountHistoricalOverview} from './revision-passage.js';
 import {familyMembers,showFamilyLinks} from './families.js';
 import {articleLink,articlePane,evidencePane} from './reader.js';
 import {LESSONS,mountLesson} from './lessons/index.js';
@@ -140,6 +141,8 @@ function presentArticle(a,section,epoch){
     return;
   }
   fillReader(articlePane(a,state.data,state.data.regions.get(a.domain),LESSONS));
+  const archived=$('#reader .archived-overview');
+  if(archived)mountHistoricalOverview(archived,a);
   document.title=a.title+' · Knowledge Atlas';
 }
 function page(content){
@@ -338,7 +341,7 @@ function actions(){
   });
   $('#dialog').addEventListener('click',e=>{if(e.target===$('#dialog')){const b=$('#dialog').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closeDialog();}});
   $('#dialog').addEventListener('close',()=>{state.searchEpoch++;state.returnFocus?.focus?.();});
-  window.addEventListener('hashchange',render);
+  window.addEventListener('hashchange',()=>{closeDialog();render();});
 }
 function attachBulkMap(api){
   $('#tile-status').hidden=true;

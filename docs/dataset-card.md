@@ -19,9 +19,13 @@ The preregistration and run matrix precede evaluation. See the [source repositor
 
 <!-- atlas-edition:start -->
 
-The public preview contains **334 searchable, mapped articles**. [Manifest for this verified edition](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/resolve/3721fd3d6907c4ecddb5cd1c23d51c57a1b09f20/atlas/manifest.json)
+The public snapshot contains **7,257,042 searchable, mapped articles**. [Manifest for this verified edition](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/resolve/74776c7a2f9190dd4405fa812486c9b17758956c/atlas/manifest.json)
 
 The November XML inventory contains 7,257,042 eligible articles and 12,092,063 redirect titles. [XML census](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/research/xml-census.json) · [Checksummed source files](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/research/source-manifest.json)
+
+The title index resolves 12,060,612 redirects. 31,451 have no eligible destination in the snapshot.
+
+The released cards contain 7,164,339 source excerpts, 10,535 atlas descriptions and 82,168 overview-only reference notes. 6,896,618 cards provide 39,832,752 section links. 7,234,229 articles matched a search-export revision. 61,804 have uncertain placement.
 
 <!-- atlas-edition:end -->
 
