@@ -1,5 +1,5 @@
 {
-  "recorded": "2026-11-30T16:09:20.630Z",
+  "recorded": "2026-11-30T23:10:14.756Z",
   "target": "http://127.0.0.1:4174/",
   "cases": [
     {
@@ -68,6 +68,16 @@
       "status": "pass"
     },
     {
+      "label": "A card with a heading-only summary recovers an overview from its pinned revision",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "A snapshot disambiguation page opens a named sense and a list opens its cited section",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
       "label": "Accessible overview and responsive world map",
       "width": 390,
       "status": "pass"
@@ -129,6 +139,16 @@
     },
     {
       "label": "A delayed title search waits for the index and opens a remote-only card",
+      "width": 390,
+      "status": "pass"
+    },
+    {
+      "label": "A card with a heading-only summary recovers an overview from its pinned revision",
+      "width": 390,
+      "status": "pass"
+    },
+    {
+      "label": "A snapshot disambiguation page opens a named sense and a list opens its cited section",
       "width": 390,
       "status": "pass"
     }

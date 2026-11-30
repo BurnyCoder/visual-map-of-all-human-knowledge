@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="496" height="141" preserveAspectRatio="xMinYMin meet" viewBox="0 0 496 141" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="496" height="141"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-141)" style="clip-path: url(#clip)">
+		<g transform="">
+			<text x="0" y="127" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(12%,23%,22%); stroke:none;" transform="translate(0,254) scale(1,-1)">Held-out agreement averaged equally across fields</text>
+			<text x="0" y="96" style="font-family: Helvetica; font-size: 9px;fill: rgb(12%,23%,22%); stroke:none;" transform="translate(0,192) scale(1,-1)">Outlines, links and topics</text>
+			<path d="M 155,99 L 467,99 Z" style="stroke: rgb(80%,85%,83%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 341.571841,99 L 350.259468,99 Z" style="stroke: rgb(9%,47%,41%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 341.571841,95 L 341.571841,103 Z" style="stroke: rgb(9%,47%,41%); stroke-linecap: butt; stroke-width: 1.2;"/>
+			<path d="M 350.259468,95 L 350.259468,103 Z" style="stroke: rgb(9%,47%,41%); stroke-linecap: butt; stroke-width: 1.2;"/>
+			<circle cx="345.8563421377073" cy="99" r="3.3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,47%,41%); fill-rule: evenodd;"/>
+			<text x="0" y="71" style="font-family: Helvetica; font-size: 9px;fill: rgb(12%,23%,22%); stroke:none;" transform="translate(0,142) scale(1,-1)">Wikimedia topics only</text>
+			<path d="M 155,74 L 467,74 Z" style="stroke: rgb(80%,85%,83%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 322.127574,74 L 330.191933,74 Z" style="stroke: rgb(29%,40%,58%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 322.127574,70 L 322.127574,78 Z" style="stroke: rgb(29%,40%,58%); stroke-linecap: butt; stroke-width: 1.2;"/>
+			<path d="M 330.191933,70 L 330.191933,78 Z" style="stroke: rgb(29%,40%,58%); stroke-linecap: butt; stroke-width: 1.2;"/>
+			<circle cx="326.1500418913747" cy="74" r="3.3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(29%,40%,58%); fill-rule: evenodd;"/>
+			<text x="0" y="46" style="font-family: Helvetica; font-size: 9px;fill: rgb(12%,23%,22%); stroke:none;" transform="translate(0,92) scale(1,-1)">Permuted domain control</text>
+			<path d="M 155,49 L 467,49 Z" style="stroke: rgb(80%,85%,83%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 188.231335,49 L 193.414152,49 Z" style="stroke: rgb(68%,30%,20%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 188.231335,45 L 188.231335,53 Z" style="stroke: rgb(68%,30%,20%); stroke-linecap: butt; stroke-width: 1.2;"/>
+			<path d="M 193.414152,45 L 193.414152,53 Z" style="stroke: rgb(68%,30%,20%); stroke-linecap: butt; stroke-width: 1.2;"/>
+			<circle cx="190.6684102869265" cy="49" r="3.3" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(68%,30%,20%); fill-rule: evenodd;"/>
+			<text x="149.22" y="20" style="font-family: Helvetica; font-size: 8px;fill: rgb(28%,36%,34%); stroke:none;" transform="translate(0,40) scale(1,-1)">0%</text>
+			<text x="224.996" y="20" style="font-family: Helvetica; font-size: 8px;fill: rgb(28%,36%,34%); stroke:none;" transform="translate(0,40) scale(1,-1)">25%</text>
+			<text x="302.996" y="20" style="font-family: Helvetica; font-size: 8px;fill: rgb(28%,36%,34%); stroke:none;" transform="translate(0,40) scale(1,-1)">50%</text>
+			<text x="380.996" y="20" style="font-family: Helvetica; font-size: 8px;fill: rgb(28%,36%,34%); stroke:none;" transform="translate(0,40) scale(1,-1)">75%</text>
+			<text x="456.772" y="20" style="font-family: Helvetica; font-size: 8px;fill: rgb(28%,36%,34%); stroke:none;" transform="translate(0,40) scale(1,-1)">100%</text>
+			<text x="0" y="2" style="font-family: Helvetica; font-size: 8px;fill: rgb(28%,36%,34%); stroke:none;" transform="translate(0,4) scale(1,-1)">Whiskers show the 95% stratified bootstrap interval for each estimate.</text>
+		</g>
+	</g>
+</svg>

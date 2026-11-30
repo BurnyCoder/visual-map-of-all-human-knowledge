@@ -1,6 +1,6 @@
 # Packing and verifying a bounded source slice
 
-2026-11-30
+2026-12-01
 
 The sample took the first 15,000 source articles by ID from `part-048234153.sqlite`, added 334 editorial landmarks, and included 8,201 redirect titles. Both trials verified the same 15,334 article IDs in cards, search, browse and maximum-zoom map tiles at level 10. The first run finished before the benchmark code was pushed. The second repeated the published procedure under the same host workload policy. [Published slice and timing procedure](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/bcd871c/src/knowledge_atlas/pack_benchmark.py) · [First SSD packing run](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/pack-mechanical-slice-prepublication.json) · [Repeated SSD packing run](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/pack-mechanical-slice.json)
 

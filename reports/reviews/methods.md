@@ -1,10 +1,10 @@
 # Methods review
 
-2026-11-30 · Internal review of saved study artifacts.
+2026-12-01 · Internal review of saved study artifacts.
 
 ## Population and coverage
 
-The editorial preview resolves 334 of 334 IDs to a card, search entry, browse entry and selectable point. A complete, independently audited map of the snapshot is pending. Exact ID equality within a selected catalog cannot estimate completeness outside that catalog. [Saved packaging manifests](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/tree/main/reports/experiments/records) · [Wikimedia · dated export and checksums](https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/SHA256SUMS)
+The editorial preview resolves 334 of 334 IDs to a card, search entry, browse entry and selectable point. The audited snapshot map covers 7,257,042 canonical page IDs. Search resolves 12,060,612 redirect titles. 31,451 redirects have no eligible destination. Exact ID equality within a selected catalog cannot estimate completeness outside that catalog. [Saved packaging manifests](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/tree/main/reports/experiments/records) · [Wikimedia · dated export and checksums](https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/SHA256SUMS)
 
 ## Reference leakage
 
@@ -12,7 +12,7 @@ The evaluator drops direct layout seeds, merges redirect identities and accepts 
 
 ## Uncertainty
 
-Held-out placement agreement and its paired confidence interval await the complete audited inventory. Equal field weights and page weights answer different questions. Purposive Vital Articles give little evidence about obscure pages. Sampling the sparse and multi-domain strata addresses different risks. [Atlas preregistration](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/f2a47de/reports/preregistration.md) · [Lones · avoiding evaluation pitfalls](https://arxiv.org/abs/2108.02497)
+Across 5,503 eligible pages, the combined method differs from topic-only placement by +6.32 percentage points (paired 95% interval +5.31 to +7.35). The preregistered decision is supported. Equal field weights and page weights answer different questions. Purposive Vital Articles give little evidence about obscure pages. Sampling the sparse and multi-domain strata addresses different risks. [Atlas preregistration](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/f2a47de/reports/preregistration.md) · [Lones · avoiding evaluation pitfalls](https://arxiv.org/abs/2108.02497)
 
 ## Model intervention
 

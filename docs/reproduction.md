@@ -37,7 +37,7 @@ The dashboard counts joined articles when the completed database has an ID audit
 The following command regenerates the dated PDF, summary, figures, experiment ledger and internal methods review. It updates the measured results in the README and the public edition described in the Hugging Face dataset card. Node.js imports the same lesson catalog as the reader. The report reads the checked-in observations and can reproduce its tables from the saved manifests when the bulk directory is absent. [Saved manifests](../reports/experiments/records) · [Raw observations](../results) · [Report generator](../scripts/report_atlas.py)
 
 ```powershell
-uv run python scripts/report_atlas.py --date 2026-11-30 --sync-readme
+uv run python scripts/report_atlas.py --date 2026-12-01 --sync-readme
 ```
 
 Omit `--date` for an edition dated today. The default bulk location is `D:/AI/knowledge-atlas-20261101`. Pass `--data-root PATH` for another location. The optional `--sync-readme` updates the region between the existing atlas-results markers. Without that flag the section is still written to `reports/generated-results.md`. The generator reads the snapshot and measurements from the inputs, so a newer complete manifest or matching placement result updates the paper and tables. Magnitudes are computed before display rounding.
