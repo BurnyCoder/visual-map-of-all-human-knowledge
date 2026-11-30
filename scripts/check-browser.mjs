@@ -26,6 +26,7 @@ try{
     const pointer=await (await page.request.get(new URL('data/release.json',target).href)).json();
     const root=()=>page.getByRole('link',{name:'Knowledge Atlas, home'}).click();
     await check('Accessible overview and responsive world map',async()=>{
+      if(pointer.state==='snapshot')await page.locator('#available').filter({hasText:'full edition'}).waitFor();
       assert.equal(await page.locator('.region').count(),14);
       assert.ok(await page.locator('.region-title').count()>=13);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -225,6 +226,24 @@ try{
       }
     },width);
     if(pointer.state==='snapshot'){
+      await check('A card with a heading-only summary recovers an overview from its pinned revision',async()=>{
+        // The glacier's snapshot begins its prose under Description.
+        // https://en.wikipedia.org/w/index.php?oldid=1362433278#Description
+        await page.goto(new URL('#/article/71354624',target).href);
+        const reader=page.locator('#reader');
+        await reader.getByRole('heading',{name:'Sermeq Konrad Steffen',exact:true}).waitFor();
+        const archive=url=>url.hostname==='en.wikipedia.org'&&url.pathname==='/w/api.php';
+        await page.route(archive,route=>route.abort());
+        try{
+          await reader.getByRole('button',{name:'Look for a Wikipedia overview'}).click();
+          await reader.getByRole('button',{name:'Retry Wikipedia'}).waitFor();
+        }finally{await page.unroute(archive);}
+        await reader.getByRole('button',{name:'Retry Wikipedia'}).click();
+        const citation=reader.getByRole('link',{name:'From Wikipedia · Description'});
+        await citation.waitFor({timeout:55000});
+        assert.match(await citation.getAttribute('href'),/oldid=1362433278#Description$/);
+        assert.match(await reader.locator('.archived-overview .reader-intro').textContent(),/tidewater/i);
+      },width);
       await check('A snapshot disambiguation page opens a named sense and a list opens its cited section',async()=>{
         // Both pages are outside the field guide. These headings and senses come from the pinned revisions.
         // https://en.wikipedia.org/w/index.php?oldid=1380113383 and https://en.wikipedia.org/w/index.php?oldid=1377683963

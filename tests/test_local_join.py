@@ -75,7 +75,11 @@ def test_active_or_failed_partition_cannot_publish(tmp_path):
     assert not target.exists() and not target.with_suffix('.json').exists()
 
 
-def test_workspace_coordinator_recovers_private_output_and_reuses_complete_receipt(tmp_path):
+def test_workspace_coordinator_recovers_private_output_and_reuses_complete_receipt(tmp_path,monkeypatch):
+    from functools import partial
+    from knowledge_atlas import corpus_local_join
+    # This two-row recovery fixture needs only its actual input and output capacity.
+    monkeypatch.setattr(corpus_local_join,'assist_partition',partial(assist_partition,reserve_bytes=0))
     root, scratch = tmp_path/'bulk', tmp_path/'workspace'
     staged_partition(root)
     target = corpus.result_dir(root)/corpus.part_name(10)

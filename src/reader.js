@@ -37,6 +37,7 @@ export function articlePane(a,data,region,lessons) {
   return `<span class="eyebrow"><i class="dot" style="--tone:${esc(dom.color)}"></i>${esc(dom.label)}</span>
     <h2>${esc(a.title)}</h2><div class="reader-actions">${source(wp,'Wikipedia revision')}<button data-act="share">${icon('share',14)} Share</button></div>
     <p class="reader-intro">${esc(a.lead||'This entry is indexed from the cited Wikipedia revision. The source page gives its available description and navigation.')}</p>
+    ${a.introKind==='description'?'<div class="archived-overview"><button class="mini-link" type="button">Look for a Wikipedia overview</button><p class="attribution" role="status" hidden></p></div>':''}
     ${units.length?`<h3>Interactive lessons</h3><div class="link-list">${units.map(l=>`<a class="article-link" href="${pathTo('lesson',l.id)}">${icon('lesson',16)}<span>${esc(l.title)}</span>${icon('next',14)}</a>`).join('')}</div>`:''}
     <details class="reader-section" open><summary>Why here? ${icon('down',14)}</summary><p>${why}</p>${placementSource}${path?`<a class="mini-link" href="${pathTo(path[0]==='routes'?'route':'subject',path[1],path[2],path[3])}">Explore this branch ${icon('arrow',13)}</a>`:''}${(a.paths?.length??0)>1?`<div class="path-chips">${a.paths.slice(1,7).map(([kind,k,f,fam])=>`<a href="${pathTo(kind==='routes'?'route':'subject',k,f,fam)}">${esc(fam||f||k)}</a>`).join('')}</div>`:''}</details>
     ${branchSource?`<div class="attribution">Branch context · ${source(wiki(branchSource.title,branchSource.rev),branchSource.title)}</div>`:''}
@@ -44,5 +45,5 @@ export function articlePane(a,data,region,lessons) {
     ${edges.length?`<h3>Cited connections</h3>${edges.map(c=>`<a class="article-link" href="${pathTo('connection',c.id)}">${icon('link',16)}<span>${esc(c.label)}</span>${icon('next',14)}</a>`).join('')}`:''}
     ${sections.length?`<details class="reader-section"><summary>Wikipedia sections <span>${sections.length} ${icon('down',14)}</span></summary><div class="section-list">${sections.join('')}</div></details>`:''}
     ${related.length?`<details class="reader-section"><summary>Links from the article ${icon('down',14)}</summary><div class="link-list">${related.map(t=>articleLink(t,data)).join('')}</div></details>`:''}
-    <footer class="attribution">${a.introKind==='reference'||a.introKind==='description'?'Atlas reference note for':'Introduction shortened or adapted from'} ${source(wp,a.title)} by Wikipedia contributors. ${source('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')} · Revision ${Number(a.rev)}.</footer>`;
+    <footer class="attribution">${a.introKind==='reference'||a.introKind==='description'?'Source for this card':'Introduction shortened or adapted from'} ${source(wp,a.title)} by Wikipedia contributors. ${source('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')} · Revision ${Number(a.rev)}.</footer>`;
 }
