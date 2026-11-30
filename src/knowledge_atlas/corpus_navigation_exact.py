@@ -22,6 +22,7 @@ import time
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from knowledge_atlas.corpus import part_name, part_number, result_dir, source_provenance, stage_dir
+from knowledge_atlas.corpus_census import REVISION_FLAG, verified_navigation_stream
 from knowledge_atlas.corpus_fetch import DEFAULT_ROOT, atomic_json, now
 from knowledge_atlas.corpus_navigation import PAIR, TAG, collect
 
@@ -78,18 +79,25 @@ def category_catalog(root: Path, workers: int) -> tuple[dict, dict]:
     return {"category": TAG, "inputs": records, "sha256": fingerprint}, by_number
 
 
-def expected_set(source: Path, candidates: set) -> tuple[set, int, int]:
-    """Only publisher pairs that match a canonical XML article revision can contribute."""
+def matching_rows(rows, candidates: set) -> tuple[set, int, int]:
+    """Only publisher pairs matching the canonical XML page revision can contribute."""
     expected = set()
     xml_or_previous, publisher_matches = 0, 0
-    with closing(sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True, timeout=90)) as db:
-        for pid, rev, flag in db.execute("SELECT id,rev,disamb FROM source ORDER BY id"):
-            matched = (pid, rev) in candidates
-            xml_or_previous += bool(flag)
-            publisher_matches += matched
-            if flag or matched:
-                expected.add((pid, rev))
+    for pid, rev, flag in rows:
+        matched = (pid, rev) in candidates
+        xml_or_previous += bool(flag)
+        publisher_matches += matched
+        if flag or matched:
+            expected.add((pid, rev))
     return expected, xml_or_previous, publisher_matches
+
+
+def expected_set(root: Path, source: Path, candidates: set) -> tuple[set, int, int, str]:
+    compact = verified_navigation_stream(root, source)
+    if compact is not None:
+        return (*matching_rows(REVISION_FLAG.iter_unpack(compact), candidates), "verified_census_rows")
+    with closing(sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True, timeout=90)) as db:
+        return (*matching_rows(db.execute("SELECT id,rev,disamb FROM source ORDER BY id"), candidates), "authoritative_sqlite")
 
 
 def emitted_set(db: sqlite3.Connection) -> set:
@@ -121,7 +129,7 @@ def certify_part(root: Path, number: int, candidates: set, cache_hash: str) -> d
                 and proof["navigation_expected_count"] == proof["navigation_emitted_count"]
                 and proof["navigation_expected_pairs_sha256"] == proof["navigation_emitted_pairs_sha256"]):
             return proof
-    expected, prior, matched = expected_set(stage_dir(root) / "xml" / target.name, candidates)
+    expected, prior, matched, evidence = expected_set(root, stage_dir(root) / "xml" / target.name, candidates)
     with closing(sqlite3.connect(target, timeout=90)) as db:
         # SQLite rolls back an interrupted update. A restart before the atomic proof
         # or stamp write re-reads the actual database and safely verifies it again.
@@ -143,7 +151,7 @@ def certify_part(root: Path, number: int, candidates: set, cache_hash: str) -> d
     proof = dict(part=target.name, source_id_sha256=part["source_id_sha256"], cache_set_sha256=cache_hash,
                  database_bytes=status.st_size, database_mtime_ns=status.st_mtime_ns,
                  source_flags_including_previously_matched_categories=prior, matching_publisher_pairs=matched,
-                 publisher_candidate_pairs=len(candidates), **fields)
+                 publisher_candidate_pairs=len(candidates), source_rows_read_from=evidence, **fields)
     atomic_json(proof_path, proof)
     part.update(disambiguations=len(expected), publisher_navigation_checked=True, **fields)
     atomic_json(part_path, part)

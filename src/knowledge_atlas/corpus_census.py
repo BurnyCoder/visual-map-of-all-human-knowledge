@@ -11,9 +11,11 @@ import argparse
 from contextlib import closing
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import sqlite3
+import struct
 import sys
 import time
 
@@ -24,14 +26,16 @@ from knowledge_atlas.corpus_fetch import DEFAULT_ROOT, atomic_json, now
 
 MAX_RAM_FILE = 512 * 1024**2
 BLOCK_BYTES = 4 * 1024**2
+REVISION_FLAG = struct.Struct(">QQB")
 
 
-def read_ids(db: sqlite3.Connection) -> tuple[int, int | None, int | None, str]:
+def read_ids(db: sqlite3.Connection, navigation_output=None) -> tuple[int, int | None, int | None, str]:
     """Keyset batches release the read cursor between concurrent editorial-flag updates."""
     digest = hashlib.sha256()
     count, first, last = 0, None, -1
+    columns = "id,rev,disamb" if navigation_output is not None else "id"
     while True:
-        rows = db.execute("SELECT id FROM source WHERE id > ? ORDER BY id LIMIT 32768", (last,)).fetchall()
+        rows = db.execute(f"SELECT {columns} FROM source WHERE id > ? ORDER BY id LIMIT 32768", (last,)).fetchall()
         if not rows:
             return count, first, last if count else None, digest.hexdigest()
         if first is None:
@@ -39,9 +43,11 @@ def read_ids(db: sqlite3.Connection) -> tuple[int, int | None, int | None, str]:
         last = rows[-1][0]
         count += len(rows)
         digest.update("".join(f"{row[0]}\n" for row in rows).encode("ascii"))
+        if navigation_output is not None:
+            navigation_output.write(b"".join(REVISION_FLAG.pack(pid, rev, flag) for pid, rev, flag in rows))
 
 
-def measure_database(database: Path) -> dict:
+def measure_database(database: Path, *, navigation_temp: Path | None = None) -> dict:
     """Read one bounded file sequentially, then run the identical census queries in RAM.
 
     A shared SQLite read transaction prevents changes to the main file in rollback
@@ -77,11 +83,47 @@ def measure_database(database: Path) -> dict:
             disk.backup(memory, pages=4096)
             disk.rollback()
         ready = time.perf_counter()
-        count, first, last, digest = read_ids(view)
+        columns = {row[1] for row in view.execute("PRAGMA table_info(source)")}
+        compact = {}
+        if navigation_temp is not None and {"id", "rev", "disamb"} <= columns:
+            with navigation_temp.open("wb") as stream:
+                count, first, last, digest = read_ids(view, stream)
+            with navigation_temp.open("rb") as stream:
+                compact = {"navigation_stream_sha256": hashlib.file_digest(stream, "sha256").hexdigest(),
+                           "navigation_stream_bytes": navigation_temp.stat().st_size,
+                           "source_sqlite_file_id": [database.stat().st_dev, database.stat().st_ino]}
+        else:
+            count, first, last, digest = read_ids(view)
         aliases = view.execute("SELECT COUNT(*) FROM redirects").fetchone()[0]
     return {"canonical_ids": count, "redirects": aliases, "observed_canonical_range_inclusive": [first, last],
             "staged_sql_id_sha256": digest, "source_sqlite_sha256": source_hash, "source_sqlite_bytes": size,
-            "io_mode": mode, "prepare_seconds": ready - started, "sql_seconds": time.perf_counter() - ready}
+            "io_mode": mode, "prepare_seconds": ready - started, "sql_seconds": time.perf_counter() - ready, **compact}
+
+
+def verified_navigation_stream(root: Path, source: Path) -> bytes | None:
+    """Accept only a compact stream bound to the intact XML identity and exact SQLite image."""
+    checkpoints = stage_dir(root) / "census"
+    try:
+        check = json.loads((checkpoints / source.with_suffix(".json").name).read_text(encoding="utf-8"))
+        raw = json.loads(source.with_suffix(".json").read_text(encoding="utf-8"))
+        ledger = json.loads((result_dir(root) / "source-manifest.json").read_text(encoding="utf-8"))
+        xml = next(r for r in ledger["inputs"] if r["kind"] == "xml" and r["file"] == raw["input"])
+        identity, measured, stat = check["identity"], check["measurement"], source.stat()
+        if (identity["file"] != raw["input"] or identity["publisher_sha256"] != xml["publisher_sha256"]
+                or xml["sha256"] != xml["publisher_sha256"] or identity["source_id_sha256"] != raw["source_id_sha256"]
+                or measured["staged_sql_id_sha256"] != raw["source_id_sha256"] or measured["canonical_ids"] != raw["articles"]
+                or identity["sqlite_bytes"] != stat.st_size or identity["sqlite_mtime_ns"] != stat.st_mtime_ns
+                or measured["source_sqlite_file_id"] != [stat.st_dev, stat.st_ino]
+                or measured["navigation_stream_bytes"] != raw["articles"] * REVISION_FLAG.size
+                or not measured["source_sqlite_sha256"]):
+            return None
+        data = (checkpoints / source.with_suffix(".revision-flags").name).read_bytes()
+        if len(data) == measured["navigation_stream_bytes"] and hashlib.sha256(data).hexdigest() == measured["navigation_stream_sha256"]:
+            return data
+    except (OSError, KeyError, TypeError, ValueError, StopIteration):
+        # The verifier can always fall back to the authoritative XML-staged SQL rows.
+        pass
+    return None
 
 
 def census(root: Path, *, refresh: bool = False, progress: bool = False) -> dict:
@@ -114,8 +156,10 @@ def census(root: Path, *, refresh: bool = False, progress: bool = False) -> dict
                            sqlite_bytes=file_stat.st_size, sqlite_mtime_ns=file_stat.st_mtime_ns)
         previous = json.loads(checkpoint.read_text(encoding="utf-8")) if checkpoint.exists() and not refresh else {}
         checked = previous.get("measurement") if previous.get("identity") == fingerprint else None
-        if checked is None:
-            checked = measure_database(database)
+        fresh_stream = checkpoint.with_suffix(f".{os.getpid()}.building")
+        freshly_measured = checked is None
+        if freshly_measured:
+            checked = measure_database(database, navigation_temp=fresh_stream)
         count, aliases, digest = checked["canonical_ids"], checked["redirects"], checked["staged_sql_id_sha256"]
         first, last = checked["observed_canonical_range_inclusive"]
         if source["input"] != name or (count, aliases, digest) != (source["articles"], source["redirects"], source["source_id_sha256"]):
@@ -127,6 +171,8 @@ def census(root: Path, *, refresh: bool = False, progress: bool = False) -> dict
         previous_bound = high
         if count:
             previous_id = last
+        if freshly_measured and checked.get("navigation_stream_sha256") and fresh_stream.is_file():
+            os.replace(fresh_stream, checkpoint.with_suffix(".revision-flags"))
         atomic_json(checkpoint, {"identity": fingerprint, "measurement": checked})
         if progress:
             line = json.dumps(dict(at=now(), partition=database.name, checked=len(parts)+1, total=len(inputs),

@@ -3,6 +3,7 @@
 from contextlib import closing
 import hashlib
 import json
+import os
 from pathlib import Path
 import sqlite3
 import sys
@@ -12,7 +13,8 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from knowledge_atlas import corpus_navigation_exact as exact
-from knowledge_atlas.corpus import part_name
+from knowledge_atlas.corpus import id_digest, part_name
+from knowledge_atlas.corpus_census import REVISION_FLAG, census
 from knowledge_atlas.corpus_fetch import atomic_json
 from knowledge_atlas.corpus_navigation import PAIR
 
@@ -103,6 +105,37 @@ class NavigationExactTests(unittest.TestCase):
             file.write(b"x")
         with self.assertRaisesRegex(ValueError,"Partial page/revision"):
             exact.category_catalog(self.root,2)
+
+    def test_compact_source_evidence_matches_sql_and_falls_back_on_missing_corrupt_or_changed_input(self):
+        source = self.root / "stage/xml" / self.target.name
+        with closing(sqlite3.connect(source)) as db:
+            db.execute("CREATE TABLE redirects(title TEXT PRIMARY KEY)")
+            db.commit()
+        name, sha = "enwiki-2026-11-01-p10p20.xml.bz2", "f"*64
+        atomic_json(source.with_suffix(".json"), dict(input=name, articles=5, redirects=0, namespace_zero=5,
+                                                      future_revisions=0, source_id_sha256=id_digest(range(10,15))))
+        atomic_json(self.folder/"source-manifest.json", dict(snapshot="2026-11-01",cutoff_utc="2026-11-01T00:00:00Z",xml_manifest="publisher",
+                    inputs=[dict(kind="xml",file=name,sha256=sha,publisher_sha256=sha,url="https://example.invalid/"+name)]))
+        census(self.root)
+        compact = self.root/"stage/census"/source.with_suffix(".revision-flags").name
+        payload = compact.read_bytes()
+        self.assertEqual(len(payload),5*REVISION_FLAG.size)
+        cached = exact.expected_set(self.root,source,self.candidates)
+        self.assertEqual(cached[-1],"verified_census_rows")
+        compact.unlink()
+        direct = exact.expected_set(self.root,source,self.candidates)
+        self.assertEqual((direct[:3],direct[-1]),(cached[:3],"authoritative_sqlite"))
+        compact.write_bytes(payload[:-1]+bytes((payload[-1]^1,)))
+        self.assertEqual(exact.expected_set(self.root,source,self.candidates),direct)
+        compact.write_bytes(payload)
+        stamp = source.stat()
+        with closing(sqlite3.connect(source)) as db:
+            db.execute("UPDATE source SET disamb=1 WHERE id=14")
+            db.commit()
+        os.utime(source,ns=(stamp.st_atime_ns,stamp.st_mtime_ns+1_000_000_000))
+        changed = exact.expected_set(self.root,source,self.candidates)
+        self.assertEqual(changed[-1],"authoritative_sqlite")
+        self.assertIn((14,106),changed[0])
 
 
 if __name__ == "__main__":
