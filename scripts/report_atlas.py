@@ -30,6 +30,7 @@ from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph, Table, TableStyle
 
 from knowledge_atlas.join_timings import PHASES, completed_joins, timing_ranges
+from knowledge_atlas.corpus_navigation_index_report import write_report as write_navigation_index_report
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,6 +58,9 @@ def repo(path):
 SOURCES = {
     "export": ("Wikimedia · dated export and checksums", "https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/SHA256SUMS"),
     "input_ledger": ("Verified source files and hashes", repo("results/source-manifest.json")),
+    "pack_warmup": ("First SSD packing run", repo("results/pack-mechanical-slice-prepublication.json")),
+    "pack_repeat": ("Repeated SSD packing run", repo("results/pack-mechanical-slice.json")),
+    "pack_trial": ("Published slice and timing procedure", f"{REPO}/blob/bcd871c/src/knowledge_atlas/pack_benchmark.py"),
     "xml_census": ("Article and redirect census", repo("results/xml-census.json")),
     "join_times": ("Raw partition timings and hashes", repo("results/join-assist.jsonl")),
     "handoff": ("Source-preserving storage handoff", repo("results/corpus-join-handoff.json")),
@@ -179,6 +183,41 @@ def join_time_note(runs):
     return f"Across {n} completed workspace joins, the median elapsed time per article group was {middle:.2f} minutes. The recorded range was {low:.2f} to {high:.2f} minutes."
 
 
+def read_pack_trials(results):
+    """Compare two local packing trials only if the inputs and audited outputs agree."""
+    paths=[results/'pack-mechanical-slice-prepublication.json',results/'pack-mechanical-slice.json']
+    if not all(path.is_file() for path in paths):
+        return None
+    first,repeat=map(read,paths)
+    identity=('sourceSha256','selection','releaseVersion','levelOfDetail','counts','coverage')
+    if any(first[key]!=repeat[key] for key in identity) or not repeat['coverage']['artifactPass']:
+        raise ValueError('The mechanical trials did not use the same input and verified output')
+    return first,repeat
+
+
+def mechanical_experiment(trials):
+    """Generate the ledger entry from matching source identities and measured seconds."""
+    first,repeat=trials
+    phases={'verified_inputs':'Verify source','build_catalog':'Place articles and resolve redirects',
+            'write_indexes':'Write cards, search and browse','write_tiles':'Draw map tiles',
+            'audit':'Read back and verify every article','publish_families':'Build and verify family links'}
+    rows=[]
+    for key,label in [*phases.items(),('total','Complete packing run')]:
+        times=[run['total'] if key=='total' else run['phases'][key] for run in (first,repeat)]
+        rows.append([label,*[f"{timing[measure]:.3f}" for timing in times for measure in ('wallSeconds','processCpuSeconds')]])
+    selection,counts=repeat['selection'],repeat['counts']
+    method=(f"The sample took the first {pretty(selection['normalizedSourcePages'])} source articles by ID from `{repeat['sourceName']}`, "
+            f"added {pretty(selection['additionalLandmarks'])} editorial landmarks, and included {pretty(counts['redirects'])} redirect titles. "
+            f"Both trials verified the same {pretty(counts['articles'])} article IDs in cards, search, browse and maximum-zoom map tiles at level {repeat['levelOfDetail']}. "
+            "The first run finished before the benchmark code was pushed. The second repeated the published procedure under the same host workload policy. "
+            +links('pack_trial','pack_warmup','pack_repeat')+'\n\n'+md_table(['Phase','First wall (s)','First process CPU (s)','Repeat wall (s)','Repeat process CPU (s)'],rows))
+    learning=(f"Elapsed packing time was {first['total']['wallSeconds']:.2f} seconds on the first run and {repeat['total']['wallSeconds']:.2f} seconds on the repeat. "
+              "Both read and wrote a small image on the same SSD. Selection by page ID and targeted inclusion of redirects change the mix of articles and links. "
+              "The complete snapshot also requires external sorting, bulk-drive reads, upload and public verification. These two observations do not establish a full-release rate. "
+              +links('pack_warmup','pack_repeat'))
+    return 'Packing and verifying a bounded source slice',method,learning
+
+
 class Evidence:
     """Expose one explicitly scoped set of saved results to PDF, Markdown and plots."""
 
@@ -188,6 +227,7 @@ class Evidence:
         source_ledger = RESULTS / "source-manifest.json"
         self.inputs = read(source_ledger) if source_ledger.is_file() else None
         self.joins = completed_joins(RESULTS / "join-assist.jsonl")
+        self.pack_trials = read_pack_trials(RESULTS)
         if self.inputs and self.inputs["snapshot"] != self.snapshot:
             raise ValueError("Source ledger and editorial snapshot dates differ")
         census_path = RESULTS / "xml-census.json"
@@ -761,11 +801,16 @@ def build_markdown(e, edition):
                 +links('join_times','join_method')+"\n\n![Observed phase durations in minutes](../../../docs/figures/source-joins.svg)\n\n"
                 +md_table(['First page ID','Articles',*[name+' (min)' for name,_ in PHASES]],rows))
         ledger['storage']=("Building and verifying article partitions",method,timing+" Estimating a storage-device effect would require matched inputs and controlled load. "+links('join_times','handoff'))
+    if e.pack_trials:
+        ledger['packing-slice']=mechanical_experiment(e.pack_trials)
     table = []
     for slug, (name, method, learning) in ledger.items():
         write(REPORTS / "experiments" / slug / "experiment.md", f"# {name}\n\n{edition.isoformat()}\n\n{method}\n")
         write(REPORTS / "experiments" / slug / "learnings.md", f"# {name}\n\n{learning}\n")
         table.append([f"[{name}]({slug}/experiment.md)",f"[Interpretation]({slug}/learnings.md)"])
+    if (RESULTS/'navigation-index-benchmark.json').is_file():
+        write_navigation_index_report(ROOT,location=REPORTS/'experiments/navigation-index')
+        table.append(['[Finding navigation pages](navigation-index/experiment.md)','[Interpretation](navigation-index/learnings.md)'])
     if e.review:
         detail = [[c["stratum"],f"[{c['title']}]({c['source']})",c["domain"],c["judgment"],c.get("alternateHome") or "—",
                    c.get("unsupportedRelation") or "—",yes_no_flag(c.get("missingSource")),c["evidence"]] for c in e.review["cases"]]
@@ -1024,6 +1069,10 @@ def draw_paper(path, e, edition, figures, rendered):
         p.table(['Phase','Runs','Min (min)','Median (min)','Max (min)'],times,[172,55,84,98,87])
         p.heading("Interpreting the variation")
         p.para("The original bulk-disk workers were observed during their intermediate SQLite lookups. The handoff retained those temporary files and checked the source ledger. Group sizes and simultaneous disk activity varied across the completed SSD-assisted runs. Estimating a storage-device effect would require matched inputs and controlled load. End-to-end release time also includes map construction, artifact audits and publication.",('handoff','join_times'))
+        if e.pack_trials:
+            first,repeat=e.pack_trials
+            p.heading("Packing a source slice")
+            p.para(f"On the SSD, building and verifying an atlas of {pretty(repeat['counts']['articles'])} selected articles took {first['total']['wallSeconds']:.2f} seconds on the first run and {repeat['total']['wallSeconds']:.2f} seconds on a repeat with the published procedure. The full corpus has a different redirect mix and requires external sorting, bulk storage and public delivery.",('pack_trial','pack_warmup','pack_repeat'),size=9.1,leading=13)
     p.page("Appendix · source trail")
     p.title("Tracing an example to its source")
     p.para("Each route below links to the pinned Wikipedia revision for an example used in the lessons. The application adds the original experiment, mathematical argument or archive whenever a stronger claim requires it.",("lessons","models","permanent"))

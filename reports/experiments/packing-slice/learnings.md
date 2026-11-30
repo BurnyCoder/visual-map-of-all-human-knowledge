@@ -1,0 +1,3 @@
+# Packing and verifying a bounded source slice
+
+Elapsed packing time was 7.68 seconds on the first run and 5.57 seconds on the repeat. Both read and wrote a small image on the same SSD. Selection by page ID and targeted inclusion of redirects change the mix of articles and links. The complete snapshot also requires external sorting, bulk-drive reads, upload and public verification. These two observations do not establish a full-release rate. [First SSD packing run](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/pack-mechanical-slice-prepublication.json) · [Repeated SSD packing run](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/pack-mechanical-slice.json)

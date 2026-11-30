@@ -19,6 +19,7 @@ from knowledge_atlas.corpus import id_digest, part_name
 from knowledge_atlas.corpus_census import REVISION_FLAG, census, checkpoint_verified_copy
 from knowledge_atlas.corpus_fetch import atomic_json
 from knowledge_atlas.corpus_navigation import PAIR
+from knowledge_atlas.corpus_navigation_index_report import capture_bulk
 from knowledge_atlas.corpus_navigation_sql import INDEX, install_index
 
 
@@ -116,6 +117,18 @@ class NavigationExactTests(unittest.TestCase):
         self.assertTrue(any(INDEX in row for row in proof["sql_query_plan"]))
         self.assertEqual(proof["corrected_markers"],1)
         self.assertEqual(proof["navigation_emitted_pairs_sha256"],exact.pair_hash({(10,101),(11,102),(13,105)}))
+        stamp=json.loads(self.stamp.read_bytes())
+        atomic_json(self.stamp,dict(stamp,articles=5,sql_id_sha256=proof["source_id_sha256"]))
+        (self.root/"logs").mkdir(exist_ok=True)
+        (self.root/"results").mkdir()
+        event=dict(event="partition_exactly_verified",part=self.target.name,at="recorded",navigation_index_present=True,
+                   sha256=proof["navigation_emitted_pairs_sha256"])
+        duration=sum(proof["seconds"].values())+1
+        log=self.root/"logs/corpus-navigation-exact.jsonl"
+        log.write_text("".join(json.dumps(dict(event,elapsed_seconds=t))+"\n" for t in (0,duration))+"{",encoding="utf-8")
+        self.assertEqual(capture_bulk(self.root,self.root),1)
+        saved=json.loads((self.root/"results/navigation-index-bulk.json").read_bytes())["parts"][0]
+        self.assertEqual((saved["elapsed_seconds"],saved["emitted_pair_sha256"]),(duration,proof["navigation_expected_pairs_sha256"]))
 
     def test_interruption_after_database_commit_before_stamp_is_recoverable(self):
         def interrupt_stamp(path, data):

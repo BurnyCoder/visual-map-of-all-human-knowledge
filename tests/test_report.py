@@ -8,6 +8,22 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts import report_atlas as report
 
 
+def test_packing_comparison_requires_identical_audited_inputs(tmp_path):
+    import json
+    import pytest
+    original={'sourceSha256':'pinned','selection':{'pages':2},'releaseVersion':'trial',
+              'levelOfDetail':10,'counts':{'articles':2},'coverage':{'artifactPass':True}}
+    first=tmp_path/'pack-mechanical-slice-prepublication.json'
+    repeated=tmp_path/'pack-mechanical-slice.json'
+    first.write_text(json.dumps(original),encoding='utf8')
+    assert report.read_pack_trials(tmp_path) is None
+    repeated.write_text(first.read_text(encoding='utf8'),encoding='utf8')
+    assert report.read_pack_trials(tmp_path)==(original,original)
+    repeated.write_text(json.dumps(dict(original,sourceSha256='different')),encoding='utf8')
+    with pytest.raises(ValueError,match='same input'):
+        report.read_pack_trials(tmp_path)
+
+
 def test_join_timings_use_only_finished_runs_and_keep_missing_phase_distinct(tmp_path):
     from knowledge_atlas.join_timings import completed_joins, timing_ranges
     import json
