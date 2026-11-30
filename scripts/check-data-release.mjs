@@ -32,12 +32,25 @@ const archive=new PMTiles(api.url(api.manifest.tiles));
 const header=await archive.getHeader();
 if (header.maxZoom !== api.manifest.maxZoom) throw new Error("Manifest and archive zoom limits differ");
 const probes=["Bayes' theorem","Artificial intelligence","Gettier problem","Cognitive science",
-              "Physics","Fourier analysis","Futures studies","Twill"];
+              "Physics","Fourier analysis","Futures studies","Twill"].map(query=>({query,kind:"route"}));
+probes.push({query:"Moral philosophy",kind:"redirect",expectedId:9258});
+// On the completed corpus exercise ordinary cards from across the entire territory outline.
+// Fixed midpoints keep this small deployment check repeatable, without a title popularity filter.
+if (api.manifest.complete) {
+  for (const domain of Object.keys(api.manifest.buckets.browse).sort()) {
+    const first=await api.browse(domain);
+    const middle=first.pages>1 ? await api.browse(domain,{page:Math.floor(first.pages/2)}) : first;
+    const choice=middle.items[Math.floor(middle.items.length/2)];
+    if (!choice) throw new Error(`Missing browse path in ${domain}`);
+    probes.push({query:choice.title,kind:"territory",expectedId:choice.id});
+  }
+}
 const cases=[];
-for (const query of probes) {
+for (const {query,kind,expectedId} of probes) {
   const matches=await api.search(query);
-  const hit=matches.find(x=>x.matched.toLowerCase()===query.toLowerCase());
+  const hit=matches.find(x=>x.matched===query && (!expectedId || x.id===expectedId));
   if (!hit) throw new Error(`No exact route from search to ${query}`);
+  if (kind==="redirect" && hit.title===hit.matched) throw new Error(`Expected a redirect for ${query}`);
   const card=await api.article(hit.id);
   const zoom=api.manifest.maxZoom;
   const px=(card.lon+180)/360*2**zoom;
@@ -60,7 +73,7 @@ for (const query of probes) {
         point.y===Math.floor((py-y)*layer.extent)) expectedPoint=[point.x,point.y];
   }
   if (!expectedPoint || !card.rev || !card.lead) throw new Error(`Incomplete public path for ${query}`);
-  cases.push({query,id:hit.id,title:card.title,revision:card.rev,domain:card.domain,
+  cases.push({query,kind,id:hit.id,title:card.title,revision:card.rev,domain:card.domain,
     location:[card.lon,card.lat],tile:[zoom,x,y],tileContainsTitle:true,featureId:card.id,
     featurePoint:expectedPoint,extent:layer.extent,source:card.source});
 }

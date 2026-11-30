@@ -24,7 +24,7 @@ from datetime import datetime, timezone
 
 
 SNAPSHOT = "2026-11-01"
-DEFAULT_ROOT = Path("D:/AI/knowledge-atlas-20261101")
+DEFAULT_ROOT = Path(os.environ.get("ATLAS_DATA_DIR","D:/AI/knowledge-atlas-20261101"))
 XML_URL = "https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/"
 CIRRUS_URL = "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/"
 USER_AGENT = "HumanKnowledgeAtlas/1.0 (English Wikipedia research atlas; public Wikimedia dumps)"

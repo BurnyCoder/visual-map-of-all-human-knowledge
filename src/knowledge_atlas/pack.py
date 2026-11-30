@@ -16,6 +16,7 @@ from contextlib import ExitStack, closing
 from pathlib import Path
 from google.protobuf.message import DecodeError
 
+from .corpus_fetch import DEFAULT_ROOT
 from .pack_audit import audit
 from .pack_catalog import alternate_domains, anchor_records, build_catalog, readonly
 from .pack_geometry import TerritoryMap
@@ -24,7 +25,7 @@ from .pack_tiles import write_tiles
 
 LOG = logging.getLogger("atlas.pack")
 SNAPSHOT = "2026-11-01"
-DATA_HOME = Path("D:/AI/knowledge-atlas-20261101")
+DATA_HOME = DEFAULT_ROOT
 SOURCE_COUNTS = {"revisionMatches":"revision_matched","renderedIntroductions":"rendered_leads",
                  "missingSourceIntroductions":"missing_leads","disambiguations":"disambiguations"}
 

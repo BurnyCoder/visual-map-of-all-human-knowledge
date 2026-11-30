@@ -29,6 +29,8 @@ Full-corpus cards expose `alternateDomains`, an array of `{domain,basis,label,so
 
 ## Rebuild and verify
 
+After the full version has passed its local coverage checks, run `uv run python -m knowledge_atlas.publish`. It uploads the files used by the reader to one versioned Hugging Face dataset, verifies the size and content identity of every remote file, runs remote search-to-tile probes and writes an immutable website pointer. To audit an existing publication without changing it, use `--release PATH --audit-commit COMMIT`. The check reads Hub object metadata and the local release package. [Hugging Face uploads](https://huggingface.co/docs/huggingface_hub/guides/upload) · [Git object identity](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects)
+
 ```powershell
 uv sync
 uv run python -m knowledge_atlas.pack_preview
