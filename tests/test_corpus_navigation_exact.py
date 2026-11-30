@@ -1,0 +1,109 @@
+"""Offline release-gate checks for XML, revisioned category evidence and restart safety."""
+
+from contextlib import closing
+import hashlib
+import json
+from pathlib import Path
+import sqlite3
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from knowledge_atlas import corpus_navigation_exact as exact
+from knowledge_atlas.corpus import part_name
+from knowledge_atlas.corpus_fetch import atomic_json
+from knowledge_atlas.corpus_navigation import PAIR
+
+
+class NavigationExactTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.folder = self.root / "derived/corpus"
+        self.folder.mkdir(parents=True)
+        source_folder = self.root / "stage/xml"
+        source_folder.mkdir(parents=True)
+        self.target = self.folder / part_name(10)
+        self.stamp = self.target.with_suffix(".json")
+        with closing(sqlite3.connect(source_folder / self.target.name)) as db:
+            db.execute("CREATE TABLE source(id INTEGER PRIMARY KEY,rev INTEGER,disamb INTEGER)")
+            db.executemany("INSERT INTO source VALUES (?,?,?)", [(10,101,1),(11,102,0),(12,104,0),(13,105,1),(14,106,0)])
+            db.commit()
+        with closing(sqlite3.connect(self.target)) as db:
+            db.execute("CREATE TABLE articles(id INTEGER PRIMARY KEY,rev INTEGER,why TEXT)")
+            db.executemany("INSERT INTO articles VALUES (?,?,?)", [(10,101,exact.PREFIX+" XML"),(11,102,"Topic"),
+                           (12,104,"Topic"),(13,105,exact.PREFIX+" Both"),(14,106,"Topic")])
+            db.commit()
+        self.part = dict(number=10, file=self.target.name, source_audit_pass=True, source_id_sha256="a"*64)
+        atomic_json(self.stamp, self.part)
+        self.candidates = {(11,102),(12,999),(13,105),(99,188)}
+
+    def test_mixed_sources_mismatched_revisions_and_exact_readback(self):
+        proof = exact.certify_part(self.root, 10, self.candidates, "cache")
+        expected_hash = hashlib.sha256(b"10\t101\n11\t102\n13\t105\n").hexdigest()
+        self.assertEqual((proof["navigation_expected_count"], proof["navigation_emitted_count"]), (3,3))
+        self.assertEqual(proof["navigation_expected_pairs_sha256"], expected_hash)
+        self.assertEqual(proof["navigation_emitted_pairs_sha256"], expected_hash)
+        self.assertEqual(proof["matching_publisher_pairs"], 2)
+        self.assertEqual(exact.certify_part(self.root, 10, self.candidates, "cache"), proof)
+        manifest = self.folder / "corpus-manifest.json"
+        atomic_json(manifest, dict(snapshot="2026-11-01", complete=True, expected_parts=1, parts=[self.part]))
+        catalog = {"sha256":"cache", "inputs":[]}
+        self.assertFalse(exact.publish_global(self.root, catalog, {10:set(),20:set()}, {10:proof}))
+        self.assertTrue(exact.publish_global(self.root, catalog, {10:set()}, {10:proof}))
+        self.assertTrue(json.loads(manifest.read_text())["navigation_exact_set_verified"])
+
+    def test_interruption_after_database_commit_before_stamp_is_recoverable(self):
+        def interrupt_stamp(path, data):
+            if path == self.stamp:
+                raise InterruptedError("Simulated interruption before public stamp")
+            atomic_json(path, data)
+        with patch.object(exact, "atomic_json", side_effect=interrupt_stamp), self.assertRaises(InterruptedError):
+            exact.certify_part(self.root, 10, self.candidates, "cache")
+        self.assertNotIn("navigation_exact_set_verified", json.loads(self.stamp.read_text()))
+        proof = exact.certify_part(self.root, 10, self.candidates, "cache")
+        with closing(sqlite3.connect(self.target)) as db:
+            why = db.execute("SELECT why FROM articles WHERE id=11").fetchone()[0]
+        self.assertEqual(why, "Disambiguation page. Topic")
+        self.assertEqual(proof["navigation_expected_count"], 3)
+
+    def test_wrong_emitted_revision_and_unexpected_marker_never_certify(self):
+        with closing(sqlite3.connect(self.target)) as db:
+            db.execute("UPDATE articles SET rev=111 WHERE id=11")
+            db.commit()
+        with self.assertRaisesRegex(ValueError, "identity mismatch"):
+            exact.certify_part(self.root, 10, self.candidates, "cache")
+        with closing(sqlite3.connect(self.target)) as db:
+            db.execute("UPDATE articles SET why='Disambiguation page. Unsupported' WHERE id=14")
+            db.commit()
+        with self.assertRaisesRegex(ValueError, "Unexpected navigation identity"):
+            exact.certify_part(self.root, 10, self.candidates, "cache")
+        self.assertNotIn("navigation_exact_set_verified",json.loads(self.stamp.read_text()))
+
+    def test_complete_category_cache_directory_is_bound_to_every_source_hash(self):
+        nav = self.root / "stage/navigation"
+        nav.mkdir()
+        raw = self.root / "raw/cirrus"
+        raw.mkdir(parents=True)
+        ledger = [{"file":"enwiki-2026-11-01-p10p20.xml.bz2", "kind":"xml"}]
+        for index, pairs in enumerate([[(11,102),(12,999)],[(13,105),(11,102)]]):
+            name = f"search-{index}.bz2"
+            sha = str(index) * 64
+            ledger.append(dict(kind="cirrus",file=name,bytes=9,sha256=sha,url="https://example.invalid/"+name))
+            atomic_json(raw/(name+".sha256.json"),dict(bytes=9,sha256=sha))
+            (nav/(name+".ids")).write_bytes(b"".join(PAIR.pack(*pair) for pair in pairs))
+        atomic_json(self.folder/"source-manifest.json",{"inputs":ledger})
+        catalog, grouped = exact.category_catalog(self.root,2)
+        self.assertEqual(len(catalog["inputs"]),2)
+        self.assertEqual(grouped[10],{(11,102),(12,999),(13,105)})
+        with (nav/"search-1.bz2.ids").open("ab") as file:
+            file.write(b"x")
+        with self.assertRaisesRegex(ValueError,"Partial page/revision"):
+            exact.category_catalog(self.root,2)
+
+
+if __name__ == "__main__":
+    unittest.main()
