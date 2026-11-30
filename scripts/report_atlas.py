@@ -57,7 +57,9 @@ SOURCES = {
     "permanent": ("MediaWiki · permanent revision links", "https://www.mediawiki.org/wiki/Help:PermanentLink"),
     "cartograph": ("Sen et al. · Cartograph", "https://brenthecht.com/publications/iui_cartograph.pdf"),
     "topics": ("Johnson, Gerlach & Sáez-Trumper · topic classification", "https://arxiv.org/abs/2103.00068"),
-    "modelcard": ("Wikimedia · article-topic model card", "https://meta.wikimedia.org/wiki/Machine_learning_models/Production/Language_agnostic_link-based_article_topic"),
+    "modelcard": ("Wikimedia · article-topic model card", "https://meta.wikimedia.org/w/index.php?oldid=30923401"),
+    "disambiguation_rule": ("Pre-scoring disambiguation amendment", f"{REPO}/blob/157dae7/reports/preregistration-disambiguation.md"),
+    "disambiguation_observation": ("Exploratory first-shard counts", repo("results/exploratory-cirrus-disambiguation-topics.json")),
     "vital": ("Wikipedia contributors · Vital Articles", "https://en.wikipedia.org/wiki/Wikipedia:Vital_articles/Level/4"),
     "map": ("Protomaps · MapLibre and PMTiles", "https://docs.protomaps.com/pmtiles/maplibre"),
     "protocol": ("Atlas preregistration", f"{REPO}/blob/f2a47de/reports/preregistration.md"),
@@ -188,6 +190,8 @@ class Evidence:
         self.placement = read(RESULTS / "placement.json") if (RESULTS / "placement.json").is_file() else None
         self.audit = read(RESULTS / "qualitative-sample.json") if (RESULTS / "qualitative-sample.json").is_file() else None
         self.review = read(RESULTS / "qualitative-review.json") if (RESULTS / "qualitative-review.json").is_file() else None
+        observation = RESULTS / "exploratory-cirrus-disambiguation-topics.json"
+        self.navigation_observation = read(observation) if observation.is_file() else None
         if self.placement and (not self.complete or self.placement["version"] != self.full["version"]):
             raise ValueError("Placement results require the matching complete audited map manifest.")
         if self.review and (not self.complete or self.review["version"] != self.full["version"]):
@@ -340,6 +344,21 @@ class Evidence:
         metrics = [("revision_matched","revision-matched enrichments"),("missing_leads","missing extracted introductions"),("uncertain","uncertain domain assignments")]
         stats = [f"{pretty(sum(p[k] for p in parts))} {name}" for k,name in metrics if all(k in p for p in parts)]
         return f"The {label} source inventory covers {len(parts)} of {self.corpus['expected_parts']} partitions. It records "+", ".join(stats)+"."
+
+    def disambiguation_context(self):
+        """Report the observed tag denominator separately from the full release's audited page count."""
+        text = "Wikimedia excluded disambiguation pages from the topic model's training data. "
+        if self.navigation_observation:
+            group = self.navigation_observation["counts"]["publisher_disambiguation_category"]
+            text += (f"In the first search shard, {pretty(group['records_with_article_topic_tag'])} of "
+                     f"{pretty(group['records'])} records in the disambiguation category nevertheless carried topic tags. ")
+        text += ("The pre-scoring amendment assigns these indexes a cited editorial home or files them under General reference. "
+                 "The topic-only predictor abstains on them.")
+        counts = self.full["counts"] if self.full else {}
+        if "modelExcludedDisambiguations" in counts:
+            text += (f" The release applied the rule to {pretty(counts['modelExcludedDisambiguations'])} pages. "
+                     f"Of these, {pretty(counts['disambiguationsWithStoredTopics'])} carried upstream tags.")
+        return text
 
     def field_rows(self):
         if not self.placement:
@@ -588,7 +607,8 @@ def build_markdown(e, edition):
     ledger = {
         "inventory": ("Release inventory and delivery",
            e.preview_status+" "+e.release_status+" "+links("pack","store")+"\n\n"
-           +md_table(["Build","Input","Cards","Search","Browse","Tiles"],e.coverage_rows())+"\n\n"+http_text+" "+links("http")+"\n\n"+e.source_quality()+" "+links("pack"),
+           +md_table(["Build","Input","Cards","Search","Browse","Tiles"],e.coverage_rows())+"\n\n"+http_text+" "+links("http")+"\n\n"+e.source_quality()+" "+links("pack")
+           +"\n\n"+e.disambiguation_context()+" "+links("modelcard","disambiguation_rule","disambiguation_observation"),
            "An ID census establishes that each article in the tested input reaches each destination. The editorial catalog was chosen to illustrate routes. Its scientific denominator is the catalog itself. "+links("protocol","pack")),
         "placement": ("Held-out placement and sparse-page audit",
            ref_text+" "+links("vital","crosswalk")+"\n\n"+e.placement_status+" "+links("protocol","placement")+"\n\n"+p_table
@@ -841,6 +861,7 @@ def draw_paper(path, e, edition, figures, rendered):
     p.para(e.browser_status+" Tests follow the actual atlas library, change controls, open evidence and return through navigation. For timed color naming they complete a balanced session. A browser pass measures implemented behavior. The study has no measure of learner comprehension, time to mastery or human navigational preference.",("browser","lessons"))
     p.heading("Coverage and validity")
     p.para("Editorial examples and the full input census have different denominators. A complete ID census establishes technical reachability. A held-out assignment comparison measures agreement with particular editorial groupings. A sparse-article audit inspects whether the displayed evidence explains a choice. Each result answers a separate question.",("protocol","store","limitations"))
+    p.para(e.disambiguation_context(),("modelcard","disambiguation_rule","disambiguation_observation"))
     p.heading("Reproduction and access")
     p.para("The report generator reads the versioned audit manifests, browser logs and lesson records. It redraws every figure and recomputes the tables without calling the model. The project documents checksum verification, checkpointed corpus extraction, range packs and pinned study inputs. Article text credits Wikipedia contributors and links to each revision. Third-party empirical figures and excerpts retain source-specific attribution.",("store","lessons","reuse"))
     p.paragraph_markup(f'<link color="#196d61" href="{SITE}">Open the atlas</link>  ·  <link color="#196d61" href="{HUB}">Versioned dataset</link>  ·  <link color="#196d61" href="{repo("docs/reproduction.md")}">Reproduction steps</link>  ·  <link color="#196d61" href="{repo("reports/reviews/methods.md")}">Internal methods review</link>')

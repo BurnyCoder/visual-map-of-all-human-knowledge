@@ -10,11 +10,13 @@ from collections import Counter
 from mapbox_vector_tile.Mapbox.vector_tile_pb2 import tile as VectorTile
 from pmtiles.reader import all_tiles
 
+from .pack_catalog import is_disambiguation
 from .pack_geometry import world_pixel
 from .pack_store import read_blocks
 
 FLAGS = {"expected": 1, "card": 2, "search": 4, "browse": 8, "tile": 16}
 MASK = (1 << 128) - 1
+NAVIGATION = ("","general-reference","outline","landmark")
 
 
 def identity(page_id, title, domain):
@@ -34,6 +36,7 @@ def audit(pages, base, buckets, maximum, log):
     dense = largest <= max(1 << 20, 24*count) and largest < (512 << 20)
     bits = bytearray(largest+1) if dense else {}
     counts, checksums, geometry = Counter(), Counter(), Counter()
+    expected_navigation, card_navigation = Counter(), Counter()
     errors = []
 
     def mark(kind, page_id, title, domain):
@@ -49,8 +52,13 @@ def audit(pages, base, buckets, maximum, log):
         checksums[kind] = (checksums[kind] + identity(page_id, title, domain)) & MASK
 
     shift = 31-maximum-12
-    for page_id, title, domain, wx, wy in pages.execute("SELECT id,title,domain,wx,wy FROM pages"):
+    for page_id, title, domain, wx, wy, navigation in pages.execute("SELECT id,title,domain,wx,wy,navigation FROM pages"):
         mark("expected", page_id, title, domain)
+        if navigation:
+            # The existing coverage byte has spare high bits. Keep the source ID's navigation
+            # type there so card readback checks membership per ID using bounded memory.
+            bits[page_id] |= NAVIGATION.index(navigation)<<5
+            expected_navigation[navigation] += 1
         geometry["expected"] = (geometry["expected"] + coordinate_id(page_id, wx >> shift, wy >> shift)) & MASK
     for _, block in read_blocks(base, "cards", buckets["cards"]):
         for record in block:
@@ -62,6 +70,14 @@ def audit(pages, base, buckets, maximum, log):
             if len(fields) != len(alternate) or record["domain"] in fields:
                 raise ValueError(f"Duplicate or primary field among alternates for {record['id']}")
             mark("card", record["id"], record["title"], record["domain"])
+            basis = NAVIGATION[bits[record["id"]]>>5]
+            if bool(record.get("disambiguation")) != bool(basis) or record.get("navigationPlacement","") != basis:
+                raise ValueError(f"Disambiguation status differs from its source at page {record['id']}")
+            if basis:
+                if (record["topics"] or any(item["basis"]!="outline" for item in alternate)
+                    or not is_disambiguation(record["why"]) or (basis=="general-reference" and record["domain"]!="reference")):
+                    raise ValueError(f"Unsupported topic evidence on disambiguation page {record['id']}")
+                card_navigation[basis] += 1
             wx, wy = world_pixel(record["lon"], record["lat"])
             geometry["card"] = (geometry["card"] + coordinate_id(record["id"], wx >> shift, wy >> shift)) & MASK
     for _, block in read_blocks(base, "search", buckets["search"]):
@@ -91,11 +107,16 @@ def audit(pages, base, buckets, maximum, log):
                 y = ty*4096 + (feature.geometry[2]>>1)
                 geometry["tile"] = (geometry["tile"] + coordinate_id(feature.id,x,y)) & MASK
     expected_mask = sum(FLAGS.values())
-    covered = bits.count(expected_mask) if dense else sum(v == expected_mask for v in bits.values())
+    covered = (sum(bits.count(expected_mask | code<<5) for code in range(len(NAVIGATION))) if dense
+               else sum((v & expected_mask) == expected_mask for v in bits.values()))
     passed = (covered == count and not errors and all(counts[key] == count for key in FLAGS)
+              and expected_navigation == card_navigation
               and len(set(checksums.values())) == 1 and len(set(geometry.values())) == 1)
     summary = {**counts, "allFourDestinations": covered, "artifactPass": passed,
                "identityFingerprint": {k: f"{v:032x}" for k,v in checksums.items()},
                "coordinateFingerprint": {k: f"{v:032x}" for k,v in geometry.items()},
-               "duplicateOrUnexpectedExamples": errors}
+               "duplicateOrUnexpectedExamples": errors,
+               "disambiguation":{"verified":expected_navigation==card_navigation,"expected":expected_navigation.total(),
+                   "cards":card_navigation.total(),"generalReference":card_navigation["general-reference"],
+                   "outline":card_navigation["outline"],"landmark":card_navigation["landmark"]}}
     return summary

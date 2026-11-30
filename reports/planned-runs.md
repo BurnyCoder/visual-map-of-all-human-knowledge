@@ -12,3 +12,5 @@
 | Publication | Verified outputs | Versioned dataset, site and reproducible reports | Remote URLs, version hashes and public smoke checks |
 
 The pipeline reuses published labels. Numerical demonstrations and fixed model interventions are evaluated at the stated scale without a model training campaign.
+
+The [pre-scoring disambiguation amendment](preregistration-disambiguation.md) specifies how to place and score navigation pages that are outside the Wikimedia topic model's intended use.

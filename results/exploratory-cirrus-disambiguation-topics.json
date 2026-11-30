@@ -1,0 +1,31 @@
+{
+  "analysis": "Exploratory descriptive count on the lexicographically first English Wikipedia content-search shard.",
+  "snapshot": "2026-11-01",
+  "measured_at_utc": "2026-11-30T11:31:20+00:00",
+  "source": {
+    "file": "enwiki_content-20261101-00000.json.bz2",
+    "url": "https://dumps.wikimedia.org/other/cirrus_search_index/20261101/index_name%3Denwiki_content/enwiki_content-20261101-00000.json.bz2",
+    "bytes": 633538631,
+    "sha256": "ef3ff7b61f7589a7ae009aca6d06d53b74a279ae010dc5ac974221f691136984",
+    "publisher_sha256": null
+  },
+  "criteria": {
+    "eligible_search_record": "namespace == 0, page_type != 'redirect', and redirect_target is empty or absent",
+    "publisher_disambiguation_category": "Exact membership of 'All disambiguation pages' in the source category array",
+    "article_topic_tag": "At least one weighted_tags string begins with 'classification.prediction.articletopic/'"
+  },
+  "counts": {
+    "publisher_disambiguation_category": {
+      "records": 5831,
+      "records_with_article_topic_tag": 5058
+    },
+    "other_eligible_records": {
+      "records": 104203,
+      "records_with_article_topic_tag": 103649
+    }
+  },
+  "interpretation": "These counts describe prediction availability in one shard. Accuracy requires independently labeled outcomes. Corpus-wide prevalence requires a full count or a representative sample.",
+  "model_card": "https://meta.wikimedia.org/wiki/Machine_learning_models/Production/Language_agnostic_link-based_article_topic",
+  "search_documentation": "https://wikitech.wikimedia.org/wiki/Search/articletopic",
+  "reproduce": "uv run python src/knowledge_atlas/corpus_navigation_observation.py --root <corpus-data-directory>"
+}

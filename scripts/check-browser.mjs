@@ -131,6 +131,17 @@ try{
       await page.goto(new URL('#/evaluation',target).href);
       await page.locator('#evaluation-data').getByText('Article coverage',{exact:true}).waitFor();
       assert.ok(await page.locator('#evaluation-data progress').getAttribute('aria-label'));
+      const pointer=await (await page.request.get(new URL('data/release.json',target).href)).json();
+      if(pointer.state==='snapshot'){
+        // Compare an actual field selection with the numbers shipped in the edition's frozen status.
+        const status=await (await page.request.get(new URL('data/build-status.json',target).href)).json();
+        const [field,stats]=Object.entries(status.evaluation.perField).find(([,group])=>group.n>0);
+        await page.locator('#eval-field').selectOption(field);
+        const evidence=page.locator('#evaluation-data');
+        const paired=stats.pairedDifference95.map(value=>(100*value).toFixed(2)).join(' to ');
+        await evidence.getByText(paired+' percentage points.',{exact:false}).waitFor();
+        assert.equal(await evidence.locator('.comparison-bars small').count(),3);
+      }
       await page.goto(new URL('#/article/703078',target).href);
       await page.locator('#reader h2').getByText('Twill',{exact:true}).waitFor();
     },width);

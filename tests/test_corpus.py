@@ -13,9 +13,31 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from knowledge_atlas import corpus, corpus_classify as classify, corpus_text as content, corpus_navigation as navigation
+from knowledge_atlas.corpus_navigation_observation import measure
 
 
 class CorpusTests(unittest.TestCase):
+    def test_exploratory_counts_use_exact_search_fields_and_verify_compressed_input(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            directory = root / "raw" / "cirrus"
+            directory.mkdir(parents=True)
+            source = directory / "part-00000.json.bz2"
+            tagged = dict(namespace=0, category=[navigation.TAG], weighted_tags=[corpus.TOPIC_PREFIX + "test|900"])
+            rows = [tagged, dict(tagged, weighted_tags=[]), dict(tagged, category=[navigation.TAG + " extra"]),
+                    dict(tagged, namespace=1), dict(tagged, redirect_target="target")]
+            source.write_bytes(bz2.compress("".join("{}\n" + json.dumps(row) + "\n" for row in rows).encode()))
+            proof = source.with_suffix(".bz2.sha256.json")
+            proof.write_text(json.dumps({"sha256": hashlib.sha256(source.read_bytes()).hexdigest()}))
+            item = dict(name=source.name, kind="cirrus", size=source.stat().st_size, sha256=None, url="https://example.invalid/input")
+            (root / "sources.json").write_text(json.dumps({"files": [item]}))
+            counts = measure(root)["counts"]
+            self.assertEqual(counts["publisher_disambiguation_category"], {"records": 2, "records_with_article_topic_tag": 1})
+            self.assertEqual(counts["other_eligible_records"], {"records": 1, "records_with_article_topic_tag": 1})
+            proof.write_text(json.dumps({"sha256": "0" * 64}))
+            with self.assertRaisesRegex(ValueError, "acquisition receipt"):
+                measure(root)
+
     def test_source_provenance_distinguishes_publisher_from_local_hashes(self):
         with tempfile.TemporaryDirectory() as scratch:
             root=Path(scratch)
