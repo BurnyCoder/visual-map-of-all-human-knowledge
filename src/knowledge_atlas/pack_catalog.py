@@ -142,7 +142,7 @@ def build_catalog(path, parts, atlas, anchors, outlines, max_zoom, log):
                 wx INTEGER NOT NULL, wy INTEGER NOT NULL, minzoom INTEGER NOT NULL,
                 seeded INTEGER NOT NULL, why TEXT NOT NULL, navigation TEXT NOT NULL
             );
-            CREATE TABLE aliases(title TEXT PRIMARY KEY, key TEXT NOT NULL, target TEXT NOT NULL,
+            CREATE TABLE aliases(title TEXT NOT NULL, key TEXT NOT NULL, target TEXT NOT NULL,
                                  first_letter TEXT, id INTEGER);
         """)
         for srcpath, info in parts:
@@ -205,10 +205,15 @@ def build_catalog(path, parts, atlas, anchors, outlines, max_zoom, log):
             log(f"Indexed {count:,} canonical pages from {srcpath.name}")
         if not counts["articles"]:
             raise ValueError("No canonical articles are available to publish")
+        # Each source partition has its own alphabetic redirect B-tree. Append the
+        # partition scans and bulk-build a globally unique title index before resolving
+        # any links. Its BINARY comparison preserves case-distinct MediaWiki titles.
+        # https://www.sqlite.org/lang_createindex.html
         db.executescript("""
             CREATE UNIQUE INDEX canonical_title ON pages(title);
             CREATE INDEX canonical_key ON pages(key,title);
             CREATE INDEX territory_browse ON pages(domain,key,title);
+            CREATE UNIQUE INDEX alias_title ON aliases(title);
             CREATE INDEX alias_target ON aliases(target);
             CREATE INDEX alias_key ON aliases(key,title);
             UPDATE aliases SET target=first_letter WHERE first_letter IS NOT NULL

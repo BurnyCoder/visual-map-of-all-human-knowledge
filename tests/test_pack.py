@@ -124,6 +124,23 @@ class PackTests(unittest.TestCase):
             build_release(self.corpus, self.territories, self.out, self.work, max_zoom=5)
         self.assertFalse((self.out / "manifest.json").exists())
 
+    def test_bulk_alias_title_index_preserves_global_case_sensitive_uniqueness(self):
+        part = self.corpus/"part-1.sqlite"
+        with closing(sqlite3.connect(part)) as db, db:
+            db.execute("INSERT INTO redirects VALUES('alias','Weaving')")
+        initial = build_release(self.corpus,self.territories,self.out,self.work,max_zoom=5)
+        with closing(readonly(self.work/initial["version"]/"catalog.sqlite")) as db:
+            titles = [row[0] for row in db.execute("SELECT title FROM aliases WHERE id=11 ORDER BY title")]
+            indexes = [tuple(row) for row in db.execute(
+                "SELECT name,origin FROM pragma_index_list('aliases') WHERE [unique]=1")]
+        self.assertEqual(titles,["Alias","Chain","alias"])
+        self.assertEqual(indexes,[("alias_title","c")])
+        with closing(sqlite3.connect(part)) as db, db:
+            db.execute("INSERT INTO redirects VALUES('Alias','Weaving')")
+        with self.assertRaises(sqlite3.IntegrityError):
+            build_release(self.corpus,self.territories,self.out,self.work,max_zoom=5)
+        self.assertEqual(json.loads((self.out/"manifest.json").read_bytes())["version"],initial["version"])
+
     def test_navigation_count_must_match_independent_source_receipt(self):
         source = self.corpus/"corpus-manifest.json"
         state = json.loads(source.read_bytes())
