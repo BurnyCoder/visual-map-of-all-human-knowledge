@@ -26,6 +26,8 @@ After a static build, `uv run python -m knowledge_atlas.monitor --serve` serves 
 
 During a long build the project publisher runs `uv run python -m knowledge_atlas.monitor --publish --every 1800`. Each successful upload refreshes a small, timestamped [public status record](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/status/build.json). The public dashboard checks this record while it is open and falls back to its bundled checkpoint during outages. The loop ends when both full publication and the held-out comparison are recorded.
 
+The dashboard counts joined articles when the completed database has an ID audit receipt matching its source XML partition. A second counter tracks the subsequent revision-level disambiguation check. The public article count comes from the separate HTTP release test. [Source counters](../src/knowledge_atlas/corpus.py) · [HTTP release test](../scripts/check-data-release.mjs)
+
 ## Regenerate the report
 
 The following command regenerates the dated PDF, summary, figures, experiment ledger and internal methods review. It updates the measured results in the README and the public edition described in the Hugging Face dataset card. Node.js imports the same lesson catalog as the reader. The report reads the checked-in observations and can reproduce its tables from the saved manifests when the bulk directory is absent. [Saved manifests](../reports/experiments/records) · [Raw observations](../results) · [Report generator](../scripts/report_atlas.py)

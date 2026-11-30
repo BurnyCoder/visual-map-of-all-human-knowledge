@@ -297,6 +297,28 @@ def log(root: Path, name: str, **fields) -> None:
     print(line, flush=True)
 
 
+def join_progress(root: Path, xml: list[dict], source_names: set[str]) -> dict:
+    """Count durable, ID-audited outputs while the coordinator still has other joins in flight."""
+    joined_parts = joined_articles = navigation_parts = 0
+    for source in xml:
+        if source.get("input") not in source_names:
+            continue
+        target = result_dir(root)/part_name(source["number"])
+        receipt_path = target.with_suffix(".json")
+        if not receipt_path.is_file() or not target.is_file() or target.with_suffix(".building").exists():
+            continue
+        receipt = json.loads(receipt_path.read_bytes())
+        identity = ("input", "number", "articles", "redirects", "source_id_sha256")
+        if (receipt.get("source_audit_pass") is not True or receipt.get("file") != target.name
+                or not source.get("source_id_sha256") or receipt.get("sql_id_sha256") != source["source_id_sha256"]
+                or any(receipt.get(field) != source.get(field) for field in identity)):
+            continue
+        joined_parts += 1
+        joined_articles += source["articles"]
+        navigation_parts += receipt.get("publisher_navigation_checked") is True and receipt.get("navigation_exact_set_verified") is True
+    return dict(joined_parts=joined_parts, joined_articles=joined_articles, navigation_parts=navigation_parts)
+
+
 def status(root: Path) -> dict:
     """Report measured bytes and completed stages without waiting or changing the build."""
     entries = json.loads((root / "sources.json").read_text(encoding="utf-8"))["files"]
@@ -315,11 +337,12 @@ def status(root: Path) -> dict:
     cirrus = list((stage_dir(root)/"cirrus").glob("*/meta.json"))
     manifest = result_dir(root)/"corpus-manifest.json"
     release = json.loads(manifest.read_text(encoding="utf-8")) if manifest.is_file() else {}
+    joins = join_progress(root, xml, {item["name"] for item in entries if item["kind"] == "xml"})
     return dict(at=now(), snapshot=SNAPSHOT, input_bytes=total, acquired_bytes=acquired, verified_bytes=verified,
                 files=len(entries), verified_files=files_done, staged_xml=len(xml), staged_cirrus=len(cirrus),
                 xml_files=sum(item["kind"]=="xml" for item in entries), cirrus_files=sum(item["kind"]=="cirrus" for item in entries),
                 source_canonical_ids=sum(part["articles"] for part in xml), source_redirects=sum(part["redirects"] for part in xml),
-                published_partitions=len(release.get("parts", [])), published_articles=release.get("articles", 0), complete=release.get("complete", False))
+                published_partitions=len(release.get("parts", [])), published_articles=release.get("articles", 0), complete=release.get("complete", False), **joins)
 
 
 def source_provenance(root: Path) -> Path:
