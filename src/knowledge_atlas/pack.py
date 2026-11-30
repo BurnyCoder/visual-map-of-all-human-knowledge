@@ -16,6 +16,8 @@ from contextlib import ExitStack, closing
 from pathlib import Path
 from google.protobuf.message import DecodeError
 
+from .corpus_fetch import DEFAULT_ROOT
+from .corpus_text import REFERENCE_LEAD
 from .pack_audit import audit
 from .pack_catalog import alternate_domains, anchor_records, build_catalog, readonly
 from .pack_geometry import TerritoryMap
@@ -24,7 +26,7 @@ from .pack_tiles import write_tiles
 
 LOG = logging.getLogger("atlas.pack")
 SNAPSHOT = "2026-11-01"
-DATA_HOME = Path("D:/AI/knowledge-atlas-20261101")
+DATA_HOME = DEFAULT_ROOT
 SOURCE_COUNTS = {"revisionMatches":"revision_matched","renderedIntroductions":"rendered_leads",
                  "missingSourceIntroductions":"missing_leads","disambiguations":"disambiguations"}
 
@@ -92,6 +94,7 @@ def release_identity(source, parts, territories, catalog, outlines, work, maximu
 def write_indexes(db, parts, base, outlines, log):
     cards = PackWriter(base, "cards", 256)
     fallback_leads = 0
+    reference_only = 0
     with ExitStack() as stack:
         sources = [stack.enter_context(closing(readonly(path))) for path, _ in parts]
         cursors = [s.execute("SELECT id,rev,title,lead,sections,links,topics FROM articles ORDER BY id")
@@ -106,10 +109,17 @@ def write_indexes(db, parts, base, outlines, log):
             if not lead.strip():
                 fallback_leads += 1
                 lead = f'The English Wikipedia snapshot lists “{row["title"]}”. This revision has no extracted introduction.'
+            kind = "excerpt"
+            if lead == REFERENCE_LEAD:
+                kind = "reference"
+                reference_only += 1
+            elif lead.startswith(("This Wikipedia entry includes sections on ", "The cited Wikipedia revision identifies this entry.",
+                                  "Wikipedia uses this page to distinguish subjects with similar names.", "The English Wikipedia snapshot lists “")):
+                kind = "description"
             topics = json.loads(row["topics"] or "[]")
             card = {"id": page_id, "rev": row["rev"], "title": row["title"], "lead": lead,
                     "sections": json.loads(row["sections"] or "[]"), "links": json.loads(row["links"] or "[]"),
-                    "topics": topics, "domain": domain, "why": why,
+                    "introKind": kind, "topics": topics, "domain": domain, "why": why,
                     "alternateDomains": alternate_domains(row["title"],domain,topics,outlines),
                     "lon": lon, "lat": lat, "source": f"https://en.wikipedia.org/w/index.php?oldid={row['rev']}"}
             cards.add(str(page_id//1048576), page_id, card)
@@ -127,7 +137,7 @@ def write_indexes(db, parts, base, outlines, log):
     for domain, key, title, page_id in db.execute("SELECT domain,key,title,id FROM pages ORDER BY domain,key,title"):
         browse.add(domain, key, [title,page_id])
     buckets["browse"] = browse.finish()
-    return buckets, fallback_leads
+    return buckets, fallback_leads, reference_only
 
 
 def build_release(corpus, territories, output, work, *, max_zoom=10, catalog=None, log=LOG.info):
@@ -161,7 +171,7 @@ def build_release(corpus, territories, output, work, *, max_zoom=10, catalog=Non
         with closing(readonly(catalog_db)) as db:
             prior_cached = "buckets" in state or (base / "articles.pmtiles").is_file()
             if "buckets" not in state or not (base / "index").exists():
-                state["buckets"], state["fallbackIntroductions"] = write_indexes(db, parts, base, outlines, log)
+                state["buckets"], state["fallbackIntroductions"], state["referenceOnly"] = write_indexes(db, parts, base, outlines, log)
                 write_json(state_path, state)
             if not (base / "articles.pmtiles").is_file():
                 log("Computing article tile memberships")
@@ -176,7 +186,7 @@ def build_release(corpus, territories, output, work, *, max_zoom=10, catalog=Non
                 # A prior export can lose or truncate a file. Regenerate its fixed version
                 # atomically instead of repeatedly failing on a stale checkpoint.
                 log(f"Repairing cached data after integrity error: {error}")
-                state["buckets"], state["fallbackIntroductions"] = write_indexes(db, parts, base, outlines, log)
+                state["buckets"], state["fallbackIntroductions"], state["referenceOnly"] = write_indexes(db, parts, base, outlines, log)
                 write_tiles(db, base/"articles.pmtiles", scratch, max_zoom, log)
                 write_json(state_path,state)
                 coverage = audit(db,base,state["buckets"],max_zoom,log)
@@ -184,7 +194,7 @@ def build_release(corpus, territories, output, work, *, max_zoom=10, catalog=Non
         if not coverage["artifactPass"]:
             raise ValueError(f"Published-artifact ID audit failed. See {scratch / 'coverage.json'}")
         source_pass = all(part["sourceVerified"] for part in state["partitions"])
-        counts = {**state["counts"],"fallbackIntroductions":state["fallbackIntroductions"],
+        counts = {**state["counts"],"fallbackIntroductions":state["fallbackIntroductions"],"referenceOnlyIntroductions":state["referenceOnly"],
                   "uncertainPlacements":state["buckets"]["browse"].get("uncertain",0)}
         for published, original in SOURCE_COUNTS.items():
             if all(original in part for _,part in parts):

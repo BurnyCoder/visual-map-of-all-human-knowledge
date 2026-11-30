@@ -1,0 +1,117 @@
+{
+  "recorded": "2026-11-30T09:56:04.031Z",
+  "target": "https://burnycoder.github.io/visual-map-of-all-human-knowledge/",
+  "cases": [
+    {
+      "label": "Accessible overview and responsive world map",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "All seven specialist entry points lead to article families",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "Culture to Twill and back through browser history",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "Find an article and inspect a sourced cross-field connection",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "A redirect title opens its canonical article",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "Map controls and keyboard zoom",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "Mouse-wheel map zoom",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "Keyboard outline and citation access",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "Shareable article section and revision passage",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "Measured release status",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "Bundled cards survive data-host interruption",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "Accessible overview and responsive world map",
+      "width": 390,
+      "status": "pass"
+    },
+    {
+      "label": "All seven specialist entry points lead to article families",
+      "width": 390,
+      "status": "pass"
+    },
+    {
+      "label": "Culture to Twill and back through browser history",
+      "width": 390,
+      "status": "pass"
+    },
+    {
+      "label": "Find an article and inspect a sourced cross-field connection",
+      "width": 390,
+      "status": "pass"
+    },
+    {
+      "label": "A redirect title opens its canonical article",
+      "width": 390,
+      "status": "pass"
+    },
+    {
+      "label": "Map controls and keyboard zoom",
+      "width": 390,
+      "status": "pass"
+    },
+    {
+      "label": "Two-finger map zoom",
+      "width": 390,
+      "status": "pass"
+    },
+    {
+      "label": "Keyboard outline and citation access",
+      "width": 390,
+      "status": "pass"
+    },
+    {
+      "label": "Shareable article section and revision passage",
+      "width": 390,
+      "status": "pass"
+    },
+    {
+      "label": "Measured release status",
+      "width": 390,
+      "status": "pass"
+    },
+    {
+      "label": "Bundled cards survive data-host interruption",
+      "width": 390,
+      "status": "pass"
+    }
+  ],
+  "errors": []
+}

@@ -68,6 +68,10 @@ button,.primary{border:0}
 #map-art .region:hover{filter:brightness(1.055)}
 #map-art .region-title{font-family:var(--serif);font-weight:400;letter-spacing:.1px;paint-order:stroke;stroke:#f6ecd76b;stroke-width:2.3px;stroke-linejoin:round}
 #map-art .town-label{fill:#3c4d3c;font-family:'DM Sans Variable',system-ui,sans-serif;font-style:italic;paint-order:stroke;stroke:#efe9d799;stroke-width:2.4px;stroke-linejoin:round}
+#map-art .branch-label{font-family:'DM Sans Variable',system-ui,sans-serif;font-size:13px;font-weight:650;letter-spacing:.2px;paint-order:stroke;stroke:#f6f2e5;stroke-width:3px;stroke-linejoin:round;cursor:pointer}
+.guide-map-return{display:none}
+#map-art.near .paper-texture{display:none}
+@media(max-width:799px){.guide-open .guide-map-return{position:absolute;right:11px;top:12px;display:inline-flex;align-items:center;gap:5px;padding:6px 8px;border-radius:5px;border:1px solid var(--line);background:var(--paper);font-size:11px}}
 #map-art .selected-town{font-weight:750;fill:#253e2f;stroke:#fffae3;stroke-width:3px}
 #bulk-map{pointer-events:none;overflow:hidden;z-index:1}
 #bulk-map canvas{position:absolute;inset:0;pointer-events:none}

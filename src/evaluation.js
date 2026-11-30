@@ -24,7 +24,7 @@ function comparison(view,field) {
     <p>${countLabel(selected?row.n:view.n)} held-out pages. The paired 95% interval for the overall change in agreement is ${view.pairedDifference95.map(x=>(x*100).toFixed(2)).join(' to ')} percentage points. The preregistered improvement hypothesis was ${esc(view.decision)} on this reference set.</p>`;
 }
 
-export function mountEvaluation(host,url) {
+export function mountEvaluation(host,url,publicURL) {
   const controller=new AbortController();let timer,field='',sample;
   function draw() {
     const at=new Date(sample.updated).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'});
@@ -41,7 +41,22 @@ export function mountEvaluation(host,url) {
       const response=await fetch(url,{cache:'no-store',signal:controller.signal});
       if(!response.ok)throw Error('unavailable');
       sample=await response.json();
-      if(!controller.signal.aborted){draw();if(sample.mode==='live')timer=setTimeout(load,30000);}
+      if(controller.signal.aborted)return;
+      draw();
+      if(sample.mode==='live'){timer=setTimeout(load,30000);return;}
+      if(publicURL){
+        try{
+          const remoteURL=new URL(publicURL);remoteURL.searchParams.set('checkpoint',String(Math.floor(Date.now()/60000)));
+          const remote=await fetch(remoteURL,{cache:'no-store',signal:controller.signal});
+          if(remote.ok){
+            const latest=await remote.json();
+            if(latest.corpus?.snapshot===sample.corpus?.snapshot&&Date.parse(latest.updated)>Date.parse(sample.updated)){
+              sample=latest;if(!controller.signal.aborted)draw();
+            }
+          }
+        }catch{/* The timestamped Pages snapshot stays visible if the data host is offline. */}
+        if(!controller.signal.aborted&&!sample.published?.complete)timer=setTimeout(load,60000);
+      }
     }catch{
       if(controller.signal.aborted)return;
       if(!sample)host.textContent='Build measurements could not be loaded.';

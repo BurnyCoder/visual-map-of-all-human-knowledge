@@ -7,7 +7,7 @@ import {chromium} from 'playwright';
 const target=process.argv[2]||'http://127.0.0.1:4174/';
 const browser=await chromium.launch({headless:true,...(process.env.ATLAS_CHROMIUM?{executablePath:process.env.ATLAS_CHROMIUM}:{})});
 const cases=[],errors=[];
-const evidence=resolve('docs/figures');
+const evidence=resolve(process.env.ATLAS_QA_FIGURES||'docs/figures');
 await mkdir(evidence,{recursive:true});
 const stamp=()=>new Date().toISOString();
 
@@ -49,6 +49,16 @@ try{
       assert.match(await page.locator('#reader a[href*="oldid="]').first().getAttribute('href'),/oldid=\d+/);
       await page.goBack();await page.locator('#guide h1').getByText('Weaving',{exact:true}).waitFor();
     },width);
+    await check('Zoomed map labels open fields and topic families',async()=>{
+      await page.goto(new URL('#/subject/culture',target).href);
+      if(width<500)await page.getByRole('button',{name:'Return to map'}).click();
+      await page.locator('text.branch-label').filter({hasText:'Textile arts'}).click();
+      await page.locator('#guide h1').getByText('Textile arts',{exact:true}).waitFor();
+      if(width<500)await page.getByRole('button',{name:'Return to map'}).click();
+      if(width>500)await page.screenshot({path:resolve(evidence,'atlas-textiles.png')});
+      await page.locator('text.branch-label').filter({hasText:'Weaving'}).click();
+      await page.locator('#guide').getByRole('link',{name:'Twill',exact:true}).waitFor();
+    },width);
     await check('Find an article and inspect a sourced cross-field connection',async()=>{
       await root();await page.locator('[data-act="search"]').click();
       await page.getByRole('searchbox').fill('Fourier analysis');
@@ -60,6 +70,12 @@ try{
       const deep=page.url();await page.reload();await page.locator('#reader h2').waitFor();
       assert.equal(page.url(),deep);
     },width);
+    await check('A redirect title opens its canonical article',async()=>{
+      await root();await page.locator('[data-act="search"]').click();
+      await page.getByRole('searchbox').fill('Moral philosophy');
+      await page.locator('#search-results').getByRole('link',{name:/Ethics.*Moral philosophy/i}).first().click();
+      await page.locator('#reader').getByRole('heading',{name:'Ethics',exact:true}).waitFor();
+    },width);
     await check('Map controls and keyboard zoom',async()=>{
       await root();await page.locator('[data-act="layers"]').click();
       await page.getByLabel('Terrain contours').uncheck();
@@ -70,6 +86,23 @@ try{
       await page.waitForFunction(v=>Number(document.querySelector('.canvas-area').dataset.scale)>v,initial);
       await page.locator('#map-art').focus();await page.keyboard.press('Home');
       await page.waitForFunction(()=>Number(document.querySelector('.canvas-area').dataset.scale)===1);
+    },width);
+    await check(width<500?'Two-finger map zoom':'Mouse-wheel map zoom',async()=>{
+      const art=page.locator('#map-art'),rect=await art.boundingBox();
+      const x=Math.round(rect.x+rect.width*.5),y=Math.round(rect.y+rect.height*.52);
+      if(width<500){
+        const input=await context.newCDPSession(page);
+        const fingers=d=>[{x:x-d,y,id:1},{x:x+d,y,id:2}];
+        await input.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:fingers(25)});
+        await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:fingers(47)});
+        await input.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:fingers(68)});
+        await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        await input.detach();
+      }else{
+        await page.mouse.move(x,y);await page.mouse.wheel(0,-230);
+      }
+      await page.waitForFunction(()=>Number(document.querySelector('.canvas-area').dataset.scale)>1);
+      await art.focus();await page.keyboard.press('Home');
     },width);
     await check('Keyboard outline and citation access',async()=>{
       await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Outline'}).click();
@@ -88,6 +121,7 @@ try{
       assert.match(page.url(),/article\/703078\/section\/Structure/);
       assert.match(await page.locator('#reader a[href*="oldid="]').first().getAttribute('href'),/oldid=1346590391#Structure$/);
       await page.reload();await page.locator('#reader').getByRole('heading',{name:'Structure',exact:true}).waitFor();
+      await page.locator('#section-excerpt').getByText(/diagonal lines/).waitFor();
       await page.locator('#reader').getByRole('link',{name:'Back to Twill',exact:true}).click();
     },width);
     await check('Measured release status',async()=>{
@@ -102,14 +136,16 @@ try{
       await page.reload();await page.locator('#reader h2').getByText('Twill',{exact:true}).waitFor();
       await page.goto(new URL('#/article/99999999999',target).href);
       await page.getByText('Article could not load',{exact:true}).waitFor();
-      await page.getByRole('button',{name:'Retry article'}).waitFor();
+      await page.unroute('https://huggingface.co/**');
+      await page.getByRole('button',{name:'Retry article'}).click();
+      await page.getByText('Article unavailable',{exact:true}).waitFor();
     },width);
     await context.close();
   }
 }finally{
   await browser.close();await mkdir('results',{recursive:true});
   const report={recorded:stamp(),target,cases,errors};
-  await writeFile('results/atlas-browser.json',JSON.stringify(report,null,2)+'\n');
+  await writeFile(process.env.ATLAS_QA_RESULT||'results/atlas-browser.json',JSON.stringify(report,null,2)+'\n');
   console.log(JSON.stringify({target,passed:cases.filter(c=>c.status==='pass').length,failed:cases.filter(c=>c.status==='fail').length,errors}));
 }
 assert.equal(errors.length,0);

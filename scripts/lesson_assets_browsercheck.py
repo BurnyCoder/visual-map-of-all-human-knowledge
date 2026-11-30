@@ -40,7 +40,14 @@ def main():
                 page.goto(args.url.rstrip("/") + "/__lessoncheck")
             else:
                 page.goto(args.url.rstrip("/") + "/#/lessons")
-            ids = page.evaluate("async()=> (await import('/src/lessons/index.js')).LESSONS.map(x=>x.id)")
+            if args.isolated:
+                ids = page.evaluate("async()=> (await import('/src/lessons/index.js')).LESSONS.map(x=>x.id)")
+            else:
+                catalog = page.locator('.lesson-group a[href^="#/lesson/"]')
+                catalog.first.wait_for()
+                ids = catalog.evaluate_all("links=>links.map(a=>a.getAttribute('href').split('/').at(-1))")
+                if len(ids)!=24 or len(set(ids))!=24:
+                    raise ValueError(f"The published library exposed {len(set(ids))} distinct lesson links")
             for key in ids:
                 if args.isolated:
                     page.evaluate(MOUNT, key)

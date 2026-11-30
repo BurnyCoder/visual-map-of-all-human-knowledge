@@ -18,6 +18,7 @@ const parseRoute=()=>location.hash.replace(/^#\/?/,'').split('/').filter(Boolean
 const go=(...parts)=>{const url=pathTo(...parts);if(location.hash===url){render();}else{location.hash=url;}};
 const tone=(color,bits)=>`<span class="tone-icon" style="--tone:${esc(color)}">${bits}</span>`;
 const hintBtn=(label,act,symbol)=>`<button class="icon-button" data-act="${act}" title="${esc(label)}" aria-label="${esc(label)}">${icon(symbol,17)}</button>`;
+const returnToMap=`<button class="guide-map-return" data-act="mobile-guide" aria-label="Return to map">${icon('map',15)} Map ${icon('close',13)}</button>`;
 const link=(parts,label,sub='',mark='',css='')=>`<a class="list-row ${css}" href="${pathTo(...parts)}">${mark}<span><strong>${esc(label)}</strong>${sub?`<small>${esc(sub)}</small>`:''}</span>${icon('next',15)}</a>`;
 const state={data:null,map:null,api:null,apiError:false,tab:'routes',panel:null,reader:null,cleanup:null,epoch:0,searchEpoch:0,searchTimer:0,layerOpen:false,returnFocus:null,sideOpen:false,lastBranch:null,dialogView:'',renderParts:[],bulkCache:new Map()};
 
@@ -43,7 +44,7 @@ function guideHome(){
   const {catalog,territories}=state.data;
   const routeRows=Object.entries(catalog.routes).map(([id,r])=>link(['route',id],r.title,r.subtitle,tone(r.color,icon(r.icon,19)))).join('');
   const subjectRows=territories.features.filter(f=>f.properties.id!=='uncertain').map(({properties:p})=>link(['subject',p.id],p.title,'',tone(p.color,'<i class="mini-dot"></i>'),'compact')).join('');
-  $('#guide').innerHTML=`<div class="guide-heading"><div class="eyebrow"><span class="rule"></span> FIELD GUIDE</div><h1>Explore the atlas<span>.</span></h1><p>Trace an idea across fields, from the big picture to a single article.</p></div>
+  $('#guide').innerHTML=`${returnToMap}<div class="guide-heading"><div class="eyebrow"><span class="rule"></span> FIELD GUIDE</div><h1>Explore the atlas<span>.</span></h1><p>Trace an idea across fields, from the big picture to a single article.</p></div>
     <div class="switch-tabs" role="group" aria-label="Browse by"><button data-tab="routes" aria-pressed="${state.tab==='routes'}">Specialist routes</button><button data-tab="subjects" aria-pressed="${state.tab==='subjects'}">Territories</button></div>
     <div class="guide-list">${state.tab==='routes'?routeRows:subjectRows}</div>
     <div class="guide-footer"><button data-act="help">${icon('compass',17)} How to read the map ${icon('arrow',15)}</button></div>`;
@@ -57,6 +58,7 @@ function branchView(kind,key,field,family) {
   if(field&&!Object.hasOwn(item.fields,field))return false;
   if(family&&!Object.hasOwn(item.fields[field],family))return false;
   const path=[kind,key,field,family].filter(Boolean);
+  state.map.guideBranch=path;
   const prev=path.slice(0,-1), title=family||field||name;
   let list='',caption='',extra='',digest=[];
   if(family){
@@ -72,7 +74,7 @@ function branchView(kind,key,field,family) {
     if(id)extra=`<a class="mini-link" href="${pathTo('article',id)}">Read the overview ${icon('arrow',13)}</a>`;
   }
   const lessons=isRoute&&!field?routeLessons(key):[];
-  $('#guide').innerHTML=`<div class="branch-top"><a class="mini-link" href="${prev.length===1?'#/':pathTo(...prev)}">${icon('back',15)} ${esc(family?field:field?name:'Field guide')}</a><span class="route-symbol" style="--tone:${isRoute?esc(item.color):p.ink}">${icon(isRoute?item.icon:'globe',23)}</span><div class="eyebrow">${esc(family?'TOPIC FAMILY':field?'FIELD':isRoute?'SPECIALIST ROUTE':'TERRITORY')}</div><h1>${esc(title)}</h1>${!field?`<p>${esc(item.intro)}</p>${extra}`:''}</div>
+  $('#guide').innerHTML=`${returnToMap}<div class="branch-top"><a class="mini-link" href="${prev.length===1?'#/':pathTo(...prev)}">${icon('back',15)} ${esc(family?field:field?name:'Field guide')}</a><span class="route-symbol" style="--tone:${isRoute?esc(item.color):p.ink}">${icon(isRoute?item.icon:'globe',23)}</span><div class="eyebrow">${esc(family?'TOPIC FAMILY':field?'FIELD':isRoute?'SPECIALIST ROUTE':'TERRITORY')}</div><h1>${esc(title)}</h1>${!field?`<p>${esc(item.intro)}</p>${extra}`:''}</div>
     <div class="branch-scroll"><div class="section-label">${caption}</div><div class="branch-rows">${list}</div>
     ${lessons.length?`<div class="section-label">Interactive lessons</div>${lessons.map(l=>link(['lesson',l.id],l.title,'',icon('lesson',16),'compact')).join('')}`:''}
     ${!isRoute&&!field?`<a class="browse-all" href="${pathTo('browse',key,1)}">${icon('list',15)} Browse indexed articles ${icon('arrow',14)}</a>`:''}</div>`;
@@ -112,7 +114,10 @@ async function openArticle(id,epoch,section){
     const api=state.api??await state.bulkReady;if(!api)throw Error('data');
     const rec=await api.article(id);
     if(epoch!==state.epoch)return;
-    if(!rec){fillReader('<h2>Article unavailable</h2><p>This page ID is outside the currently published index.</p>');return;}
+    if(!rec){
+      if(!bundled||api.manifest.complete)fillReader('<h2>Article unavailable</h2><p>This page ID is outside the currently published index.</p>');
+      return;
+    }
     const record=bundled?{...rec,paths:bundled.paths}:rec;
     state.bulkCache.set(id,record);presentArticle(record,section,epoch);
   }catch{if(epoch===state.epoch&&!bundled)fillReader('<h2>Article could not load</h2><p>The data host could not be reached. You can retry this article or continue browsing the local field guide.</p><button class="primary" data-act="retry-page">Retry article</button>');}
@@ -175,6 +180,7 @@ async function render(){
   if(!state.data)return;
   const epoch=++state.epoch;state.cleanup?.();state.cleanup=null;
   const parts=parseRoute();state.renderParts=parts;const [kind,key,field,family]=parts;
+  state.map.guideBranch=null;
   $('.workspace').classList.toggle('world-home',!kind||kind==='content');
   if(kind!=='article'&&kind!=='connection')state.lastBranch=null;
   dismissReader();$('#page').hidden=true;$('#page').replaceChildren();
@@ -184,6 +190,7 @@ async function render(){
   document.title='Knowledge Atlas · '+(tab==='map'?'The world map':tab);
   guideHome();locationText();showGuide(false);
   if(!kind||kind==='content'){state.map.fit();return;}
+  if(kind==='subject'&&key==='uncertain'){state.map.focusRegion(key);await browsePage(key,1,epoch);return;}
   if(kind==='route'||kind==='subject'){
     if(!branchView(kind,key,field,family)){notFound();return;}
     if(innerWidth<800)showGuide(true);
@@ -203,7 +210,8 @@ async function render(){
   if(kind==='lessons'){lessonsPage();return;}
   if(kind==='evaluation'){
     page(listingHeader('RESEARCH RECORD','Coverage & evaluation','Follow the Wikipedia inventory, public release checks, and held-out placement comparison.')+'<div class="evaluation-view" id="evaluation-data">Reading build measurements…</div>');
-    state.cleanup=mountEvaluation($('#evaluation-data'),local('data/build-status.json'));document.title='Coverage & evaluation · Knowledge Atlas';return;
+    const published=location.hostname==='burnycoder.github.io'?state.data.release.dataset+'/resolve/main/status/build.json':null;
+    state.cleanup=mountEvaluation($('#evaluation-data'),local('data/build-status.json'),published);document.title='Coverage & evaluation · Knowledge Atlas';return;
   }
   if(kind==='lesson'){
     const l=LESSONS.find(l=>l.id===key);if(!l){notFound();return;}
@@ -234,6 +242,20 @@ function openDialog(which,query=''){
   if(which==='search'){$('#topic-query').focus();searchResults(query);}
 }
 function closeDialog(){if($('#dialog').open)$('#dialog').close();}
+async function followRelated(title) {
+  const epoch=state.epoch;
+  try {
+    const api=state.api??await state.bulkReady;
+    if(api){
+      const hits=await api.search(title,{limit:8});
+      if(epoch!==state.epoch)return;
+      const normalize=value=>value.replaceAll('_',' ').normalize('NFC').toLowerCase();
+      const hit=hits.find(a=>normalize(a.matched??a.title)===normalize(title));
+      if(hit){go('article',hit.id);return;}
+    }
+  }catch{/* The bundled title finder remains available when the public index is offline. */}
+  if(epoch===state.epoch)openDialog('search',title);
+}
 function searchResults(value){
   const epoch=++state.searchEpoch,q=value.trim(),box=$('#search-results');if(!box)return;
   clearTimeout(state.searchTimer);
@@ -281,7 +303,7 @@ function actions(){
         const branch=state.lastBranch; e.preventDefault();history.pushState({atlasBranch:branch},'',anchor.hash);render();return;
       }
     }
-    const find=e.target.closest('[data-find]');if(find){openDialog('search',find.dataset.find);return;}
+    const find=e.target.closest('[data-find]');if(find){followRelated(find.dataset.find);return;}
     const tab=e.target.closest('[data-tab]');if(tab){state.tab=tab.dataset.tab;guideHome();return;}
     const act=e.target.closest('[data-act]')?.dataset.act;
     if(act==='home'){go();return;}if(act==='fit'){state.map.fit();return;}
