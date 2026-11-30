@@ -12,6 +12,9 @@ from mapbox_vector_tile.Mapbox.vector_tile_pb2 import tile as VectorTile
 from pmtiles.tile import Compression, TileType, zxy_to_tileid
 from pmtiles.writer import Writer
 
+TILE_INDEX_SQL = "CREATE INDEX tile_order ON entries(tile,id,title,domain,x,y)"
+TILE_ROWS_SQL = "SELECT tile,id,title,domain,x,y FROM entries ORDER BY tile,id"
+
 
 def _mvt(rows):
     """Serialize point commands with the library's generated vector-tile protobuf schema.
@@ -56,7 +59,9 @@ def write_tiles(pages, output, scratch, max_zoom, log):
                     members.append((tile_id, page_id, title, domain, (wx >> shift) & 4095, (wy >> shift) & 4095))
             db.executemany("INSERT INTO entries VALUES(?,?,?,?,?,?)", members)
         db.commit()
-        db.execute("CREATE INDEX tile_order ON entries(tile,id)")
+        # A covering index supplies each point's payload while scanning in Hilbert order.
+        # The unordered scratch table can stay out of the encoder's read path.
+        db.execute(TILE_INDEX_SQL)
         log("Sorted tile membership; encoding gzip-compressed MVT points")
         staging = output.with_suffix(".building")
         # The upstream PMTiles writer uses TemporaryFile; keep this potentially large file on D:.
@@ -65,7 +70,7 @@ def write_tiles(pages, output, scratch, max_zoom, log):
         try:
             with staging.open("wb") as file:
                 writer = Writer(file)
-                member_rows = db.execute("SELECT * FROM entries ORDER BY tile,id")
+                member_rows = db.execute(TILE_ROWS_SQL)
                 for tile_id, group in itertools.groupby(member_rows, key=lambda row: row[0]):
                     writer.write_tile(tile_id, _mvt(group))
                 writer.finalize({"tile_type": TileType.MVT, "tile_compression": Compression.GZIP},
