@@ -1,0 +1,34 @@
+{
+  "snapshot": "2026-11-01T00:00:00Z",
+  "source": "English Wikipedia:Vital articles/Level 4",
+  "unit": "One resolved canonical article ID. Union accepted domains for multiple memberships and use the alphabetically first source list as bootstrap stratum.",
+  "referenceRule": "Read the first ordinary article wikilink on each numbered list item. Ignore links in comments, status icons, administrative links and level markers. Section overrides refer to level-two headings.",
+  "exclusions": "Exclude all layout outline anchors and revision-matched editorial placements. Record unparsed items and list pages whose row cannot be resolved to the canonical inventory. Do not use reference membership for placement.",
+  "macro": "Equally weighted mean exact accepted-domain fraction across the eleven source lists having eligible cases. Report every list's denominator.",
+  "randomization": "Seed 20261101. Shuffle combined placements once across the same held-out IDs. Use paired 2000-draw percentile bootstrap by source list.",
+  "audit": "Select 30 complete-corpus pages with at most two extracted article links, and 30 with positive Wikimedia evidence for at least two mapped atlas domains. Rank each eligible row by keyed BLAKE2b of seed, stratum and page ID. Keep the first 30 per stratum.",
+  "lists": {
+    "People": {"revision": 1382971010, "default": ["people"]},
+    "History": {"revision": 1382567282, "default": ["history"]},
+    "Geography": {"revision": 1381553470, "default": ["geography"]},
+    "Arts": {"revision": 1382970966, "default": ["culture"]},
+    "Everyday life": {"revision": 1382970982, "default": ["human-activities"], "sections": {
+      "Family, kinship and interpersonal relationships": ["people", "society"],
+      "Sexuality and gender": ["people", "society"], "Stages of life": ["people"]
+    }},
+    "Philosophy and religion": {"revision": 1382396815, "default": ["philosophy", "religion"], "sections": {
+      "Philosophy": ["philosophy"], "Religion and spirituality": ["religion"]
+    }},
+    "Society and social sciences": {"revision": 1382971031, "default": ["society"], "sections": {
+      "Culture": ["culture", "society"], "Language": ["culture", "society"]
+    }},
+    "Biology and health sciences": {"revision": 1381866182, "default": ["nature"], "sections": {
+      "Health, medicine and disease": ["health"]
+    }},
+    "Physical sciences": {"revision": 1382618040, "default": ["nature"]},
+    "Technology": {"revision": 1383041117, "default": ["technology"], "sections": {
+      "Medical technology": ["technology", "health"]
+    }},
+    "Mathematics": {"revision": 1381553477, "default": ["mathematics"]}
+  }
+}

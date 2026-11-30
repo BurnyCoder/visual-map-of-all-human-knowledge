@@ -1,21 +1,99 @@
 # Atlas of Human Knowledge
 
-A navigable map of the English Wikipedia snapshot dated November 1, 2026. Readers start with thirteen territories, follow cited relationships, and zoom to individual articles. Seven specialist routes connect STEM, artificial intelligence, philosophy, the mechanisms of intelligence, physics, mathematics, and futures studies. The release design uses static vector tiles, a title and redirect index, and revision-linked article cards. [Wikipedia subject outlines](https://en.wikipedia.org/wiki/Wikipedia:Contents/Outlines) · [Wikimedia exports](https://wikitech.wikimedia.org/wiki/MediaWiki_Content_File_Exports)
+Start in Arts & Culture, open Textile arts, follow Weaving to Twill, and see the Wikipedia revision that explains the diagonal pattern. The atlas gives articles a stable place on a colorful, zoomable map. Its target population is the November 1, 2026 English Wikipedia snapshot. The reader shows the number of articles actually published. [Open the map](https://burnycoder.github.io/visual-map-of-all-human-knowledge/) · [Explore the outline](https://burnycoder.github.io/visual-map-of-all-human-knowledge/#/outline) · [Coverage and evaluation](https://burnycoder.github.io/visual-map-of-all-human-knowledge/#/evaluation)
 
-## Research question
+[![World map and specialist field guide](docs/figures/atlas-world.png)](https://burnycoder.github.io/visual-map-of-all-human-knowledge/)
 
-Can a map anchored in subject outlines improve agreement with independently held-out editorial groupings while preserving a location for every eligible article? The study also checks which regions and sparse articles receive uncertain assignments. The preregistration precedes atlas evaluation. [Protocol](reports/preregistration.md) · [Run matrix](reports/planned-runs.md)
+The geography follows Wikipedia’s thirteen subject outlines. A separate island holds articles whose available evidence leaves their home uncertain. Readers can follow alternate memberships to another field and return to the same article ID. The atlas combines source-linked article locations with interactive experiments, archival forecasts, and charts built from published measurements. The shapes and distances are design choices. [Wikipedia outlines](https://en.wikipedia.org/wiki/Wikipedia:Contents/Outlines) · [Cartograph](https://brenthecht.com/publications/iui_cartograph.pdf) · [Project plan](reports/plan.md)
 
-## Reading the atlas
+## Explore
 
-Subject colors identify regions. Selecting a territory opens its fields. An article's sources and placement explanation travel with it when readers enter from search, a specialist route, or another field. A lesson links an adjustable example to its assumptions, calculation, and underlying evidence. [Product plan](reports/plan.md)
+| Specialist route | Examples to try |
+|---|---|
+| [STEM](https://burnycoder.github.io/visual-map-of-all-human-knowledge/#/route/stem) | Update a belief after one observation, change an equilibrium, or vary the gain of a feedback controller. |
+| [Artificial intelligence](https://burnycoder.github.io/visual-map-of-all-human-knowledge/#/route/ai) | Trace the next node A* expands, tune gradient descent, or change an attention query and inspect its output. |
+| [Philosophy](https://burnycoder.github.io/visual-map-of-all-human-knowledge/#/route/philosophy) | Intervene on the facts of a Gettier case, test an argument, or examine Rawls’s veil of ignorance. |
+| [How intelligence works](https://burnycoder.github.io/visual-map-of-all-human-knowledge/#/route/intelligence) | Compare model prediction errors with a recorded neural response, try the Stroop task, or ablate a transformer attention head. |
+| [Physics](https://burnycoder.github.io/visual-map-of-all-human-knowledge/#/route/physics) | Vary an orbit or Bell-test angle. Inspect the two detector records behind GW150914. |
+| [Mathematics](https://burnycoder.github.io/visual-map-of-all-human-knowledge/#/route/mathematics) | Count cells on a torus, add Fourier terms, or inspect a fluid solution alongside the open problem. |
+| [Futurology](https://burnycoder.github.io/visual-map-of-all-human-knowledge/#/route/futurology) | Score a dated probability, compare published energy scenarios, or vary interstellar communication distance. |
 
-## Reproduction
+Drag or pinch the map, use the zoom buttons, or focus it and press the arrow keys, `+`, `−`, or `Home`. Press `/` to find a title or redirect. The text outline, browser Back and shareable article links work across desktop and phone layouts. On phones the field notes open above the lower edge of the map. [Lesson library](https://burnycoder.github.io/visual-map-of-all-human-knowledge/#/lessons) · [A cited connection from Fourier analysis to LIGO](https://burnycoder.github.io/visual-map-of-all-human-knowledge/#/connection/fourier-ligo) · [Phone view](docs/figures/atlas-phone.png)
 
-The application targets a static GitHub Pages project site with bulk artifacts in a versioned Hugging Face dataset. The data build uses Python managed by uv and checkpointed storage on D:. Repository source, reference data, and generated evaluation outputs are versioned separately. Consult the run matrix for build order and the progress log for available artifacts. [Run matrix](reports/planned-runs.md) · [Progress](reports/progress.md)
+## Measured results
 
-## Prior work and release outputs
+<!-- atlas-results:start -->
 
-Cartograph provides a precedent for thematic geography. Wikimedia outlines and the article-topic classifier supply editorial and inferred evidence for placements. The dataset coverage claim is the eligible page inventory in the pinned export. [Literature review](reports/literature-review.md) · [System comparison](reports/state-of-the-art-review.md) · [Snapshot checksums](https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/SHA256SUMS)
+The editorial preview resolves 334 of 334 IDs to a card, search entry, browse entry and selectable point. A complete, independently audited map of the snapshot is pending. 48 of 48 expected lesson journeys passed at 390 and 1100 CSS pixels. The map test log records 18 passes across 18 checks and 0 logged page errors. Its cases include browser history, keyboard entry and interrupted data requests. [Saved packaging manifests](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/tree/main/reports/experiments/records) · [Saved browser journeys](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/lesson-browser.json) · [Map navigation and recovery checks](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/atlas-browser.json)
 
-The planned outputs are the public atlas, machine-readable dataset, evaluation records, technical paper, and replication instructions. Measured results will be generated from the saved run data.
+| Release | Input IDs | Cards | Search | Browse | Map points |
+| --- | --- | --- | --- | --- | --- |
+| Editorial preview | 334 | 334 | 334 | 334 | 334 |
+| Snapshot map | pending | pending | pending | pending | pending |
+
+Held-out placement agreement and its paired confidence interval await the complete audited inventory. [Atlas preregistration](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/f2a47de/reports/preregistration.md) · [Placement evaluator and bootstrap](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/src/knowledge_atlas/pack_evaluate.py)
+
+Suppressing the selected head reduced the repeated continuation's probability on 3 of 3 fixed prompts. [Archived intervention outputs](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/public/data/lessons/induction.json) · [Olsson et al. · induction heads](https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html)
+
+| Expected token | Intact | Selected head off | Control head off | Selected minus intact (pp) |
+| --- | --- | --- | --- | --- |
+| blue | 26.01% | 3.47% | 28.06% | -22.54 |
+| bird | 18.31% | 0.35% | 21.85% | -17.96 |
+| five | 23.31% | 13.71% | 21.84% | -9.59 |
+
+On the sequence beginning “one, two, five”, the expected token “five” fell from 23.31% to 13.71% and became the top prediction. The original winner, “four”, lost more probability than the target. [Archived intervention outputs](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/public/data/lessons/induction.json)
+
+<!-- atlas-results:end -->
+
+The preregistered question asks whether combining outlines, links and topic scores improves held-out field agreement. The comparison uses a Wikimedia-topic-only baseline and a shuffled-label control, with exclusions and a paired within-field interval. The tests also check coverage by ID and inspect both sparse and multidisciplinary pages. [Preregistration](reports/preregistration.md) · [Planned runs](reports/planned-runs.md) · [Literature](reports/literature-review.md) · [Comparable systems](reports/state-of-the-art-review.md)
+
+## How it works
+
+```mermaid
+flowchart LR
+  XML[Checksummed Wikipedia export] --> ID[Page and revision inventory]
+  C[CirrusSearch topics and extracts] --> J[Revision-matched enrichment]
+  ID --> J
+  O[Wikipedia outlines and article links] --> P[Placement and cited reasoning]
+  J --> P
+  P --> B[Cards, title index and PMTiles]
+  B --> H[Hugging Face release]
+  H --> V[GitHub Pages map and text outline]
+  S[Original experiments and datasets] --> L[Worked lessons]
+  L --> V
+  B --> E[Exact coverage and held-out agreement]
+  E --> R[Dashboard, figures and paper]
+```
+
+The resumable Python pipeline enumerates nonredirect pages in namespace zero, preserves lists and disambiguation pages, and resolves redirect chains into alternative search titles. The reader retrieves small compressed byte ranges from one versioned dataset. An article card links its introduction and headings to the source revision. MapLibre renders article tiles at detailed scales. The locally bundled field guide and lessons also work during a data-host interruption. [Wikimedia export](https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/SHA256SUMS) · [CirrusSearch schema](https://www.mediawiki.org/wiki/Extension:CirrusSearch/Schema) · [Wikimedia topic model](https://meta.wikimedia.org/wiki/Machine_learning_models/Production/Language_agnostic_link-based_article_topic) · [Tile and record format](docs/data-format.md)
+
+## Run the reader
+
+Use Python 3.12 or later with uv and Node.js 24 with npm. The checked-in browser data is sufficient to explore the atlas and use the published index. From the repository directory run
+
+```sh
+uv sync --locked
+npm ci
+npm run dev
+```
+
+Open the address printed by Vite. Run `npm run build` for the deployable `dist/` directory. Run `npm test` and `uv run pytest` for the model, evidence and pipeline checks. For browser acceptance against a running reader use `npx playwright install chromium`, then `node scripts/check-browser.mjs http://127.0.0.1:5173/`. Set `ATLAS_CHROMIUM` to select a locally installed Chromium browser. [Public dataset](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge) · [Hugging Face collection](https://huggingface.co/collections/BurnyCoder/atlas-of-human-knowledge-6b0d3bf26e3219e3f3671419)
+
+## Reproduce the snapshot and paper
+
+The default bulk directory is `D:/AI/knowledge-atlas-20261101`. The downloader and parser can run in separate terminals and resume after interruption. Specify `--root` on another volume. Each XML shard has an upstream SHA-256. The search export has published file sizes and locally recorded SHA-256 hashes. The comparison requires the completed, audited release.
+
+```powershell
+uv run python -m knowledge_atlas.corpus_fetch
+uv run python -m knowledge_atlas.corpus
+uv run python -m knowledge_atlas.pack_reference
+uv run python -m knowledge_atlas.pack --wait-complete
+uv run python -m knowledge_atlas.pack_evaluate
+uv run python scripts/report_atlas.py --sync-readme --date 2026-11-30
+```
+
+For the live local dashboard, first build the reader with `npm run build`, then run `uv run python -m knowledge_atlas.monitor --serve` and open its printed address. It refreshes transfer, verification and inclusion counts from the local manifests. GitHub Pages displays the timestamp of its most recently published checkpoint. [Reproduction details](docs/reproduction.md) · [Progress](reports/progress.md) · [Experiment ledger](reports/experiments/experiments.md)
+
+## Release work
+
+The dated release tracks the complete source inventory, coverage equality across the search, map, outline and cards, a held-out field comparison, and individual reviews of obscure and cross-field pages. Current completion and open work are recorded in the progress log. Article text credits Wikipedia contributors at each revision. Evidence from research archives has its own source and licensing information in the lesson. [Release status](reports/progress.md) · [Technical paper](reports/paper.pdf) · [Research summary](reports/summary.md) · [Wikipedia reuse terms](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use/en#7._Licensing_of_Content)

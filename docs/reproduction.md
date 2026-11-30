@@ -1,0 +1,83 @@
+# Reproducing the atlas and its evidence
+
+The web reader, data release and scientific report can be rebuilt independently. The article source is the checksummed English Wikipedia export dated November 1, 2026. Each release has its own inventory, coverage audit and immutable version. [Wikimedia content export](https://wikitech.wikimedia.org/wiki/MediaWiki_Content_File_Exports) · [Atlas data format](data-format.md) · [Study preregistration](../reports/preregistration.md)
+
+## Run the reader
+
+Install Node.js and uv, clone the repository, then run these commands in the checkout. Python dependencies resolve from the committed uv lock and web dependencies resolve from the npm lock. The initial application loads the bundled editorial map and its configured public data release. [uv project workflow](https://docs.astral.sh/uv/guides/projects/) · [npm ci](https://docs.npmjs.com/cli/commands/npm-ci)
+
+```powershell
+git clone https://github.com/BurnyCoder/visual-map-of-all-human-knowledge.git
+cd visual-map-of-all-human-knowledge
+uv sync --locked
+npm ci
+npm run dev
+```
+
+Open the Vite address printed in the terminal. To produce the static site, run `npm run build`. The edition pointer is stored in `public/data/release.json`. The frontend uses Wikipedia permanent links for its article sources and HTTP byte ranges for the larger release. [Data reader](data-format.md) · [MapLibre and PMTiles](https://docs.protomaps.com/pmtiles/maplibre)
+
+To refresh the bundled article and section notes, run `uv run python scripts/catalog.py` followed by `uv run python scripts/section_notes.py`. The latter requests the stored revision IDs and saves brief excerpts by section title and occurrence. Every indexed section also has a shareable atlas address and a direct link to its source revision. [MediaWiki revision API](https://www.mediawiki.org/wiki/API:Revisions) · [Wikimedia permanent links](https://www.mediawiki.org/wiki/Help:PermanentLink)
+
+After a static build, `uv run python -m knowledge_atlas.monitor --serve` serves that reader with live measurements from the local source receipts. Use `uv run python -m knowledge_atlas.monitor --save public/data/build-status.json` to freeze a dated checkpoint for publication. The public article count comes from the independent data-host probe.
+
+## Regenerate the report
+
+The following command regenerates the dated PDF, summary, quantitative README section, vector figures, experiment ledger and internal methods review. Node.js is needed to import the same static lesson catalog used by the reader. The report uses the checked-in empirical and browser records. If the external data directory is absent, it reads the small release and reference manifests preserved in the repository. [Saved manifests](../reports/experiments/records) · [Raw observations](../results) · [Report generator](../scripts/report_atlas.py)
+
+```powershell
+uv run python scripts/report_atlas.py --date 2026-11-30 --sync-readme
+```
+
+Omit `--date` for an edition dated today. The default bulk location is `D:/AI/knowledge-atlas-20261101`. Pass `--data-root PATH` for another location. The optional `--sync-readme` updates the region between the existing atlas-results markers. Without that flag the section is still written to `reports/generated-results.md`. The generator reads the snapshot and measurements from the inputs, so a newer complete manifest or matching placement result updates the paper and tables. Magnitudes are computed before display rounding.
+
+| Input | Reader-visible quantity |
+|---|---|
+| `preview-release/manifest.json`, `release/manifest.json` under the bulk directory | Expected article IDs and IDs independently read back from cards, title search, browse entries and PMTiles |
+| `evaluation/reference.json.gz` under the bulk directory | Frozen reference-list revisions, extracted entries and skipped numbered lines |
+| `results/placement.json`, `placement-cases.json.gz`, `qualitative-sample.json`, `qualitative-review.json` | Combined, topic-only and permuted-control agreement, paired bootstrap interval, disagreement examples and audit status once available |
+| `results/lesson-browser.json`, `results/atlas-browser.json`, `results/release-http.json` | Actual lesson journeys, map navigation/recovery checks and requests made against a particular deployed package |
+| `public/data/lessons/` | Trained-model interventions, historical forecast aggregates, detector samples, conditional pathways and source links |
+
+The architecture, model and detector figures are vector outputs in `docs/figures`. The placement figure is emitted when the matching complete map evaluation exists. The PDF contains live citations and the study date. To inspect a regenerated PDF locally, render every page with Poppler. [ReportLab graphics](https://docs.reportlab.com/reportlab/graphics/) · [Poppler tools](https://poppler.freedesktop.org/)
+
+```powershell
+$qaDir = 'D:/AI/knowledge-atlas-20261101/report-qa'
+New-Item -ItemType Directory -Path $qaDir -Force | Out-Null
+pdftoppm -r 120 -png reports/paper.pdf "$qaDir/paper"
+```
+
+## Rebuild the release from the snapshot
+
+The complete acquisition and packing commands below use the project data directory on D:. Each committed source partition has a recorded input identity and ID digest. The publisher requires all input partitions, artifact coverage equality and source audit success before setting the complete flag. The held-out evaluator requires the matching complete map. [Coverage procedure and file layout](data-format.md) · [Planned runs](../reports/planned-runs.md)
+
+```powershell
+uv run python -m knowledge_atlas.corpus_fetch
+uv run python -m knowledge_atlas.corpus
+uv run python -m knowledge_atlas.pack_reference
+uv run python -m knowledge_atlas.pack --wait-complete
+uv run python -m knowledge_atlas.pack_evaluate
+uv run python scripts/report_atlas.py --sync-readme
+```
+
+For the smaller editorial build, run `uv run python scripts/catalog.py` followed by `uv run python -m knowledge_atlas.pack_preview`. The checked-in editorial catalog already contains pinned article metadata. Consult the data-format guide to serve a rebuilt archive locally or to point the reader at its public release. [Release reader and range server](data-format.md) · [Dataset](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge)
+
+## Repeat the checks
+
+```powershell
+uv run pytest
+npm test
+node scripts/check-data-release.mjs
+npm run build
+npm run preview -- --port 4174
+```
+
+With the preview server still running, use a second terminal for the browser commands. Playwright's Chromium installation supplies the first check. The second command can select an installed Chrome or Edge channel as documented in the lesson guide. The tests save the results used in the paper. [Navigation checks](../scripts/check-browser.mjs) · [Lesson checks and original data reproduction](lessons.md)
+
+```powershell
+npx playwright install chromium
+node scripts/check-browser.mjs http://127.0.0.1:4174/
+uv run --no-project --python 3.12 scripts/lesson_assets_browsercheck.py http://127.0.0.1:4174/ --channel chrome --result results/lesson-browser.json
+uv run python scripts/report_atlas.py --sync-readme
+```
+
+The calibrated induction replay uses a pinned trained checkpoint and deterministic prompts. The written probability, winning token and control records can be checked without rerunning inference. The detector extractor uses the source GPS clock. The forecast extractor enforces the issue-date cutoff before exposing results. [Experiment interpretation](../reports/experiments/experiments.md) · [Data extraction and inference commands](lessons.md)

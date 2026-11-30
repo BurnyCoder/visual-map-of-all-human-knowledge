@@ -1,0 +1,244 @@
+"""Prepare and audit an immutable web release from the public Wikipedia source partitions."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import heapq
+import importlib.metadata
+import json
+import logging
+import os
+import platform
+import sqlite3
+import time
+from contextlib import ExitStack, closing
+from pathlib import Path
+from google.protobuf.message import DecodeError
+
+from .pack_audit import audit
+from .pack_catalog import alternate_domains, anchor_records, build_catalog, readonly
+from .pack_geometry import TerritoryMap
+from .pack_store import PackWriter, encoded, search_bucket, write_json
+from .pack_tiles import write_tiles
+
+LOG = logging.getLogger("atlas.pack")
+SNAPSHOT = "2026-11-01"
+DATA_HOME = Path("D:/AI/knowledge-atlas-20261101")
+SOURCE_COUNTS = {"revisionMatches":"revision_matched","renderedIntroductions":"rendered_leads",
+                 "missingSourceIntroductions":"missing_leads","disambiguations":"disambiguations"}
+
+
+def file_hash(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def publisher_ready(source):
+    """Official inventories complete the revision-matched navigation pass before packaging."""
+    return bool(source.get("complete")) and source.get("publisher_navigation_checked") is True
+
+
+def source_inventory(corpus):
+    source = json.loads((corpus / "corpus-manifest.json").read_bytes())
+    if source.get("snapshot") != SNAPSHOT:
+        raise ValueError(f"Corpus manifest does not identify the pinned snapshot {SNAPSHOT}")
+    if not source.get("parts"):
+        raise ValueError("The source manifest has no finished corpus partitions")
+    parts = []
+    seen = set()
+    for info in source["parts"]:
+        path = (corpus / info["file"]).resolve()
+        if not path.is_relative_to(corpus.resolve()) or path in seen or not path.is_file():
+            raise ValueError(f"Invalid or duplicate source partition {info['file']!r}")
+        parts.append((path, info))
+        seen.add(path)
+    if source.get("complete") and len(parts) != source.get("expected_parts"):
+        raise ValueError("Completed inventory does not include its declared number of partitions")
+    if source.get("complete") and not publisher_ready(source):
+        raise ValueError("Complete source inventory is awaiting its published navigation check")
+    return source, sorted(parts, key=lambda item: item[0].name)
+
+
+def release_identity(source, parts, territories, catalog, outlines, work, maximum):
+    """Fingerprint actual input bytes; the local stat cache accelerates clean restarts."""
+    cache_path = work / "input-checksums.json"
+    cache = json.loads(cache_path.read_bytes()) if cache_path.exists() else {}
+    inputs = []
+    for path, info in parts:
+        stat = path.stat()
+        stamp = [stat.st_size, stat.st_mtime_ns]
+        previous = cache.get(str(path), {})
+        digest = previous["sha256"] if previous.get("stamp") == stamp else file_hash(path)
+        cache[str(path)] = {"stamp": stamp, "sha256": digest}
+        inputs.append([path.name, digest, info.get("source_id_sha256"), info.get("sql_id_sha256"),
+                       info.get("articles"), info.get("source_audit_pass"),
+                       {key:info[key] for key in SOURCE_COUNTS.values() if key in info}])
+    write_json(cache_path, cache)
+    names = ("pack.py","pack_audit.py","pack_catalog.py","pack_geometry.py","pack_store.py","pack_tiles.py",
+             "corpus_classify.py","corpus_text.py")
+    files = [Path(__file__).parent / name for name in names]
+    fingerprint = {"format": 1, "snapshot": SNAPSHOT, "sourceComplete": bool(source.get("complete")),
+                   "publisherNavigationChecked": source.get("publisher_navigation_checked"),
+                   "sources": inputs, "territories": file_hash(territories), "maxZoom": maximum,
+                   "editorial": file_hash(catalog) if catalog and catalog.exists() else None,
+                   "outlines": file_hash(outlines) if outlines.exists() else None,
+                   "runtime": {"python":platform.python_version(),"sqlite":sqlite3.sqlite_version,
+                               **{p:importlib.metadata.version(p) for p in ("pmtiles","mapbox-vector-tile","shapely","protobuf")}},
+                   "code": [[p.name,file_hash(p)] for p in files]}
+    return hashlib.sha256(encoded(fingerprint)).hexdigest()[:20], fingerprint
+
+
+def write_indexes(db, parts, base, outlines, log):
+    cards = PackWriter(base, "cards", 256)
+    fallback_leads = 0
+    with ExitStack() as stack:
+        sources = [stack.enter_context(closing(readonly(path))) for path, _ in parts]
+        cursors = [s.execute("SELECT id,rev,title,lead,sections,links,topics FROM articles ORDER BY id")
+                   for s in sources]
+        ordered = heapq.merge(*cursors, key=lambda row: row["id"])
+        positions = db.execute("SELECT id,domain,lon,lat,why FROM pages ORDER BY id")
+        for row, location in zip(ordered, positions, strict=True):
+            page_id, domain, lon, lat, why = location
+            if row["id"] != page_id:
+                raise ValueError("Source revision and catalog page identity differ")
+            lead = row["lead"] or ""
+            if not lead.strip():
+                fallback_leads += 1
+                lead = f'The English Wikipedia snapshot lists “{row["title"]}”. This revision has no extracted introduction.'
+            topics = json.loads(row["topics"] or "[]")
+            card = {"id": page_id, "rev": row["rev"], "title": row["title"], "lead": lead,
+                    "sections": json.loads(row["sections"] or "[]"), "links": json.loads(row["links"] or "[]"),
+                    "topics": topics, "domain": domain, "why": why,
+                    "alternateDomains": alternate_domains(row["title"],domain,topics,outlines),
+                    "lon": lon, "lat": lat, "source": f"https://en.wikipedia.org/w/index.php?oldid={row['rev']}"}
+            cards.add(str(page_id//1048576), page_id, card)
+    buckets = {"cards": cards.finish()}
+    log("Encoded revision-cited cards; indexing canonical titles and redirect aliases")
+    search = PackWriter(base, "search", 1024)
+    canonical = db.execute("SELECT key,title,id,NULL,domain FROM pages ORDER BY key,title")
+    aliases = db.execute("""SELECT a.key,a.title,p.id,p.title,p.domain FROM aliases AS a
+                            JOIN pages AS p ON p.id=a.id ORDER BY a.key,a.title""")
+    for raw in heapq.merge(canonical, aliases, key=lambda row: (row[0], row[1])):
+        row = list(raw)
+        search.add(search_bucket(row[0]), row[0], row)
+    buckets["search"] = search.finish()
+    browse = PackWriter(base, "browse", 128)
+    for domain, key, title, page_id in db.execute("SELECT domain,key,title,id FROM pages ORDER BY domain,key,title"):
+        browse.add(domain, key, [title,page_id])
+    buckets["browse"] = browse.finish()
+    return buckets, fallback_leads
+
+
+def build_release(corpus, territories, output, work, *, max_zoom=10, catalog=None, log=LOG.info):
+    """Build on an isolated version path, atomically promoting only after end-to-end verification."""
+    corpus, territories, output, work = map(Path, (corpus, territories, output, work))
+    catalog = Path(catalog) if catalog else None
+    if not 0 <= max_zoom <= 16:
+        raise ValueError("Maximum zoom must be between 0 and 16")
+    work.mkdir(parents=True, exist_ok=True)
+    output.mkdir(parents=True, exist_ok=True)
+    source, parts = source_inventory(corpus)
+    outlines_file = corpus / "outline-anchors.json"
+    if source.get("complete") and source.get("expected_parts") and not outlines_file.exists():
+        raise ValueError("The full corpus must include its revision-cited outline memberships")
+    outlines = json.loads(outlines_file.read_bytes())["anchors"] if outlines_file.exists() else {}
+    # SQLite's process lock is automatically released after a crash or OS restart.
+    with closing(sqlite3.connect(work / "pack-lock.sqlite", timeout=0)) as lock:
+        lock.execute("BEGIN IMMEDIATE")
+        version, inputs = release_identity(source, parts, territories, catalog, outlines_file, work, max_zoom)
+        relative = f"versions/{version}/"
+        base, scratch = output / relative, work / version
+        base.mkdir(parents=True, exist_ok=True)
+        scratch.mkdir(parents=True, exist_ok=True)
+        catalog_db, state_path = scratch / "catalog.sqlite", scratch / "stages.json"
+        state = json.loads(state_path.read_bytes()) if state_path.exists() else {}
+        if "counts" not in state or not catalog_db.exists():
+            counts, audits = build_catalog(catalog_db, parts, TerritoryMap(territories), anchor_records(catalog),
+                                           max_zoom, log)
+            state.update(counts=counts, partitions=audits)
+            write_json(state_path, state)
+        with closing(readonly(catalog_db)) as db:
+            prior_cached = "buckets" in state or (base / "articles.pmtiles").is_file()
+            if "buckets" not in state or not (base / "index").exists():
+                state["buckets"], state["fallbackIntroductions"] = write_indexes(db, parts, base, outlines, log)
+                write_json(state_path, state)
+            if not (base / "articles.pmtiles").is_file():
+                log("Computing article tile memberships")
+                write_tiles(db, base / "articles.pmtiles", scratch, max_zoom, log)
+            try:
+                coverage = audit(db, base, state["buckets"], max_zoom, log)
+                if not coverage["artifactPass"] and prior_cached:
+                    raise ValueError("Cached ID or coordinate fingerprints disagree")
+            except (OSError, ValueError, EOFError, DecodeError, IndexError, KeyError) as error:
+                if not prior_cached:
+                    raise
+                # A prior export can lose or truncate a file. Regenerate its fixed version
+                # atomically instead of repeatedly failing on a stale checkpoint.
+                log(f"Repairing cached data after integrity error: {error}")
+                state["buckets"], state["fallbackIntroductions"] = write_indexes(db, parts, base, outlines, log)
+                write_tiles(db, base/"articles.pmtiles", scratch, max_zoom, log)
+                write_json(state_path,state)
+                coverage = audit(db,base,state["buckets"],max_zoom,log)
+        write_json(scratch / "coverage.json", coverage)
+        if not coverage["artifactPass"]:
+            raise ValueError(f"Published-artifact ID audit failed. See {scratch / 'coverage.json'}")
+        source_pass = all(part["sourceVerified"] for part in state["partitions"])
+        counts = {**state["counts"],"fallbackIntroductions":state["fallbackIntroductions"],
+                  "uncertainPlacements":state["buckets"]["browse"].get("uncertain",0)}
+        for published, original in SOURCE_COUNTS.items():
+            if all(original in part for _,part in parts):
+                counts[published] = sum(part[original] for _,part in parts)
+        if "renderedIntroductions" in counts and "missingSourceIntroductions" in counts:
+            counts["xmlIntroductions"] = counts["articles"] - counts["renderedIntroductions"] - counts["missingSourceIntroductions"]
+        manifest = {"format": 1, "snapshot": SNAPSHOT, "version": version, "dataRoot": relative,
+                    "sourceComplete": bool(source.get("complete")), "sourceAuditPass": source_pass,
+                    "publisherNavigationChecked": source.get("publisher_navigation_checked"),
+                    "complete": bool(source.get("complete")) and source_pass and coverage["artifactPass"],
+                    "counts": counts,
+                    "buckets": state["buckets"], "minZoom": min(3,max_zoom), "maxZoom": max_zoom,
+                    "tiles": "articles.pmtiles", "layer": "articles", "coverage": coverage,
+                    "parts": state["partitions"]}
+        write_json(base / "provenance.json", inputs)
+        write_json(base / "manifest.json", {**manifest, "dataRoot": "./"})
+        write_json(output / "manifest.json", manifest)
+        log(f"Published version {version}: {coverage['expected']:,} article IDs, full snapshot={manifest['complete']}")
+        return manifest
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--corpus", type=Path, default=DATA_HOME/"derived"/"corpus")
+    parser.add_argument("--territories", type=Path, default=Path("public/data/territories.json"))
+    parser.add_argument("--catalog", type=Path, default=Path("public/data/catalog.json"))
+    parser.add_argument("--out", type=Path, default=DATA_HOME/"release")
+    parser.add_argument("--work", type=Path, default=DATA_HOME/"pack-work")
+    parser.add_argument("--max-zoom", type=int, default=10)
+    parser.add_argument("--wait-complete",action="store_true",
+                        help="Wait for all authoritative input partitions before beginning the full release")
+    args = parser.parse_args()
+    # SQLite's external sorts and the PMTiles writer can exceed the system drive's spare space.
+    temporary = (args.work/"sqlite-tmp").resolve()
+    temporary.mkdir(parents=True,exist_ok=True)
+    os.environ.update(TMP=str(temporary),TEMP=str(temporary),TMPDIR=str(temporary),SQLITE_TMPDIR=str(temporary))
+    logs = Path("logs")
+    logs.mkdir(exist_ok=True)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
+                        handlers=[logging.StreamHandler(), logging.FileHandler(logs/"packing.log", encoding="utf8")])
+    if args.wait_complete:
+        manifest_path = args.corpus/"corpus-manifest.json"
+        previous = None
+        while True:
+            state = json.loads(manifest_path.read_bytes()) if manifest_path.is_file() else {}
+            if publisher_ready(state):
+                break
+            available = len(state.get("parts", []))
+            if available != previous:
+                LOG.info("Waiting for the source inventory; %s complete output partitions available.", available)
+                previous = available
+            time.sleep(30)
+    build_release(args.corpus, args.territories, args.out, args.work, catalog=args.catalog, max_zoom=args.max_zoom)
+
+
+if __name__ == "__main__":
+    main()
