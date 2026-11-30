@@ -73,7 +73,7 @@ For the smaller editorial build, run `uv run python scripts/catalog.py` followed
 
 On a Windows machine with a second disk, an optional worker can parse an already verified search shard while the main importer reads XML. Run `uv run python -m knowledge_atlas.corpus_local_stage enwiki_content-20261101-00038.json.bz2`, substituting a verified filename from `sources.json`. It rechecks the compressed input on the bulk disk, runs the same parser with the workspace disk holding temporary output, and verifies gzip integrity and row counts before offering the completed directory to the importer. Pass `--copy-input` to reproduce the earlier trial that also copied the compressed input. The log records working bytes and elapsed time for each shard. [Recorded staging runs](../results/staging-assist.jsonl) · [Staging implementation](../src/knowledge_atlas/corpus_local_stage.py)
 
-Use `uv run python -m knowledge_atlas.corpus_local_stage --assist` to process available unclaimed shards one at a time. The worker waits for verified inputs and sufficient local space and exits once the remaining work belongs to the main importer.
+Use `uv run python -m knowledge_atlas.corpus_local_stage --assist` to process available unclaimed shards one at a time. `--scratch` selects another working volume. In the recorded runs, `ssd_free_before` and `ssd_free_after_parse` measure free space on that selected volume, including the bulk disk when it held the working files. The importer can adopt the completed outputs. The timings describe individual shards under varying concurrent load. [Complete staging log](../results/staging-assist.jsonl)
 
 ## Repeat the checks
 
