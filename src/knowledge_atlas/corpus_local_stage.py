@@ -32,7 +32,12 @@ def digest(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def stage_verified(root: Path, scratch: Path, name: str, *, reserve_bytes: int = SSD_RESERVE_BYTES) -> dict:
+def required_space(size: int, reserve_bytes: int, copy_input: bool) -> int:
+    """Budget conservatively for local staged fields and an optional raw copy."""
+    return reserve_bytes + size * (2 if copy_input else 1)
+
+
+def stage_verified(root: Path, scratch: Path, name: str, *, reserve_bytes: int = SSD_RESERVE_BYTES, copy_input: bool = False) -> dict:
     """Re-use the corpus parser and atomically publish only validated, disjoint outputs."""
     if os.name != "nt":
         raise OSError("This live-edition helper uses Windows' no-overwrite directory rename.")
@@ -47,8 +52,8 @@ def stage_verified(root: Path, scratch: Path, name: str, *, reserve_bytes: int =
     scratch = scratch.resolve()
     scratch.mkdir(parents=True, exist_ok=True)
     before = shutil.disk_usage(scratch).free
-    if before < reserve_bytes + 2 * item["size"]:
-        raise OSError(f"Workspace SSD needs {reserve_bytes} bytes of reserve plus space for the input and its staged fields.")
+    if before < required_space(item["size"], reserve_bytes, copy_input):
+        raise OSError(f"Workspace SSD needs {reserve_bytes} bytes of reserve plus space for temporary data.")
 
     started = time.perf_counter()
     transfer_root = (stage_dir(root) / "local-search-transfer").resolve()
@@ -57,12 +62,14 @@ def stage_verified(root: Path, scratch: Path, name: str, *, reserve_bytes: int =
         work, packet = Path(local).resolve(), Path(transfer).resolve()
         if work.parent != scratch or packet.parent != transfer_root:
             raise ValueError("Unexpected temporary staging directory")
-        local_file = work / name
-        shutil.copyfile(raw, local_file)
-        if local_file.stat().st_size != item["size"] or digest(local_file) != proof["sha256"]:
-            raise ValueError(f"Local copy differs from the source receipt: {name}")
+        parse_source = raw
+        if copy_input:
+            parse_source = work / name
+            shutil.copyfile(raw, parse_source)
+        if parse_source.stat().st_size != item["size"] or digest(parse_source) != proof["sha256"]:
+            raise ValueError(f"Input differs from the source receipt: {name}")
         copied = time.perf_counter()
-        metadata = stage_cirrus(str(local_file), str(work), bounds)
+        metadata = stage_cirrus(str(parse_source), str(work), bounds)
         parsed = time.perf_counter()
         local_bytes = sum(f.stat().st_size for f in work.rglob("*") if f.is_file())
         free_after_parse = shutil.disk_usage(scratch).free
@@ -100,6 +107,7 @@ def stage_verified(root: Path, scratch: Path, name: str, *, reserve_bytes: int =
                 if digest(flags) != digest(nav):
                     raise ValueError(f"Independent navigation readers disagree: {name}")
         return {"at": now(), "source": name, "source_sha256": proof["sha256"], "outcome": outcome,
+                "input_location": "workspace_copy" if copy_input else "verified_data_volume",
                 "records": count, "navigation_pairs": flags.stat().st_size // PAIR.size,
                 "local_working_file_bytes": local_bytes, "ssd_free_before": before,
                 "ssd_free_after_parse": free_after_parse, "copy_and_input_hash_seconds": copied - started,
@@ -114,7 +122,7 @@ def record(root: Path, result: dict) -> None:
     print(line, flush=True)
 
 
-def assist(root: Path, scratch: Path) -> None:
+def assist(root: Path, scratch: Path, *, copy_input: bool = False) -> None:
     """Take one already verified tail shard at a time, leaving the primary queue live."""
     inventory = json.loads((root / "sources.json").read_text(encoding="utf-8"))["files"]
     names = sorted((row["name"] for row in inventory if row["kind"] == "cirrus"), reverse=True)
@@ -126,10 +134,10 @@ def assist(root: Path, scratch: Path) -> None:
             record(root, {"at": now(), "outcome": "all_search_shards_staged_or_owned"})
             return
         eligible = [name for name in unclaimed if (root / "raw/cirrus" / (name + ".sha256.json")).is_file()]
-        if not eligible or shutil.disk_usage(scratch).free < SSD_RESERVE_BYTES + 2 * sizes[eligible[0]]:
+        if not eligible or shutil.disk_usage(scratch).free < required_space(sizes[eligible[0]], SSD_RESERVE_BYTES, copy_input):
             time.sleep(30)
             continue
-        record(root, stage_verified(root, scratch, eligible[0]))
+        record(root, stage_verified(root, scratch, eligible[0], copy_input=copy_input))
 
 
 if __name__ == "__main__":
@@ -139,8 +147,9 @@ if __name__ == "__main__":
     mode.add_argument("--assist", action="store_true", help="Process verified, unclaimed tail shards sequentially")
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
     parser.add_argument("--scratch", type=Path, default=Path("tmp/corpus-local-stage"))
+    parser.add_argument("--copy-input", action="store_true", help="Reproduce the exploratory full-input SSD copy")
     args = parser.parse_args()
     if args.assist:
-        assist(args.root, args.scratch)
+        assist(args.root, args.scratch, copy_input=args.copy_input)
     else:
-        record(args.root, stage_verified(args.root, args.scratch, args.source))
+        record(args.root, stage_verified(args.root, args.scratch, args.source, copy_input=args.copy_input))
