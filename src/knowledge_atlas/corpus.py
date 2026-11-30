@@ -218,7 +218,7 @@ def stage_cirrus(source: str, root_name: str, ranges: list[int]) -> dict:
     return result
 
 
-def finish_part(number: int, root_name: str, anchors: dict, cirrus_names: list[str]) -> dict:
+def finish_part(number: int, root_name: str, anchors: dict, cirrus_names: list[str], *, memory_join: bool = False) -> dict:
     """Join exact revisions, apply navigational placement, and independently audit IDs."""
     root = Path(root_name)
     folder = result_dir(root)
@@ -236,9 +236,9 @@ def finish_part(number: int, root_name: str, anchors: dict, cirrus_names: list[s
         conn.execute(REDIRECT_DDL)
         conn.execute("ATTACH DATABASE ? AS raw", (str(base),))
         conn.execute("INSERT INTO redirects SELECT * FROM raw.redirects")
-        # SQLite's disk-backed temporary table avoids retaining a large partition's
-        # lookup dictionary in RAM across several simultaneous workers.
-        conn.execute("PRAGMA temp_store=FILE")
+        # Concurrent importers spill to disk. A single workspace-assisted worker
+        # can hold its bounded partition's revision lookup in SQLite memory.
+        conn.execute("PRAGMA temp_store=MEMORY" if memory_join else "PRAGMA temp_store=FILE")
         conn.execute("CREATE TEMP TABLE extras(id INTEGER,rev INTEGER,lead TEXT,topics TEXT,sensitive INTEGER,PRIMARY KEY(id,rev)) WITHOUT ROWID")
         for name in cirrus_names:
             path = stage_dir(root) / "cirrus" / name / f"p{number}.gz"
