@@ -20,6 +20,8 @@ To refresh the bundled article and section notes, run `uv run python scripts/cat
 
 Use `node scripts/check-tile-click.mjs SITE_URL results/tile-browser.json` to test a real map selection independently of the bundled landmarks. The browser removes Twill from its local field guide, loads the MapLibre worker and a genuine public tile, selects its label, and checks the revision on the resulting card. The test runs at desktop and phone widths. [MapLibre’s Vite and worker setup](https://maplibre.org/maplibre-gl-js/docs/) · [Saved tile selections](../results/tile-browser.json)
 
+To reproduce the captioned tour, install FFmpeg on the command path, run `npx playwright install chromium ffmpeg`, and then run `node scripts/record-tour.mjs`. The recording follows the live site through the textile arts to Twill and opens the measured gravitational-wave lesson. It writes `public/media/atlas-tour.mp4` with an English caption track.
+
 After a static build, `uv run python -m knowledge_atlas.monitor --serve` serves that reader with live measurements from the local source receipts. Use `uv run python -m knowledge_atlas.monitor --save public/data/build-status.json` to freeze a dated checkpoint for publication. The public article count comes from the independent data-host probe.
 
 During a long build the project publisher runs `uv run python -m knowledge_atlas.monitor --publish --every 1800`. Each successful upload refreshes a small, timestamped [public status record](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/status/build.json). The public dashboard checks this record while it is open and falls back to its bundled checkpoint during outages. The loop ends when both full publication and the held-out comparison are recorded.

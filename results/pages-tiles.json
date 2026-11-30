@@ -1,0 +1,28 @@
+{
+  "checkedAt": "2026-11-30T10:19:27.245Z",
+  "target": "https://burnycoder.github.io/visual-map-of-all-human-knowledge/",
+  "cases": [
+    {
+      "width": 1420,
+      "input": "held out of bundled catalog",
+      "id": 703078,
+      "rev": 1346590391,
+      "title": "Twill",
+      "worker": "maplibre-gl-worker-BfbughZS.js",
+      "tileRangeResponses": 10,
+      "citation": "https://en.wikipedia.org/w/index.php?oldid=1346590391",
+      "status": "pass"
+    },
+    {
+      "width": 390,
+      "input": "held out of bundled catalog",
+      "id": 703078,
+      "rev": 1346590391,
+      "title": "Twill",
+      "worker": "maplibre-gl-worker-BfbughZS.js",
+      "tileRangeResponses": 10,
+      "citation": "https://en.wikipedia.org/w/index.php?oldid=1346590391",
+      "status": "pass"
+    }
+  ]
+}
