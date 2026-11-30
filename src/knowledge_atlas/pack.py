@@ -25,11 +25,18 @@ from .pack_tiles import write_tiles
 LOG = logging.getLogger("atlas.pack")
 SNAPSHOT = "2026-11-01"
 DATA_HOME = Path("D:/AI/knowledge-atlas-20261101")
+SOURCE_COUNTS = {"revisionMatches":"revision_matched","renderedIntroductions":"rendered_leads",
+                 "missingSourceIntroductions":"missing_leads","disambiguations":"disambiguations"}
 
 
 def file_hash(path):
     with path.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def publisher_ready(source):
+    """Official inventories complete the revision-matched navigation pass before packaging."""
+    return bool(source.get("complete")) and source.get("publisher_navigation_checked") is True
 
 
 def source_inventory(corpus):
@@ -46,8 +53,10 @@ def source_inventory(corpus):
             raise ValueError(f"Invalid or duplicate source partition {info['file']!r}")
         parts.append((path, info))
         seen.add(path)
-    if source.get("complete") and len(parts) != source.get("expected_parts",len(parts)):
+    if source.get("complete") and len(parts) != source.get("expected_parts"):
         raise ValueError("Completed inventory does not include its declared number of partitions")
+    if source.get("complete") and not publisher_ready(source):
+        raise ValueError("Complete source inventory is awaiting its published navigation check")
     return source, sorted(parts, key=lambda item: item[0].name)
 
 
@@ -63,12 +72,14 @@ def release_identity(source, parts, territories, catalog, outlines, work, maximu
         digest = previous["sha256"] if previous.get("stamp") == stamp else file_hash(path)
         cache[str(path)] = {"stamp": stamp, "sha256": digest}
         inputs.append([path.name, digest, info.get("source_id_sha256"), info.get("sql_id_sha256"),
-                       info.get("articles"), info.get("source_audit_pass")])
+                       info.get("articles"), info.get("source_audit_pass"),
+                       {key:info[key] for key in SOURCE_COUNTS.values() if key in info}])
     write_json(cache_path, cache)
     names = ("pack.py","pack_audit.py","pack_catalog.py","pack_geometry.py","pack_store.py","pack_tiles.py",
              "corpus_classify.py","corpus_text.py")
     files = [Path(__file__).parent / name for name in names]
     fingerprint = {"format": 1, "snapshot": SNAPSHOT, "sourceComplete": bool(source.get("complete")),
+                   "publisherNavigationChecked": source.get("publisher_navigation_checked"),
                    "sources": inputs, "territories": file_hash(territories), "maxZoom": maximum,
                    "editorial": file_hash(catalog) if catalog and catalog.exists() else None,
                    "outlines": file_hash(outlines) if outlines.exists() else None,
@@ -173,10 +184,18 @@ def build_release(corpus, territories, output, work, *, max_zoom=10, catalog=Non
         if not coverage["artifactPass"]:
             raise ValueError(f"Published-artifact ID audit failed. See {scratch / 'coverage.json'}")
         source_pass = all(part["sourceVerified"] for part in state["partitions"])
+        counts = {**state["counts"],"fallbackIntroductions":state["fallbackIntroductions"],
+                  "uncertainPlacements":state["buckets"]["browse"].get("uncertain",0)}
+        for published, original in SOURCE_COUNTS.items():
+            if all(original in part for _,part in parts):
+                counts[published] = sum(part[original] for _,part in parts)
+        if "renderedIntroductions" in counts and "missingSourceIntroductions" in counts:
+            counts["xmlIntroductions"] = counts["articles"] - counts["renderedIntroductions"] - counts["missingSourceIntroductions"]
         manifest = {"format": 1, "snapshot": SNAPSHOT, "version": version, "dataRoot": relative,
                     "sourceComplete": bool(source.get("complete")), "sourceAuditPass": source_pass,
+                    "publisherNavigationChecked": source.get("publisher_navigation_checked"),
                     "complete": bool(source.get("complete")) and source_pass and coverage["artifactPass"],
-                    "counts": {**state["counts"], "fallbackIntroductions": state["fallbackIntroductions"]},
+                    "counts": counts,
                     "buckets": state["buckets"], "minZoom": min(3,max_zoom), "maxZoom": max_zoom,
                     "tiles": "articles.pmtiles", "layer": "articles", "coverage": coverage,
                     "parts": state["partitions"]}
@@ -211,7 +230,7 @@ def main():
         previous = None
         while True:
             state = json.loads(manifest_path.read_bytes()) if manifest_path.is_file() else {}
-            if state.get("complete"):
+            if publisher_ready(state):
                 break
             available = len(state.get("parts", []))
             if available != previous:

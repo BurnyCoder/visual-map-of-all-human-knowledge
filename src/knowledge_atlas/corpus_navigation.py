@@ -62,28 +62,47 @@ def annotate_partial(db_file: Path, records: list[tuple[int,int]]) -> int:
     return changed
 
 
+def certify_part(root: Path, number: int) -> bool:
+    """Publish a checked per-part stamp after the last late category correction."""
+    dest=result_dir(root)/part_name(number)
+    stamp=dest.with_suffix(".json")
+    if not stamp.is_file():
+        return False
+    part=json.loads(stamp.read_text())
+    if part.get("publisher_navigation_checked"):
+        return True
+    state=stage_dir(root)/"navigation"/"applied.json"
+    if not state.is_file():
+        return False
+    seen=set(json.loads(state.read_text()))
+    inputs=json.loads((root/"sources.json").read_text())["files"]
+    if not all(f"{r['name']}/{number}" in seen for r in inputs if r["kind"]=="cirrus"):
+        return False
+    source=stage_dir(root)/"xml"/dest.name
+    with closing(sqlite3.connect(dest,timeout=90)) as conn:
+        conn.execute("ATTACH DATABASE ? AS raw",(str(source),))
+        conn.execute("""UPDATE articles SET why='Disambiguation page. '||why
+                        WHERE why NOT LIKE 'Disambiguation page.%'
+                        AND id IN (SELECT id FROM raw.source WHERE disamb=1)""")
+        count=conn.execute("SELECT count(*) FROM raw.source WHERE disamb=1").fetchone()[0]
+        conn.commit()
+    part.update(disambiguations=count,publisher_navigation_checked=True)
+    atomic_json(stamp,part)
+    return True
+
+
 def certify(root: Path) -> bool:
-    """Synchronize any late labels at release time, before user-facing packaging."""
+    """Refresh the global manifest from the immutable, checked per-part records."""
     manifest=result_dir(root)/"corpus-manifest.json"
     if not manifest.exists():
         return False
     doc=json.loads(manifest.read_text())
     if not doc.get("complete"):
         return False
-    for part in doc["parts"]:
-        dest=result_dir(root)/part["file"]
-        source=stage_dir(root)/"xml"/part["file"]
-        with closing(sqlite3.connect(dest,timeout=90)) as conn:
-            conn.execute("ATTACH DATABASE ? AS raw",(str(source),))
-            conn.execute("""UPDATE articles SET why='Disambiguation page. '||why
-                            WHERE why NOT LIKE 'Disambiguation page.%'
-                            AND id IN (SELECT id FROM raw.source WHERE disamb=1)""")
-            count=conn.execute("SELECT count(*) FROM raw.source WHERE disamb=1").fetchone()[0]
-            conn.commit()
-        part["disambiguations"]=count
-        part["publisher_navigation_checked"]=True
-        atomic_json(dest.with_suffix(".json"),part)
-    doc["publisher_navigation_checked"]=True
+    parts=[json.loads((result_dir(root)/p["file"]).with_suffix(".json").read_text()) for p in doc["parts"]]
+    if not all(p.get("publisher_navigation_checked") for p in parts):
+        return False
+    doc.update(publisher_navigation_checked=True,parts=parts)
     atomic_json(manifest,doc)
     return True
 
@@ -126,6 +145,9 @@ def run(root: Path, workers: int, interval: int, watch: bool) -> None:
                 atomic_json(state_file,sorted(done))
                 if changed:
                     broadcast("navigation_recovered",file=name,newly_recognized=changed)
+            for n in staged:
+                if all(f"{name}/{n}" in done for name in cirrus):
+                    certify_part(root,n)
             if len(done)==len(bounds)*len(cirrus) and certify(root):
                 broadcast("navigation_certified",partitions=len(bounds),source_files=len(cirrus))
                 return

@@ -18,12 +18,18 @@ import numpy as np
 from .corpus_classify import classifier_domain, topic_scores
 from .corpus_text import canonical_title
 from .pack import DATA_HOME, source_inventory
-from .pack_catalog import readonly
+from .pack_catalog import alternate_domains, readonly
 from .pack_reference import CROSSWALK
 from .pack_store import encoded, write_json
 
 SEED, DRAWS = 20261101, 2000
 METHODS = ("combined","topicOnly","shuffled")
+
+
+def method_intervals(draws):
+    """Percentile intervals across the same paired resamples used for the primary difference."""
+    intervals = np.quantile(draws,[0.025,0.975],axis=0).T
+    return {method:list(map(float,bounds)) for method,bounds in zip(METHODS,intervals)}
 
 
 def reference_cases(reference, catalog_db, anchors):
@@ -92,12 +98,15 @@ def calculate(rows, all_fields):
         values = np.asarray(groups[field], dtype=int)
         n = len(values)
         if not n:
-            per_field[field] = {"n":0, **{k:None for k in METHODS}}
+            per_field[field] = {"n":0, **{k:None for k in METHODS},
+                                "agreement95":dict.fromkeys(METHODS),"pairedDifference95":None}
             continue
         probabilities = values.mean(axis=0)
         per_field[field] = {"n":n,**dict(zip(METHODS,map(float,probabilities)))}
         patterns, counts = np.unique(values,axis=0,return_counts=True)
         draws = rng.multinomial(n,counts/n,size=DRAWS) @ patterns / n
+        per_field[field]["agreement95"] = method_intervals(draws)
+        per_field[field]["pairedDifference95"] = list(map(float,np.quantile(draws[:,0]-draws[:,1],[0.025,0.975])))
         bootstrap.append(draws)
         individual.append(values)
     macro_boot = np.mean(bootstrap,axis=0)
@@ -106,13 +115,13 @@ def calculate(rows, all_fields):
     difference = float(macro[0]-macro[1])
     interval = list(map(float,np.quantile(macro_boot[:,0]-macro_boot[:,1],[0.025,0.975])))
     decision = "supported" if interval[0]>0 else ("falsified" if interval[1]<=0 else "inconclusive")
-    return {"n":len(rows),"macro":dict(zip(METHODS,map(float,macro))),
+    return {"n":len(rows),"macro":dict(zip(METHODS,map(float,macro))),"macro95":method_intervals(macro_boot),
             "pageWeighted":dict(zip(METHODS,map(float,np.concatenate(individual).mean(axis=0)))),
             "perField":per_field,"combinedMinusTopicOnly":difference,
             "pairedDifference95":interval,"decision":decision,"seed":SEED,"bootstrapDraws":DRAWS}
 
 
-def audit_sample(parts):
+def audit_sample(parts, released, outlines):
     """Sample low-link and multi-domain pages with bounded reservoirs of fixed random priorities."""
     heaps, totals = defaultdict(list), Counter()
     for path, _ in parts:
@@ -147,13 +156,20 @@ def audit_sample(parts):
             held[record["id"]].append(record)
     if held:
         ids = sorted(held)
-        query = "SELECT id,lead,sections FROM articles WHERE id IN (" + ",".join("?" for _ in ids) + ")"
+        placeholders = ",".join("?" for _ in ids)
+        homes = {r["id"]:(r["domain"],r["why"]) for r in released.execute(
+            "SELECT id,domain,why FROM pages WHERE id IN (" + placeholders + ")",ids)}
+        query = "SELECT id,lead,sections,topics FROM articles WHERE id IN (" + placeholders + ")"
         for path, _ in parts:
             with closing(readonly(path)) as db:
-                for page_id, lead, headings in db.execute(query,ids):
+                for page_id, lead, headings, raw_topics in db.execute(query,ids):
+                    topics = json.loads(raw_topics or "[]")
                     for record in held[page_id]:
                         record["lead"] = lead
                         record["firstHeadings"] = json.loads(headings or "[]")[:5]
+                        record["domain"],record["why"] = homes[page_id]
+                        record["alternateDomains"] = alternate_domains(record["title"],record["domain"],topics,outlines)
+                        record["topicOnly"] = classifier_domain(topics)
                         record["placementSources"] = [f"https://en.wikipedia.org/w/index.php?oldid={rev}"
                             for rev in re.findall(r"Wikipedia revision (\d+)",record["why"])]
     return selected
@@ -185,7 +201,8 @@ def evaluate(corpus, release, work, reference_path, out, crosswalk=CROSSWALK):
     (out/"placement-cases.json.gz").write_bytes(gzip.compress(encoded(rows),mtime=0))
     write_json(out/"placement-exclusions.json",exclusions)
     write_json(out/"placement.json",summary)
-    write_json(out/"qualitative-sample.json",audit_sample(parts))
+    with closing(readonly(work/manifest["version"]/"catalog.sqlite")) as db:
+        write_json(out/"qualitative-sample.json",audit_sample(parts,db,anchors))
     print(json.dumps({k:summary[k] for k in ("n","macro","pairedDifference95","decision")}))
     return summary
 

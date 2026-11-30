@@ -52,7 +52,8 @@ class PackTests(unittest.TestCase):
                         ("Cycle one", "Cycle two"), ("Cycle two", "Cycle one")])
             digest = hashlib.sha256("".join(f"{i}\n" for i, _, _ in articles).encode()).hexdigest()
             parts.append({"file": name, "articles": len(articles), "source_audit_pass": True,
-                          "source_id_sha256": digest, "sql_id_sha256": digest})
+                          "source_id_sha256": digest, "sql_id_sha256": digest,
+                          "revision_matched":1,"rendered_leads":1,"missing_leads":0,"disambiguations":0})
         (self.corpus / "corpus-manifest.json").write_text(json.dumps(
             {"complete": False, "snapshot": "2026-11-01", "parts": parts}))
         self.out = root / "release"
@@ -64,6 +65,9 @@ class PackTests(unittest.TestCase):
         self.assertEqual(manifest["counts"]["articles"], 3)
         self.assertEqual(manifest["counts"]["aliasesResolved"], 2)
         self.assertEqual(manifest["counts"]["aliasesUnresolved"], 3)
+        self.assertEqual(manifest["counts"]["revisionMatches"],2)
+        self.assertEqual(manifest["counts"]["xmlIntroductions"],1)
+        self.assertEqual(manifest["counts"]["uncertainPlacements"],1)
         self.assertTrue(manifest["coverage"]["artifactPass"])
         self.assertEqual(manifest["coverage"]["allFourDestinations"], 3)
         self.assertEqual(manifest["counts"]["articles"], manifest["coverage"]["tile"])
@@ -90,12 +94,27 @@ class PackTests(unittest.TestCase):
     def test_source_mismatch_blocks_complete_flag(self):
         source = self.corpus / "corpus-manifest.json"
         manifest = json.loads(source.read_text())
-        manifest["complete"] = True
+        manifest.update(complete=True,expected_parts=2,publisher_navigation_checked=True)
+        (self.corpus/"outline-anchors.json").write_text('{"anchors":{}}')
         manifest["parts"][0]["source_id_sha256"] = "wrong"
         source.write_text(json.dumps(manifest))
         with self.assertRaisesRegex(ValueError, "digest"):
             build_release(self.corpus, self.territories, self.out, self.work, max_zoom=5)
         self.assertFalse((self.out / "manifest.json").exists())
+
+    def test_full_release_waits_for_published_navigation_check(self):
+        source = self.corpus/"corpus-manifest.json"
+        state = json.loads(source.read_bytes())
+        state.update(complete=True,expected_parts=2)
+        source.write_text(json.dumps(state))
+        (self.corpus/"outline-anchors.json").write_text('{"anchors":{}}')
+        with self.assertRaisesRegex(ValueError,"navigation"):
+            build_release(self.corpus,self.territories,self.out,self.work,max_zoom=5)
+        state["publisher_navigation_checked"] = True
+        source.write_text(json.dumps(state))
+        full = build_release(self.corpus,self.territories,self.out,self.work,max_zoom=5)
+        self.assertTrue(full["complete"])
+        self.assertTrue(full["publisherNavigationChecked"])
 
     def test_placement_is_repeatable_and_inside_holes(self):
         mask = square("culture", 10)
@@ -208,4 +227,23 @@ class PackTests(unittest.TestCase):
                for i in range(1,5)]
         scored=calculate(cases,["F","Empty"])
         self.assertEqual(scored["pairedDifference95"],[1.0,1.0])
+        self.assertEqual(scored["macro95"]["combined"],[1.0,1.0])
+        self.assertEqual(scored["perField"]["F"]["agreement95"]["topicOnly"],[0.0,0.0])
         self.assertEqual(scored["perField"]["Empty"]["n"],0)
+
+    def test_qualitative_review_requires_all_sampled_memberships(self):
+        from knowledge_atlas.pack_review import compile_review
+        page = {"id":42,"title":"Synthetic member","revision":92,"domain":"culture",
+                "source":"https://en.wikipedia.org/w/index.php?oldid=92","placementSources":[]}
+        sample = {field:{"eligible":3,"cases":[page]} for field in ("lowLink","multiDomain")}
+        first = {"id":42,"stratum":"lowLink","judgment":"plausible","alternateHome":"history",
+                 "evidence":"Fixture verifies schema only.","unsupportedRelation":None,"missingSource":False}
+        authored = {"version":"v","sampleSHA256":"digest","reviewer":"Fixture",
+                    "checkedAt":"2026-11-30T12:00:00+00:00","cases":[first]}
+        with self.assertRaisesRegex(ValueError,"sample"):
+            compile_review(sample,authored,"v","digest")
+        authored["cases"].append({**first,"stratum":"multiDomain","judgment":"supported","alternateHome":None})
+        complete = compile_review(sample,authored,"v","digest")
+        self.assertEqual(complete["strata"]["lowLink"]["judgments"]["plausible"],1)
+        self.assertEqual(complete["strata"]["multiDomain"]["judgments"]["supported"],1)
+        self.assertEqual(complete["cases"][0]["source"],page["source"])
