@@ -108,3 +108,9 @@ uv run python scripts/report_atlas.py --sync-readme
 ```
 
 The calibrated induction replay uses a pinned trained checkpoint and deterministic prompts. The written probability, winning token and control records can be checked without rerunning inference. The detector extractor uses the source GPS clock. The forecast extractor enforces the issue-date cutoff before exposing results. [Experiment interpretation](../reports/experiments/experiments.md) · [Data extraction and inference commands](lessons.md)
+
+Once the public snapshot and its case-level evaluation are available, the following command publishes the regenerated research package to the same Hugging Face dataset. It checks that the public inventory equals the independent XML census, that the article assessments identify the exact saved sample and that anonymous downloads match the staged report and data bytes. The resulting receipt identifies the immutable Hub commit for replication. [Publisher](../src/knowledge_atlas/publish_evidence.py) · [Hugging Face upload guide](https://huggingface.co/docs/huggingface_hub/guides/upload)
+
+~~~powershell
+uv run python -m knowledge_atlas.publish_evidence --data-root D:/AI/knowledge-atlas-20261101
+~~~

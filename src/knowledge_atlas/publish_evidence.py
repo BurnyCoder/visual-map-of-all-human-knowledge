@@ -1,0 +1,106 @@
+"""Publish the census, scientific results and report for the verified public atlas.
+
+The card, receipts and paper share an immutable Hub commit. Reader packs use the
+independent release procedure in publish.py so readers can access the map while
+the source-by-source scientific review is in progress.
+"""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import json
+from pathlib import Path
+import shutil
+from tempfile import TemporaryDirectory
+from urllib.parse import quote
+
+from .corpus_fetch import DEFAULT_ROOT, now
+from .pack_store import write_json
+from .publish import DATASET, REPOSITORY, api_json, upload
+
+
+REPORTS = {"README.md": "docs/dataset-card.md", "research/paper.pdf": "reports/paper.pdf",
+           "research/summary.md": "reports/summary.md"}
+SOURCE_FILES = ("source-manifest.json", "corpus-manifest.json", "navigation-exact-manifest.json")
+RESULTS = ("xml-census.json", "hub-files.json", "release-http.json", "placement.json",
+           "placement-cases.json.gz", "placement-exclusions.json", "qualitative-sample.json",
+           "qualitative-assessments.json", "qualitative-review.json",
+           "pages-browser.json", "pages-tiles.json", "pages-lessons.json")
+MEASUREMENTS = ("join-assist.jsonl", "navigation-index-bulk.json", "navigation-index-handoff.json",
+                "pack-mechanical-slice.json", "pack-mechanical-slice-prepublication.json")
+
+
+def evidence_files(project, bulk):
+    """Map public names to saved inputs without traversing output or private directories."""
+    files = {name: project / local for name, local in REPORTS.items()}
+    for name in (*SOURCE_FILES, *RESULTS, *MEASUREMENTS):
+        local = project / "results" / name
+        if name in SOURCE_FILES and not local.is_file():
+            local = bulk / "derived" / "corpus" / name
+        files[f"research/{name}"] = local
+    return {remote: local for remote, local in files.items() if local.is_file()}
+
+
+def check_edition(files):
+    """Compare public inventory, independently enumerated IDs and the exact audit sample."""
+    def read(name):
+        return json.loads(files[f"{name}.json"].read_bytes())
+
+    http, hub, census = read("release-http"), read("hub-files"), read("xml-census")
+    placement, review = read("placement"), read("qualitative-review")
+    edition = http["version"]
+    if not (http["complete"] and hub["complete"] and
+            edition == hub["version"] == placement["version"] == review["version"]):
+        raise ValueError("The public reader and scientific results must describe the same complete edition")
+    if not (http["snapshot"] == census["snapshot"] and
+            http["inventory"] == hub["articles"] == census["canonical_ids"] and
+            census["disjoint_ranges_verified"] and census["all_source_and_sql_digests_match"]):
+        raise ValueError("The public inventory differs from the independently verified XML census")
+    if hashlib.sha256(files["qualitative-sample.json"].read_bytes()).hexdigest() != review["sampleSHA256"]:
+        raise ValueError("The published assessments refer to a different case sample")
+    return edition
+
+
+def publish(project, bulk, dataset, receipt):
+    files = evidence_files(project, bulk)
+    required = set(REPORTS) | {f"research/{name}" for name in (*SOURCE_FILES, *RESULTS)}
+    if missing := required.difference(files):
+        raise FileNotFoundError("Still awaiting " + ", ".join(sorted(missing)))
+
+    # Stage immutable copies because a checkpoint may update during a transfer.
+    with TemporaryDirectory(prefix="atlas-evidence-") as directory:
+        stage = Path(directory)
+        for remote, local in files.items():
+            destination = stage / remote
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(local, destination)
+        edition = check_edition({Path(name).name: stage / name for name in files})
+        upload(dataset, stage, ".", f"Publish atlas evidence and paper for {edition}", tuple(files))
+        commit = api_json(f"https://huggingface.co/api/datasets/{dataset}").json()["sha"]
+
+        def verify(name):
+            # Read anonymous, commit-pinned URLs exactly as downstream researchers do.
+            data = (stage / name).read_bytes()
+            url = f"https://huggingface.co/datasets/{dataset}/resolve/{commit}/{quote(name)}"
+            with api_json(url) as response:
+                if data != response.content:
+                    raise ValueError(f"Published bytes differ for {name}")
+            return {"path": name, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+
+        with ThreadPoolExecutor(max_workers=4) as workers:
+            checked = list(workers.map(verify, sorted(files)))
+    write_json(receipt, {"checkedAt": now(), "version": edition, "dataset": dataset,
+                         "commit": commit, "files": checked})
+    print(f"{now()} Verified {len(checked)} public research files at {commit}", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data-root", type=Path, default=DEFAULT_ROOT)
+    parser.add_argument("--dataset", default=DATASET)
+    parser.add_argument("--receipt", type=Path, default=REPOSITORY / "results/research-publication.json")
+    args = parser.parse_args()
+    publish(REPOSITORY, args.data_root, args.dataset, args.receipt)
+
+
+if __name__ == "__main__":
+    main()
