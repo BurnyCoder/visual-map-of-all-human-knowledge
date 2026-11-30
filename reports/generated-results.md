@@ -5,6 +5,8 @@ The editorial preview resolves 334 of 334 IDs to a card, search entry, browse en
 | Editorial preview | 334 | 334 | 334 | 334 | 334 |
 | Snapshot map | pending | pending | pending | pending | pending |
 
+The verified download contains 19 Wikipedia XML files and 66 search shards (88.70 GB compressed). The ledger gives each file's source URL and SHA-256. [Verified source files and hashes](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/results/source-manifest.json)
+
 Held-out placement agreement and its paired confidence interval await the complete audited inventory. [Atlas preregistration](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/f2a47de/reports/preregistration.md) · [Placement evaluator and bootstrap](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/src/knowledge_atlas/pack_evaluate.py)
 
 Suppressing the selected head reduced the repeated continuation's probability on 3 of 3 fixed prompts. [Archived intervention outputs](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/public/data/lessons/induction.json) · [Olsson et al. · induction heads](https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html)

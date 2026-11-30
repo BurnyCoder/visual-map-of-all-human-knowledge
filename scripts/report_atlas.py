@@ -53,6 +53,7 @@ def repo(path):
 
 SOURCES = {
     "export": ("Wikimedia · dated export and checksums", "https://dumps.wikimedia.org/other/mediawiki_content_current/enwiki/2026-11-01/xml/bzip2/SHA256SUMS"),
+    "input_ledger": ("Verified source files and hashes", repo("results/source-manifest.json")),
     "outline": ("Wikipedia contributors · subject outlines", "https://en.wikipedia.org/wiki/Wikipedia:Contents/Outlines"),
     "permanent": ("MediaWiki · permanent revision links", "https://www.mediawiki.org/wiki/Help:PermanentLink"),
     "cartograph": ("Sen et al. · Cartograph", "https://brenthecht.com/publications/iui_cartograph.pdf"),
@@ -162,6 +163,10 @@ class Evidence:
     def __init__(self, bulk):
         self.catalog = read(DATA / "catalog.json")
         self.snapshot = self.catalog["snapshot"]
+        source_ledger = RESULTS / "source-manifest.json"
+        self.inputs = read(source_ledger) if source_ledger.is_file() else None
+        if self.inputs and self.inputs["snapshot"] != self.snapshot:
+            raise ValueError("Source ledger and editorial snapshot dates differ")
         self.wiki = read(DATA / "lessons/wikipedia.json")
         # Import the same static ES module as the browser rather than duplicating
         # route-to-lesson assignments in report prose. It needs no npm packages.
@@ -211,6 +216,16 @@ class Evidence:
     def complete(self):
         return bool(self.full and self.full.get("complete") and self.full.get("sourceComplete")
                     and self.full.get("sourceAuditPass") and self.full["coverage"].get("artifactPass"))
+
+    @property
+    def acquisition_status(self):
+        if not self.inputs:
+            return ""
+        rows = self.inputs["inputs"]
+        kinds = Counter(row["kind"] for row in rows)
+        total = sum(row["bytes"] for row in rows)
+        return (f"The verified download contains {kinds['xml']} Wikipedia XML files and {kinds['cirrus']} search shards "
+                f"({total/1e9:.2f} GB compressed). The ledger gives each file's source URL and SHA-256.")
 
     @property
     def release_status(self):
@@ -559,6 +574,7 @@ def make_results(e):
     text = (f"{e.preview_status} {e.release_status} {e.browser_status} {e.navigation_status} "
             + links("pack", "browser","navigation") + "\n\n"
             + md_table(["Release","Input IDs","Cards","Search","Browse","Map points"],rows)
+            + ("\n\n"+e.acquisition_status+" "+links("input_ledger") if e.inputs else "")
             + "\n\n"+e.placement_status+" "+links("protocol","placement")+"\n\n"
             +e.induction_status+" "+links("replay","circuit")+"\n\n"
             +md_table(["Expected token",*CONDITIONS.values(),"Selected minus intact (pp)"],e.intervention_rows())
@@ -772,6 +788,8 @@ def draw_paper(path, e, edition, figures, rendered):
            "The snapshot represents English Wikipedia's editorial coverage at that date.",("export","permanent","protocol"))
     p.table(["Release","Input IDs","Cards","Search","Browse","Map points"],e.coverage_rows(),[111,75,73,73,73,91])
     p.cap("Table 1. Counts are distinct canonical IDs from the emitted artifacts. The audit independently reads the maximum-zoom tiles, range-packed cards, search index and text outline. It checks duplicate and unexpected IDs, title/domain fingerprints and encoded coordinates.",("pack","store"))
+    if e.inputs:
+        p.cap(e.acquisition_status,("input_ledger",))
     p.para(e.release_status)
     if e.corpus or (e.full and "revisionMatches" in e.full["counts"]):
         p.cap(e.source_quality(),("pack",))
