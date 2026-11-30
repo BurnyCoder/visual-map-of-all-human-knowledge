@@ -333,6 +333,10 @@ class Evidence:
                      f"{pretty(counts['aliasesUnresolved'])} have no eligible destination in the snapshot.")
             if self.full["coverage"].get("content"):
                 text += "\n\n" + self.source_quality()
+            if self.placement and self.placement.get("version")==self.http["version"]:
+                text += "\n\n"+self.placement_status+f" [Placement results]({HUB}/blob/main/research/placement.json)"
+            if self.review and self.review.get("version")==self.http["version"]:
+                text += "\n\n"+self.audit_status()+f" [Case-level source readings]({HUB}/blob/main/research/qualitative-review.json)"
         return text
 
     @property
@@ -351,6 +355,18 @@ class Evidence:
         return (f"Across {pretty(p['n'])} eligible pages, the combined method differs from topic-only placement by "
                 f"{100*p['combinedMinusTopicOnly']:+.2f} percentage points (paired 95% interval {100*lo:+.2f} to {100*hi:+.2f}). "
                 f"The preregistered decision is {p['decision']}.")
+
+    def field_changes(self):
+        if not self.placement:
+            return ""
+        fields = self.placement["perField"]
+        differences = {name:row["combined"]-row["topicOnly"] for name,row in fields.items() if row["n"]}
+        lower = [f"{name} ({100*gain:+.2f} pp)" for name,gain in differences.items() if gain<0]
+        if not lower:
+            return ""
+        higher = sum(gain>0 for gain in differences.values())
+        return (f"The combined method had higher observed agreement in {higher} of {len(differences)} fields. "
+                f"Agreement fell in {', '.join(lower)}. These are descriptive field comparisons.")
 
     @property
     def browser_status(self):
@@ -725,8 +741,11 @@ def make_results(e):
     placement_view = ""
     if e.placement:
         placement_view = ("\n\n" + md_table(["Placement method", "Mean across fields (95% interval)", "Mean across pages"], e.placement_rows())
+                          + "\n\n"+e.field_changes()+" "+links("placement")
                           + "\n\n![Held-out agreement across fields with bootstrap confidence intervals]"
                             "(https://raw.githubusercontent.com/BurnyCoder/visual-map-of-all-human-knowledge/main/docs/figures/placement.svg)")
+        if e.review:
+            placement_view += "\n\n"+e.audit_status()+f" [Individual readings and citations]({repo('reports/experiments/placement/qualitative.md')})"
     text = (f"{e.preview_status} {e.release_status} {e.browser_status} {e.navigation_status} "
             + links("pack", "browser","navigation") + "\n\n"
             + md_table(["Release","Input IDs","Cards","Search","Browse","Map points"],rows)

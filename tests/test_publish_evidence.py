@@ -14,7 +14,7 @@ def save(path,value):
 
 def test_bind_snapshot_census_and_review_to_verified_public_release(tmp_path):
     names={name:tmp_path/name for name in ('release-http.json','hub-files.json','placement.json','qualitative-review.json','qualitative-sample.json','xml-census.json')}
-    save(names['release-http.json'],{'complete':True,'version':'release','inventory':2,'snapshot':'dated'})
+    save(names['release-http.json'],{'complete':True,'version':'release','inventory':2,'snapshot':'dated','base':'public-pinned'})
     save(names['hub-files.json'],{'complete':True,'version':'release','articles':2})
     save(names['placement.json'],{'version':'release'})
     save(names['qualitative-sample.json'],{'lowLink':{},'multiDomain':{}})
@@ -22,6 +22,21 @@ def test_bind_snapshot_census_and_review_to_verified_public_release(tmp_path):
     save(names['qualitative-review.json'],{'version':'release','sampleSHA256':digest})
     save(names['xml-census.json'],{'snapshot':'dated','canonical_ids':2,'disjoint_ranges_verified':True,'all_source_and_sql_digests_match':True})
     assert check_edition(names)=='release'
+    names['pages-browser.json']=tmp_path/'pages-browser.json'
+    browser={'edition':{'state':'snapshot','url':'public-pinned'},'cases':[{'status':'pass'}],'errors':[]}
+    save(names['pages-browser.json'],browser)
+    assert check_edition(names)=='release'
+    save(names['pages-browser.json'],{**browser,'edition':{'state':'editorial','url':'different'}})
+    with pytest.raises(ValueError,match='deployed browser'):
+        check_edition(names)
+    save(names['pages-browser.json'],browser)
+    names['report-reproducibility.json'] = tmp_path / 'report-reproducibility.json'
+    reproduction = {'version': 'release', 'verified': True, 'changed': []}
+    save(names['report-reproducibility.json'], {**reproduction, 'changed': ['reports/paper.pdf']})
+    with pytest.raises(ValueError, match='report reproduction'):
+        check_edition(names)
+    save(names['report-reproducibility.json'], reproduction)
+    assert check_edition(names) == 'release'
     save(names['placement.json'],{'version':'different'})
     with pytest.raises(ValueError,match='edition'):
         check_edition(names)

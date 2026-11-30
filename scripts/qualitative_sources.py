@@ -16,6 +16,7 @@ from bs4 import BeautifulSoup
 import requests
 
 from knowledge_atlas.corpus_fetch import now
+from knowledge_atlas.corpus_text import REFERENCE_LEAD
 from knowledge_atlas.pack_store import write_json
 
 
@@ -69,11 +70,14 @@ def main():
     if args.read:
         for entry in sample[args.read]["cases"][args.start:args.start+args.limit]:
             parsed = json.loads((args.cache/f"en-{entry['revision']}.json").read_bytes())
-            paras, items = passages(parsed)
             print(entry["id"],entry["title"],"|",entry["domain"],"|",entry["source"])
-            print(" ".join(paras)[:530])
-            if entry["disambiguation"] or not paras:
-                print("Index entries", " / ".join(items))
+            if entry["lead"] == REFERENCE_LEAD:
+                print(entry["lead"])
+            else:
+                paras, items = passages(parsed)
+                print(" ".join(paras)[:530])
+                if entry["disambiguation"] or not paras:
+                    print("Index entries", " / ".join(items))
             print("Evidence",[(item["domain"],item["label"]) for item in entry["alternateDomains"]], entry["why"])
         return
     requests_to_make = {}

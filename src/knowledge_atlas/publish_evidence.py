@@ -10,6 +10,7 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+import subprocess
 from tempfile import TemporaryDirectory
 from urllib.parse import quote
 
@@ -26,7 +27,11 @@ RESULTS = ("xml-census.json", "hub-files.json", "release-http.json", "placement.
            "qualitative-assessments.json", "qualitative-review.json", "qualitative-source-checks.json",
            "pages-browser.json", "pages-tiles.json", "pages-lessons.json")
 MEASUREMENTS = ("join-assist.jsonl", "navigation-index-bulk.json", "navigation-index-handoff.json",
-                "pack-mechanical-slice.json", "pack-mechanical-slice-prepublication.json")
+                "pack-mechanical-slice.json", "pack-mechanical-slice-prepublication.json",
+                "report-reproducibility.json")
+PROJECT_INPUTS = (".env.example", ".gitattributes", ".github", ".gitignore", "AGENTS.md", "README.md",
+                  "data", "docs", "index.html", "package.json", "package-lock.json", "public", "pyproject.toml",
+                  "reports", "results", "scripts", "src", "tests", "uv.lock", "vite.config.js")
 
 
 def evidence_files(project, bulk):
@@ -57,6 +62,16 @@ def check_edition(files):
         raise ValueError("The public inventory differs from the independently verified XML census")
     if hashlib.sha256(files["qualitative-sample.json"].read_bytes()).hexdigest() != review["sampleSHA256"]:
         raise ValueError("The published assessments refer to a different case sample")
+    if "pages-browser.json" in files:
+        browser = read("pages-browser")
+        observed = browser.get("edition", {})
+        if (observed.get("state") != "snapshot" or observed.get("url") != http["base"] or
+                not browser["cases"] or browser["errors"] or any(case["status"] != "pass" for case in browser["cases"])):
+            raise ValueError("The deployed browser checks must pass against the same immutable dataset")
+    if "report-reproducibility.json" in files:
+        reproduction = read("report-reproducibility")
+        if not (reproduction["verified"] and reproduction["version"] == edition and not reproduction["changed"]):
+            raise ValueError("The report reproduction must match the published edition")
     return edition
 
 
@@ -80,7 +95,7 @@ def upload_and_verify(stage, paths, dataset, message):
 
 def publish(project, bulk, dataset, receipt):
     files = evidence_files(project, bulk)
-    required = set(REPORTS) | {f"research/{name}" for name in (*SOURCE_FILES, *RESULTS)}
+    required = set(REPORTS) | {f"research/{name}" for name in (*SOURCE_FILES, *RESULTS, "report-reproducibility.json")}
     if missing := required.difference(files):
         raise FileNotFoundError("Still awaiting " + ", ".join(sorted(missing)))
 
@@ -92,9 +107,21 @@ def publish(project, bulk, dataset, receipt):
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(local, destination)
         edition = check_edition({Path(name).name: stage / name for name in files})
-        commit, checked = upload_and_verify(stage, tuple(files), dataset, f"Publish atlas evidence and paper for {edition}")
+        # Archive the committed public reader and reproduction inputs, independently of local caches.
+        source_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
+        bundle = "research/project-source.zip"
+        subprocess.run(
+            ["git", "archive", "--format=zip", "-o", str(stage / bundle), source_commit, "--", *PROJECT_INPUTS],
+            cwd=project, check=True,
+        )
+        provenance = "research/project-source.json"
+        write_json(stage / provenance, {"repository": "https://github.com/BurnyCoder/visual-map-of-all-human-knowledge",
+                                        "commit": source_commit, "archive": bundle, "version": edition})
+        commit, checked = upload_and_verify(
+            stage, (*files, bundle, provenance), dataset, f"Publish atlas evidence and paper for {edition}"
+        )
     write_json(receipt, {"checkedAt": now(), "version": edition, "dataset": dataset,
-                         "commit": commit, "files": checked})
+                         "commit": commit, "sourceCommit": source_commit, "files": checked})
     print(f"{now()} Verified {len(checked)} public research files at {commit}", flush=True)
 
 
