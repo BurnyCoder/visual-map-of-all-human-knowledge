@@ -3,8 +3,11 @@
 from contextlib import closing
 import hashlib
 import json
+import os
 from pathlib import Path
+import shutil
 import sqlite3
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -12,7 +15,8 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from knowledge_atlas import corpus_navigation_exact as exact
-from knowledge_atlas.corpus import part_name
+from knowledge_atlas.corpus import id_digest, part_name
+from knowledge_atlas.corpus_census import REVISION_FLAG, census, checkpoint_verified_copy
 from knowledge_atlas.corpus_fetch import atomic_json
 from knowledge_atlas.corpus_navigation import PAIR
 
@@ -39,7 +43,36 @@ class NavigationExactTests(unittest.TestCase):
             db.commit()
         self.part = dict(number=10, file=self.target.name, source_audit_pass=True, source_id_sha256="a"*64)
         atomic_json(self.stamp, self.part)
+        atomic_json(self.folder/"corpus-manifest.json",dict(snapshot="2026-11-01",complete=False,expected_parts=1,parts=[self.part]))
         self.candidates = {(11,102),(12,999),(13,105),(99,188)}
+
+    def test_verification_writer_is_exclusive_and_recovers_when_owner_terminates(self):
+        script = ("import sys\nfrom pathlib import Path\nsys.path.insert(0,sys.argv[1])\n"
+                  "from knowledge_atlas.corpus_navigation_exact import verification_owner\n"
+                  "with verification_owner(Path(sys.argv[2])):\n print('locked',flush=True)\n input()\n")
+        package_root = Path(exact.__file__).resolve().parents[1]
+        with subprocess.Popen([sys.executable,"-u","-c",script,str(package_root),str(self.root)],
+                              stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as owner:
+            try:
+                self.assertEqual(owner.stdout.readline().strip(),"locked")
+                with closing(sqlite3.connect(self.root/"stage/navigation-verifier.sqlite",timeout=0)) as second:
+                    with self.assertRaisesRegex(sqlite3.OperationalError,"locked"):
+                        second.execute("BEGIN IMMEDIATE")
+            finally:
+                owner.kill()
+                owner.wait(timeout=10)
+        with exact.verification_owner(self.root):
+            self.assertTrue((self.root/"stage/navigation-verifier.sqlite").is_file())
+
+    def test_assisted_output_waits_for_primary_acknowledgment_and_active_writer(self):
+        manifest = self.folder/"corpus-manifest.json"
+        atomic_json(manifest,dict(parts=[]))
+        self.assertIsNone(exact.certify_part(self.root,10,self.candidates,"cache"))
+        atomic_json(manifest,dict(parts=[self.part]))
+        self.target.with_suffix(".building").touch()
+        self.assertIsNone(exact.certify_part(self.root,10,self.candidates,"cache"))
+        self.target.with_suffix(".building").unlink()
+        self.assertTrue(exact.certify_part(self.root,10,self.candidates,"cache")["navigation_exact_set_verified"])
 
     def test_mixed_sources_mismatched_revisions_and_exact_readback(self):
         proof = exact.certify_part(self.root, 10, self.candidates, "cache")
@@ -55,6 +88,8 @@ class NavigationExactTests(unittest.TestCase):
         self.assertFalse(exact.publish_global(self.root, catalog, {10:set(),20:set()}, {10:proof}))
         self.assertTrue(exact.publish_global(self.root, catalog, {10:set()}, {10:proof}))
         self.assertTrue(json.loads(manifest.read_text())["navigation_exact_set_verified"])
+        with patch.object(exact,"atomic_json",side_effect=AssertionError("Unchanged publication was rewritten")):
+            self.assertTrue(exact.publish_global(self.root, catalog, {10:set()}, {10:proof}))
 
     def test_interruption_after_database_commit_before_stamp_is_recoverable(self):
         def interrupt_stamp(path, data):
@@ -103,6 +138,60 @@ class NavigationExactTests(unittest.TestCase):
             file.write(b"x")
         with self.assertRaisesRegex(ValueError,"Partial page/revision"):
             exact.category_catalog(self.root,2)
+
+    def test_compact_source_evidence_matches_sql_and_falls_back_on_missing_corrupt_or_changed_input(self):
+        source = self.root / "stage/xml" / self.target.name
+        with closing(sqlite3.connect(source)) as db:
+            db.execute("CREATE TABLE redirects(title TEXT PRIMARY KEY)")
+            db.commit()
+        name, sha = "enwiki-2026-11-01-p10p20.xml.bz2", "f"*64
+        atomic_json(source.with_suffix(".json"), dict(input=name, articles=5, redirects=0, namespace_zero=5,
+                                                      future_revisions=0, source_id_sha256=id_digest(range(10,15))))
+        atomic_json(self.folder/"source-manifest.json", dict(snapshot="2026-11-01",cutoff_utc="2026-11-01T00:00:00Z",xml_manifest="publisher",
+                    inputs=[dict(kind="xml",file=name,sha256=sha,publisher_sha256=sha,url="https://example.invalid/"+name)]))
+        workspace = self.root/"verified-copy.sqlite"
+        shutil.copyfile(source,workspace)
+        signature = source.stat()
+        copy_hash = hashlib.sha256(workspace.read_bytes()).hexdigest()
+        measured = checkpoint_verified_copy(self.root,10,workspace,signature,copy_hash)
+        self.assertEqual((measured["io_mode"],measured["canonical_ids"]),("verified_workspace_snapshot",5))
+        with self.assertRaisesRegex(ValueError,"differs from verified source"):
+            checkpoint_verified_copy(self.root,10,workspace,signature,"0"*64)
+        census(self.root)
+        compact = self.root/"stage/census"/source.with_suffix(".revision-flags").name
+        payload = compact.read_bytes()
+        self.assertEqual(len(payload),5*REVISION_FLAG.size)
+        # Older editions of the census recorded the complete ID proof before
+        # compact revision streams were introduced. A later local copy can add one.
+        checkpoint = compact.with_suffix(".json")
+        legacy = json.loads(checkpoint.read_bytes())
+        legacy["measurement"] = {k:v for k,v in legacy["measurement"].items() if not k.startswith("navigation_stream_")}
+        legacy["measurement"].update(io_mode="sequential_ram", prepare_seconds=73.0)
+        atomic_json(checkpoint,legacy)
+        compact.unlink()
+        augmented = checkpoint_verified_copy(self.root,10,workspace,signature,copy_hash)
+        self.assertEqual(augmented["navigation_stream_io_mode"],"verified_workspace_snapshot")
+        self.assertEqual(augmented["prepare_seconds"],73.0)
+        self.assertEqual(augmented["io_mode"],"sequential_ram")
+        self.assertEqual(compact.read_bytes(),payload)
+        cached = exact.expected_set(self.root,source,self.candidates)
+        self.assertEqual(cached[-1],"verified_census_rows")
+        compact.unlink()
+        direct = exact.expected_set(self.root,source,self.candidates)
+        self.assertEqual((direct[:3],direct[-1]),(cached[:3],"authoritative_sqlite"))
+        compact.write_bytes(payload[:-1]+bytes((payload[-1]^1,)))
+        self.assertEqual(exact.expected_set(self.root,source,self.candidates),direct)
+        compact.write_bytes(payload)
+        stamp = source.stat()
+        with closing(sqlite3.connect(source)) as db:
+            db.execute("UPDATE source SET disamb=1 WHERE id=14")
+            db.commit()
+        os.utime(source,ns=(stamp.st_atime_ns,stamp.st_mtime_ns+1_000_000_000))
+        changed = exact.expected_set(self.root,source,self.candidates)
+        self.assertEqual(changed[-1],"authoritative_sqlite")
+        self.assertIn((14,106),changed[0])
+        with self.assertRaisesRegex(ValueError,"changed before workspace census"):
+            checkpoint_verified_copy(self.root,10,workspace,signature,copy_hash)
 
 
 if __name__ == "__main__":

@@ -58,6 +58,8 @@ Use `uv run python -m knowledge_atlas.pack --wait-complete` to start packaging o
 
 The artifact audit repeats this SHA-256 comparison over the decoded public cards for every canonical article and separately for the disambiguation subset. `coverage.revisionPairs` reports the source and published digests. A valid citation URL paired with an incorrect revision fails this gate.
 
+`coverage.content` counts what readers can open in the decoded cards. `introductions.excerpt` counts shortened source text, `description` counts descriptions supplied by the atlas, and `reference` counts overview-only notes. It also reports how many cards have section or related-topic links and the total number of each link type. These measurements distinguish a selectable article from an article with extractable prose or headings. [Card encoder](../src/knowledge_atlas/pack.py) · [Readback](../src/knowledge_atlas/pack_audit.py)
+
 ### Reading the qualitative cases
 
 The descriptive audit uses two fixed samples from the full release. Its low-link criterion counts the published links and serves as a proxy for sparse coverage. Reviewers examine the pinned article and placement evidence for each case. A supported home has direct article evidence. A plausible home is defensible alongside a meaningful alternate. A misplaced home conflicts with the available evidence. Abstained indicates that the atlas assigned its uncertain region. Insufficient evidence records a named home whose available material leaves the judgment unresolved. Each reading can identify an alternate home, a specific unsupported relationship, or missing supporting evidence. Measuring agreement among human readers would require independent reviewers.

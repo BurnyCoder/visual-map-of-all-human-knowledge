@@ -12,6 +12,7 @@ from contextlib import closing
 from pathlib import Path
 
 from knowledge_atlas.pack import build_release, source_inventory
+from knowledge_atlas.corpus_text import REFERENCE_LEAD
 from knowledge_atlas.pack_audit import audit as audit_artifacts
 from knowledge_atlas.pack_catalog import readonly
 from knowledge_atlas.pack_geometry import TerritoryMap
@@ -112,6 +113,15 @@ class PackTests(unittest.TestCase):
         self.assertEqual(records("browse", "culture"), [["Café", 2], ["Weaving", 11]])
         self.assertEqual(build_release(self.corpus, self.territories, self.out, self.work, max_zoom=5), manifest)
 
+    def test_count_visible_introductions_and_sections_from_the_packed_cards(self):
+        with closing(sqlite3.connect(self.corpus/"part-0.sqlite")) as db, db:
+            db.execute("UPDATE articles SET lead=?,sections='[]',links='[]' WHERE id=2",(REFERENCE_LEAD,))
+            db.execute("UPDATE articles SET lead='' WHERE id=4")
+        manifest = build_release(self.corpus,self.territories,self.out,self.work,max_zoom=5)
+        self.assertEqual(manifest["coverage"]["content"], {
+            "introductions": {"excerpt":1,"description":1,"reference":1},
+            "cardsWithSections":2,"sectionLinks":2,"cardsWithRelatedTopics":2,"retainedArticleLinks":2})
+
     def test_source_mismatch_blocks_complete_flag(self):
         source = self.corpus / "corpus-manifest.json"
         manifest = json.loads(source.read_text())
@@ -140,6 +150,27 @@ class PackTests(unittest.TestCase):
         with self.assertRaises(sqlite3.IntegrityError):
             build_release(self.corpus,self.territories,self.out,self.work,max_zoom=5)
         self.assertEqual(json.loads((self.out/"manifest.json").read_bytes())["version"],initial["version"])
+
+    def test_bulk_search_and_tile_streams_use_covering_indexes(self):
+        from knowledge_atlas.pack import ALIAS_SEARCH_SQL, CANONICAL_SEARCH_SQL
+        from knowledge_atlas.pack_tiles import TILE_INDEX_SQL, TILE_ROWS_SQL
+        built = build_release(self.corpus,self.territories,self.out,self.work,max_zoom=5)
+        def plan(db, query):
+            return [row[-1] for row in db.execute("EXPLAIN QUERY PLAN "+query)]
+        with closing(readonly(self.work/built["version"]/"catalog.sqlite")) as db:
+            simple = """SELECT a.key,a.title,p.id,p.title,p.domain FROM aliases a
+                        JOIN pages p ON p.id=a.id ORDER BY a.key,a.title"""
+            self.assertEqual(list(db.execute(ALIAS_SEARCH_SQL)),list(db.execute(simple)))
+            self.assertTrue(any("COVERING INDEX canonical_key" in step for step in plan(db,CANONICAL_SEARCH_SQL)))
+            aliases = plan(db,ALIAS_SEARCH_SQL)
+            self.assertIn("SCAN p",aliases)
+            self.assertTrue(any("COVERING INDEX alias_resolved" in step for step in aliases))
+            self.assertTrue(any("TEMP B-TREE FOR ORDER BY" in step for step in aliases))
+            self.assertFalse(any("SEARCH p " in step for step in aliases))
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.execute("CREATE TABLE entries(tile INTEGER,id INTEGER,title TEXT,domain TEXT,x INTEGER,y INTEGER)")
+            db.execute(TILE_INDEX_SQL)
+            self.assertTrue(any("COVERING INDEX tile_order" in step for step in plan(db,TILE_ROWS_SQL)))
 
     def test_navigation_count_must_match_independent_source_receipt(self):
         source = self.corpus/"corpus-manifest.json"

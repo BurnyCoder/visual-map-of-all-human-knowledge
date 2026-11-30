@@ -36,6 +36,8 @@ def audit(pages, base, buckets, maximum, log):
     dense = largest <= max(1 << 20, 24*count) and largest < (512 << 20)
     bits = bytearray(largest+1) if dense else {}
     counts, checksums, geometry = Counter(), Counter(), Counter()
+    introductions = dict.fromkeys(("excerpt", "description", "reference"), 0)
+    cards_with_sections = section_links = cards_with_topics = related_links = 0
     expected_navigation, card_navigation = Counter(), Counter()
     expected_revs, card_revs, navigation_revs, navigation_card_revs = (hashlib.sha256() for _ in range(4))
     errors = []
@@ -69,6 +71,15 @@ def audit(pages, base, buckets, maximum, log):
     ordered_cards = dict(sorted(buckets["cards"].items(),key=lambda entry:int(entry[0])))
     for _, block in read_blocks(base, "cards", ordered_cards):
         for record in block:
+            kind = record["introKind"]
+            if kind not in introductions:
+                raise ValueError(f"Unknown introduction type on article {record['id']}")
+            introductions[kind] += 1
+            headings, links = record["sections"], record["links"]
+            cards_with_sections += bool(headings)
+            section_links += len(headings)
+            cards_with_topics += bool(links)
+            related_links += len(links)
             if (record["rev"] < 1 or not record["lead"] or not record["why"]
                 or record["source"] != f"https://en.wikipedia.org/w/index.php?oldid={record['rev']}"):
                 raise ValueError(f"Incomplete revision-cited article card {record['id']}")
@@ -125,6 +136,9 @@ def audit(pages, base, buckets, maximum, log):
               and navigation_match and revision_match
               and len(set(checksums.values())) == 1 and len(set(geometry.values())) == 1)
     summary = {**counts, "allFourDestinations": covered, "artifactPass": passed,
+               "content": {"introductions": introductions, "cardsWithSections": cards_with_sections,
+                           "sectionLinks": section_links, "cardsWithRelatedTopics": cards_with_topics,
+                           "retainedArticleLinks": related_links},
                "identityFingerprint": {k: f"{v:032x}" for k,v in checksums.items()},
                "coordinateFingerprint": {k: f"{v:032x}" for k,v in geometry.items()},
                "duplicateOrUnexpectedExamples": errors,

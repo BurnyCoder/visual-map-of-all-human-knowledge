@@ -211,11 +211,10 @@ def build_catalog(path, parts, atlas, anchors, outlines, max_zoom, log):
         # https://www.sqlite.org/lang_createindex.html
         db.executescript("""
             CREATE UNIQUE INDEX canonical_title ON pages(title);
-            CREATE INDEX canonical_key ON pages(key,title);
+            CREATE INDEX canonical_key ON pages(key,title,domain);
             CREATE INDEX territory_browse ON pages(domain,key,title);
             CREATE UNIQUE INDEX alias_title ON aliases(title);
             CREATE INDEX alias_target ON aliases(target);
-            CREATE INDEX alias_key ON aliases(key,title);
             UPDATE aliases SET target=first_letter WHERE first_letter IS NOT NULL
                 AND NOT EXISTS(SELECT 1 FROM pages p WHERE p.title=aliases.target)
                 AND NOT EXISTS(SELECT 1 FROM aliases b WHERE b.title=aliases.target);
@@ -227,6 +226,9 @@ def build_catalog(path, parts, atlas, anchors, outlines, max_zoom, log):
                                    WHERE a.id IS NULL AND b.id IS NOT NULL AND a.target=b.title""")
             if not cursor.rowcount:
                 break
+        # Resolution is complete before indexing its result. Each canonical ID's aliases
+        # can now be read consecutively without fetching display spellings from the table.
+        db.execute("CREATE INDEX alias_resolved ON aliases(id,key,title) WHERE id IS NOT NULL")
         counts["aliasesResolved"] = db.execute("SELECT COUNT(*) FROM aliases WHERE id IS NOT NULL").fetchone()[0]
         counts["aliasesUnresolved"] = counts["redirects"] - counts["aliasesResolved"]
         db.commit()

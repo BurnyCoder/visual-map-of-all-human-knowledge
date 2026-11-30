@@ -26,6 +26,8 @@ After a static build, `uv run python -m knowledge_atlas.monitor --serve` serves 
 
 During a long build the project publisher runs `uv run python -m knowledge_atlas.monitor --publish --every 1800`. Each successful upload refreshes a small, timestamped [public status record](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/status/build.json). The public dashboard checks this record while it is open and falls back to its bundled checkpoint during outages. The loop ends when both full publication and the held-out comparison are recorded.
 
+The dashboard counts joined articles when the completed database has an ID audit receipt matching its source XML partition. A second counter tracks the subsequent revision-level disambiguation check. The public article count comes from the separate HTTP release test. [Source counters](../src/knowledge_atlas/corpus.py) · [HTTP release test](../scripts/check-data-release.mjs)
+
 ## Regenerate the report
 
 The following command regenerates the dated PDF, summary, figures, experiment ledger and internal methods review. It updates the measured results in the README and the public edition described in the Hugging Face dataset card. Node.js imports the same lesson catalog as the reader. The report reads the checked-in observations and can reproduce its tables from the saved manifests when the bulk directory is absent. [Saved manifests](../reports/experiments/records) · [Raw observations](../results) · [Report generator](../scripts/report_atlas.py)
@@ -60,6 +62,8 @@ After XML extraction, `uv run python -m knowledge_atlas.corpus_census` independe
 
 The importer matches Wikipedia's disambiguation category entries by page and revision, combines them with the XML navigation flags, then compares those pairs with the completed article tables. The packer repeats the comparison on the cards read back from the release. `coverage.revisionPairs` also checks the cited revision for every canonical article. [Navigation audit](../src/knowledge_atlas/corpus_navigation_exact.py) · [Artifact audit](../src/knowledge_atlas/pack_audit.py)
 
+The archived outline lookup lists each cited article title with its subject memberships and the Wikipedia revisions that supplied them. To inspect the placement comparison independently, use the saved Vital Article reference and its frozen subject mapping. The compressed reference records the SHA-256 of that mapping. [Outline lookup](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/blob/0bbc6182a138c5fb76393e27babd16ba52136e61/research/outline-anchors.json) · [Reference rows](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/blob/55d56eaeace497fa4d0a11d6d9d4d2ace0f052fd/research/reference.json.gz) · [Frozen field mapping](https://huggingface.co/datasets/BurnyCoder/visual-map-of-all-human-knowledge/blob/55d56eaeace497fa4d0a11d6d9d4d2ace0f052fd/research/vital-crosswalk.json)
+
 ```powershell
 uv run python -m knowledge_atlas.corpus_fetch
 uv run python -m knowledge_atlas.corpus
@@ -73,7 +77,11 @@ For the smaller editorial build, run `uv run python scripts/catalog.py` followed
 
 On a Windows machine with a second disk, an optional worker can parse an already verified search shard while the main importer reads XML. Run `uv run python -m knowledge_atlas.corpus_local_stage enwiki_content-20261101-00038.json.bz2`, substituting a verified filename from `sources.json`. It rechecks the compressed input on the bulk disk, runs the same parser with the workspace disk holding temporary output, and verifies gzip integrity and row counts before offering the completed directory to the importer. Pass `--copy-input` to reproduce the earlier trial that also copied the compressed input. The log records working bytes and elapsed time for each shard. [Recorded staging runs](../results/staging-assist.jsonl) · [Staging implementation](../src/knowledge_atlas/corpus_local_stage.py)
 
-Use `uv run python -m knowledge_atlas.corpus_local_stage --assist` to process available unclaimed shards one at a time. The worker waits for verified inputs and sufficient local space and exits once the remaining work belongs to the main importer.
+Use `uv run python -m knowledge_atlas.corpus_local_stage --assist` to process available unclaimed shards one at a time. `--scratch` selects another working volume. In the recorded runs, `ssd_free_before` and `ssd_free_after_parse` measure free space on that selected volume, including the bulk disk when it held the working files. The importer can adopt the completed outputs. The timings describe individual shards under varying concurrent load. [Complete staging log](../results/staging-assist.jsonl)
+
+After search extraction and outline assembly, `uv run python -m knowledge_atlas.corpus_local_join --tail` can finish unclaimed ID partitions on the workspace SSD, one at a time. It copies a consistent XML database and the corresponding compressed search projections, runs the same revision join with a memory-backed lookup, and checks the independent census. Only an audited database whose transfer checksum matches is offered on the bulk drive. `--part` selects a single XML lower bound and `--scratch` selects the temporary workspace. [Partition join](../src/knowledge_atlas/corpus_local_join.py) · [Equivalence and failure tests](../tests/test_local_join.py)
+
+For a rotating bulk disk and an SSD workspace, run `uv run python -m knowledge_atlas.corpus --jobs 2 --join-scratch tmp/corpus-local-join`. The source coordinator immediately acknowledges previously audited partitions and builds each missing join in temporary SSD space. The same command resumes after an interruption. A per-partition SQLite lock protects concurrent helpers. Interrupted, unverified outputs are preserved under `stage/join-recovery` on the bulk drive. [Source coordinator](../src/knowledge_atlas/corpus.py) · [SQLite locking](https://sqlite.org/lockingv3.html)
 
 ## Repeat the checks
 

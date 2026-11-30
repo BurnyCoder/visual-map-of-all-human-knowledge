@@ -30,6 +30,21 @@ TAG="All disambiguation pages"
 PAIR=struct.Struct(">QQ")
 
 
+def write_category_pairs(stream, target, name: str) -> None:
+    """Use the same publisher-category projection for archived and verified HTTP streams."""
+    while action:=stream.readline():
+        if not action.strip():
+            continue
+        line=stream.readline()
+        if not line:
+            raise ValueError(f"Incomplete search record in {name}")
+        if b'"All disambiguation pages"' not in line:
+            continue
+        row=json.loads(line)
+        if row.get("namespace")==0 and row.get("page_type")!="redirect" and TAG in row.get("category",[]):
+            target.write(PAIR.pack(int(row["page_id"]),int(row["version"])))
+
+
 def collect(path: Path, directory: Path) -> Path:
     """Keep publisher (page ID, revision ID) pairs; skip parsing other large JSON rows."""
     directory.mkdir(parents=True,exist_ok=True)
@@ -38,17 +53,7 @@ def collect(path: Path, directory: Path) -> Path:
         return output
     temp=output.with_suffix(f".{os.getpid()}.building")
     with bz2.open(path,"rb") as stream, temp.open("wb") as target:
-        while action:=stream.readline():
-            if not action.strip():
-                continue
-            line=stream.readline()
-            if not line:
-                raise ValueError(f"Incomplete search record in {path.name}")
-            if b'"All disambiguation pages"' not in line:
-                continue
-            row=json.loads(line)
-            if row.get("namespace")==0 and row.get("page_type")!="redirect" and TAG in row.get("category",[]):
-                target.write(PAIR.pack(int(row["page_id"]),int(row["version"])))
+        write_category_pairs(stream,target,path.name)
     os.replace(temp,output)
     return output
 

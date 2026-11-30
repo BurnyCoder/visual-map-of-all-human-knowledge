@@ -32,6 +32,14 @@ SOURCE_COUNTS = {"revisionMatches":"revision_matched","renderedIntroductions":"r
                  "missingSourceIntroductions":"missing_leads","disambiguations":"disambiguations"}
 NAVIGATION_RECEIPT = ("publisher_navigation_checked","navigation_exact_set_verified","navigation_expected_count",
                       "navigation_emitted_count","navigation_expected_pairs_sha256","navigation_emitted_pairs_sha256")
+CANONICAL_SEARCH_SQL = "SELECT key,title,id,NULL,domain FROM pages ORDER BY key,title"
+# The pages table is clustered on its numeric primary key. CROSS JOIN fixes it as the
+# outer scan; its aliases follow in the same ID order in a covering index. One final
+# external sort restores the public lexical order.
+# https://sqlite.org/optoverview.html#manual_control_of_query_plans_using_cross_join
+ALIAS_SEARCH_SQL = """SELECT a.key,a.title,p.id,p.title,p.domain
+                     FROM pages AS p NOT INDEXED CROSS JOIN aliases AS a INDEXED BY alias_resolved
+                     WHERE a.id=p.id AND a.id IS NOT NULL ORDER BY a.key,a.title"""
 
 
 def file_hash(path):
@@ -136,9 +144,9 @@ def write_indexes(db, parts, base, outlines, log):
     buckets = {"cards": cards.finish()}
     log("Encoded revision-cited cards; indexing canonical titles and redirect aliases")
     search = PackWriter(base, "search", 1024)
-    canonical = db.execute("SELECT key,title,id,NULL,domain FROM pages ORDER BY key,title")
-    aliases = db.execute("""SELECT a.key,a.title,p.id,p.title,p.domain FROM aliases AS a
-                            JOIN pages AS p ON p.id=a.id ORDER BY a.key,a.title""")
+    db.execute("PRAGMA temp_store=FILE")
+    canonical = db.execute(CANONICAL_SEARCH_SQL)
+    aliases = db.execute(ALIAS_SEARCH_SQL)
     for raw in heapq.merge(canonical, aliases, key=lambda row: (row[0], row[1])):
         row = list(raw)
         search.add(search_bucket(row[0]), row[0], row)

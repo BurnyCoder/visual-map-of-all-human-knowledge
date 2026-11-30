@@ -17,7 +17,10 @@ function sourceProgress(info) {
     <dt>Search shards parsed</dt><dd>${parsed(info.staged_cirrus,info.cirrus_files)}</dd>
     <dt>Article IDs enumerated from XML</dt><dd>${countLabel(info.source_canonical_ids)}</dd>
     ${Number.isFinite(info.source_redirects)?`<dt>Redirect titles enumerated from XML</dt><dd>${countLabel(info.source_redirects)}</dd>`:''}
-    <dt>Article records with completed source checks</dt><dd>${countLabel(info.published_articles)}</dd></dl>`;
+    ${Number.isFinite(info.joined_articles)?`<dt>Joined articles with verified IDs</dt><dd>${countLabel(info.joined_articles)}</dd>
+    <dt>Article groups with verified IDs</dt><dd>${parsed(info.joined_parts,info.xml_files)}</dd>
+    <dt>Groups with verified disambiguation revisions</dt><dd>${parsed(info.navigation_parts,info.xml_files)}</dd>`:
+    `<dt>Article records with completed source checks</dt><dd>${countLabel(info.published_articles)}</dd>`}</dl>`;
 }
 export function comparison(view,field) {
   if(!view)return '<p>The held-out comparison runs after every article passes the snapshot coverage checks. The published protocol specifies the baselines, eligible pages and decision rule.</p>';

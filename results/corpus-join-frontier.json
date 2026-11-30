@@ -1,0 +1,130 @@
+{
+  "snapshot": "2026-11-01",
+  "kind": "exploratory operational I/O observation",
+  "suspended_at_utc": "2026-11-30T15:21:19.284934+00:00",
+  "handles_recorded_by_utc": "2026-11-30T15:21:21.295517+00:00",
+  "source_root": "D:\\AI\\knowledge-atlas-20261101",
+  "coordinator_pid": 48448,
+  "coordinator_status": "running",
+  "workers": [
+    {
+      "pid": 32884,
+      "parent_pid": 48448,
+      "created_utc": "2026-11-30T09:30:20.821918+00:00",
+      "status": "stopped",
+      "project_handles": [
+        "derived\\corpus\\part-003856168.building",
+        "stage\\tmp\\etilqs_UfCst6rM9m9xKZd",
+        "logs\\corpus-updated.stderr.log",
+        "stage\\cirrus\\enwiki_content-20261101-00007.json.bz2\\p3856168.gz",
+        "stage\\xml\\part-003856168.sqlite",
+        "logs\\corpus-updated.stdout.log"
+      ],
+      "logical_read_bytes": 15914119304,
+      "logical_write_bytes": 1951208422
+    },
+    {
+      "pid": 49080,
+      "parent_pid": 48448,
+      "created_utc": "2026-11-30T09:30:20.845946+00:00",
+      "status": "stopped",
+      "project_handles": [
+        "stage\\xml\\part-001108872.sqlite",
+        "logs\\corpus-updated.stderr.log",
+        "derived\\corpus\\part-001108872.building",
+        "stage\\tmp\\etilqs_bvpo2ghT0gDzC5a",
+        "logs\\corpus-updated.stdout.log",
+        "stage\\cirrus\\enwiki_content-20261101-00008.json.bz2\\p1108872.gz"
+      ],
+      "logical_read_bytes": 16416638786,
+      "logical_write_bytes": 2072206137
+    },
+    {
+      "pid": 34632,
+      "parent_pid": 48448,
+      "created_utc": "2026-11-30T09:30:20.866303+00:00",
+      "status": "stopped",
+      "project_handles": [
+        "derived\\corpus\\part-013004135.building",
+        "stage\\tmp\\etilqs_FLDtO3WSIWBDw2c",
+        "logs\\corpus-updated.stderr.log",
+        "stage\\xml\\part-013004135.sqlite",
+        "stage\\cirrus\\enwiki_content-20261101-00018.json.bz2\\p13004135.gz",
+        "logs\\corpus-updated.stdout.log"
+      ],
+      "logical_read_bytes": 18500042072,
+      "logical_write_bytes": 3094705374
+    },
+    {
+      "pid": 46508,
+      "parent_pid": 48448,
+      "created_utc": "2026-11-30T09:36:51.541085+00:00",
+      "status": "stopped",
+      "project_handles": [
+        "derived\\corpus\\part-007952928.building",
+        "logs\\corpus-updated.stderr.log",
+        "stage\\cirrus\\enwiki_content-20261101-00009.json.bz2\\p7952928.gz",
+        "logs\\corpus-updated.stdout.log",
+        "stage\\tmp\\etilqs_v9iVJOKT67aCYW9",
+        "stage\\xml\\part-007952928.sqlite"
+      ],
+      "logical_read_bytes": 15101847407,
+      "logical_write_bytes": 2290219065
+    },
+    {
+      "pid": 52980,
+      "parent_pid": 48448,
+      "created_utc": "2026-11-30T09:37:26.600093+00:00",
+      "status": "stopped",
+      "project_handles": [
+        "stage\\cirrus\\enwiki_content-20261101-00010.json.bz2\\p10.gz",
+        "derived\\corpus\\part-000000010.building",
+        "stage\\xml\\part-000000010.sqlite",
+        "logs\\corpus-updated.stderr.log",
+        "logs\\corpus-updated.stdout.log",
+        "stage\\tmp\\etilqs_OV7dEaEdhqaZUKb"
+      ],
+      "logical_read_bytes": 15617236440,
+      "logical_write_bytes": 2185858342
+    }
+  ],
+  "prior_observation": {
+    "provider": "Win32_Process ReadTransferCount, WriteTransferCount, KernelModeTime, UserModeTime",
+    "started_utc": "2026-11-30T15:18:55.4337778+00:00",
+    "ended_utc": "2026-11-30T15:19:59.2952688+00:00",
+    "elapsed_seconds": 63.861491,
+    "worker_io_deltas": [
+      {
+        "pid": 32884,
+        "read_bytes": 1077248,
+        "write_bytes": 585728,
+        "cpu_seconds": 0.0
+      },
+      {
+        "pid": 49080,
+        "read_bytes": 630784,
+        "write_bytes": 348160,
+        "cpu_seconds": 0.0
+      },
+      {
+        "pid": 34632,
+        "read_bytes": 524288,
+        "write_bytes": 217088,
+        "cpu_seconds": 0.015625
+      },
+      {
+        "pid": 46508,
+        "read_bytes": 544768,
+        "write_bytes": 376832,
+        "cpu_seconds": 0.0
+      },
+      {
+        "pid": 52980,
+        "read_bytes": 540672,
+        "write_bytes": 274432,
+        "cpu_seconds": 0.03125
+      }
+    ]
+  },
+  "interpretation": "Numbered gz handles identify the currently open search input during the extras-lookup construction phase. Source order is 00000 through 00065. Application I/O counters count logical process bytes and do not directly measure physical disk throughput."
+}

@@ -1,0 +1,185 @@
+{
+  "analysis": "Exploratory before/during observation from one live import. Both optional readers were suspended together. The intervals differ in source position and background work.",
+  "disk": "D:",
+  "source": "Win32_PerfRawData_PerfDisk_LogicalDisk and Win32_Process counters recorded in the terminal",
+  "before": {
+    "start": {
+      "unix_ms": 1796049117156,
+      "device_ticks": 1389547398799,
+      "device_hz": 10000000,
+      "disk_read_bytes": 187855132672,
+      "disk_write_bytes": 109175046144,
+      "queue": 57,
+      "workers": [
+        {
+          "ProcessId": 32884,
+          "ReadTransferCount": 14951696534,
+          "WriteTransferCount": 1500564624,
+          "UserModeTime": 56817500000
+        },
+        {
+          "ProcessId": 49080,
+          "ReadTransferCount": 15294458485,
+          "WriteTransferCount": 1539305757,
+          "UserModeTime": 61296875000
+        },
+        {
+          "ProcessId": 34632,
+          "ReadTransferCount": 15817523656,
+          "WriteTransferCount": 1888624066,
+          "UserModeTime": 62779218750
+        },
+        {
+          "ProcessId": 46508,
+          "ReadTransferCount": 13758947844,
+          "WriteTransferCount": 1709007905,
+          "UserModeTime": 56688125000
+        },
+        {
+          "ProcessId": 52980,
+          "ReadTransferCount": 14486199742,
+          "WriteTransferCount": 1657326608,
+          "UserModeTime": 59143750000
+        }
+      ]
+    },
+    "end": {
+      "unix_ms": 1796049204834,
+      "device_ticks": 1390418035052,
+      "device_hz": 10000000,
+      "disk_read_bytes": 187966157312,
+      "disk_write_bytes": 109176115200,
+      "queue": 60,
+      "workers": [
+        {
+          "ProcessId": 32884,
+          "ReadTransferCount": 14951860374,
+          "WriteTransferCount": 1500564624,
+          "UserModeTime": 56817812500
+        },
+        {
+          "ProcessId": 49080,
+          "ReadTransferCount": 15294614133,
+          "WriteTransferCount": 1539367637,
+          "UserModeTime": 61297500000
+        },
+        {
+          "ProcessId": 34632,
+          "ReadTransferCount": 15820276168,
+          "WriteTransferCount": 1888686220,
+          "UserModeTime": 62787187500
+        },
+        {
+          "ProcessId": 46508,
+          "ReadTransferCount": 13760963076,
+          "WriteTransferCount": 1709101285,
+          "UserModeTime": 56693437500
+        },
+        {
+          "ProcessId": 52980,
+          "ReadTransferCount": 14486371774,
+          "WriteTransferCount": 1657326608,
+          "UserModeTime": 59144687500
+        }
+      ]
+    },
+    "observed": {
+      "duration_seconds": 87.0636253,
+      "primary_read_bytes": 5259264,
+      "primary_read_mib_per_s": 0.05760873134695897,
+      "device_read_bytes": 111024640,
+      "device_write_bytes": 1069056,
+      "device_transfer_mib_per_s": 1.227847778425211
+    }
+  },
+  "during": {
+    "start": {
+      "unix_ms": 1796049373441,
+      "device_ticks": 1392098489610,
+      "device_hz": 10000000,
+      "disk_read_bytes": 188290724864,
+      "disk_write_bytes": 109196468224,
+      "queue": 0,
+      "workers": [
+        {
+          "ProcessId": 32884,
+          "ReadTransferCount": 14983661718,
+          "WriteTransferCount": 1501805168,
+          "UserModeTime": 56913125000
+        },
+        {
+          "ProcessId": 49080,
+          "ReadTransferCount": 15325817461,
+          "WriteTransferCount": 1540796311,
+          "UserModeTime": 61392812500
+        },
+        {
+          "ProcessId": 34632,
+          "ReadTransferCount": 15852126664,
+          "WriteTransferCount": 1889929592,
+          "UserModeTime": 62889062500
+        },
+        {
+          "ProcessId": 46508,
+          "ReadTransferCount": 13795369476,
+          "WriteTransferCount": 1710497137,
+          "UserModeTime": 56798437500
+        },
+        {
+          "ProcessId": 52980,
+          "ReadTransferCount": 14517403070,
+          "WriteTransferCount": 1658537256,
+          "UserModeTime": 59241718750
+        }
+      ]
+    },
+    "end": {
+      "unix_ms": 1796049486629,
+      "device_ticks": 1393229776754,
+      "device_hz": 10000000,
+      "disk_read_bytes": 189416132096,
+      "disk_write_bytes": 109274238976,
+      "queue": 2,
+      "workers": [
+        {
+          "ProcessId": 32884,
+          "ReadTransferCount": 15186606357,
+          "WriteTransferCount": 1510810598,
+          "UserModeTime": 57448593750
+        },
+        {
+          "ProcessId": 49080,
+          "ReadTransferCount": 15505318305,
+          "WriteTransferCount": 1548688185,
+          "UserModeTime": 61870625000
+        },
+        {
+          "ProcessId": 34632,
+          "ReadTransferCount": 16190336238,
+          "WriteTransferCount": 1904583902,
+          "UserModeTime": 63813281250
+        },
+        {
+          "ProcessId": 46508,
+          "ReadTransferCount": 14113233336,
+          "WriteTransferCount": 1724430393,
+          "UserModeTime": 57635156250
+        },
+        {
+          "ProcessId": 52980,
+          "ReadTransferCount": 14585433160,
+          "WriteTransferCount": 1661898022,
+          "UserModeTime": 59422968750
+        }
+      ]
+    },
+    "observed": {
+      "duration_seconds": 113.1287144,
+      "primary_read_bytes": 1106549007,
+      "primary_read_mib_per_s": 9.328200832279057,
+      "device_read_bytes": 1125407232,
+      "device_write_bytes": 77770752,
+      "device_transfer_mib_per_s": 10.142782471204765
+    }
+  }
+}

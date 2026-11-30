@@ -37,3 +37,23 @@ def test_absent_inputs_are_explicit(tmp_path):
     sample = snapshot(tmp_path, tmp_path)
     assert sample["corpus"] is None and sample["published"] is None
     assert sample["checks"] == {}
+
+
+def test_joined_ids_appear_before_publication_and_stale_parts_are_ignored(tmp_path):
+    bulk, results = tmp_path/"bulk", tmp_path/"results"
+    write(bulk/"sources.json", {"files": [{"kind":"xml", "name":"shard.xml.bz2", "size":10}]})
+    name = "part-000000010"
+    expected = {"input":"shard.xml.bz2", "number":10, "articles":7, "redirects":3, "source_id_sha256":"expected"}
+    write(bulk/"stage/xml"/f"{name}.json", expected)
+    ready = bulk/"derived/corpus"/f"{name}.json"
+    receipt = {**expected, "file":f"{name}.sqlite", "source_audit_pass":True, "sql_id_sha256":"expected"}
+    write(ready, receipt)
+    assert snapshot(bulk,results)["corpus"]["joined_articles"] == 0
+    ready.with_suffix(".sqlite").touch()
+    observed = snapshot(bulk,results)
+    assert observed["corpus"]["joined_parts"] == 1 and observed["corpus"]["joined_articles"] == 7
+    assert observed["corpus"]["navigation_parts"] == 0 and observed["published"] is None
+    write(ready, {**receipt, "publisher_navigation_checked":True, "navigation_exact_set_verified":True})
+    assert snapshot(bulk,results)["corpus"]["navigation_parts"] == 1
+    write(ready, {**receipt, "sql_id_sha256":"different"})
+    assert snapshot(bulk,results)["corpus"]["joined_articles"] == 0

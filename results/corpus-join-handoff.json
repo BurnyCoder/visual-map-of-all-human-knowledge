@@ -1,0 +1,101 @@
+{
+  "started_utc": "2026-11-30T15:26:20.742232+00:00",
+  "finished_utc": "2026-11-30T15:26:20.885776+00:00",
+  "retired": [
+    {
+      "pid": 48448,
+      "created_utc": "2026-11-30T09:30:20.197506+00:00",
+      "parent_pid": 49884
+    },
+    {
+      "pid": 32884,
+      "created_utc": "2026-11-30T09:30:20.821918+00:00",
+      "parent_pid": 48448
+    },
+    {
+      "pid": 49080,
+      "created_utc": "2026-11-30T09:30:20.845946+00:00",
+      "parent_pid": 48448
+    },
+    {
+      "pid": 34632,
+      "created_utc": "2026-11-30T09:30:20.866303+00:00",
+      "parent_pid": 48448
+    },
+    {
+      "pid": 46508,
+      "created_utc": "2026-11-30T09:36:51.541085+00:00",
+      "parent_pid": 48448
+    },
+    {
+      "pid": 52980,
+      "created_utc": "2026-11-30T09:37:26.600093+00:00",
+      "parent_pid": 48448
+    },
+    {
+      "pid": 49884,
+      "created_utc": "2026-11-30T09:30:20.108585+00:00",
+      "parent_pid": 49216
+    }
+  ],
+  "processes_with_remaining_handles": [],
+  "frozen_outputs": [
+    {
+      "file": "stage\\recovery\\sql-cohort-48448-20261130T152119Z\\outputs\\part-000000010.building",
+      "bytes": 12288
+    },
+    {
+      "file": "stage\\recovery\\sql-cohort-48448-20261130T152119Z\\outputs\\part-001108872.building",
+      "bytes": 12288
+    },
+    {
+      "file": "stage\\recovery\\sql-cohort-48448-20261130T152119Z\\outputs\\part-003856168.building",
+      "bytes": 12288
+    },
+    {
+      "file": "stage\\recovery\\sql-cohort-48448-20261130T152119Z\\outputs\\part-007952928.building",
+      "bytes": 12288
+    },
+    {
+      "file": "stage\\recovery\\sql-cohort-48448-20261130T152119Z\\outputs\\part-013004135.building",
+      "bytes": 8511488
+    }
+  ],
+  "frozen_temp_hardlinks": [
+    {
+      "file": "stage\\recovery\\sql-cohort-48448-20261130T152119Z\\temp\\etilqs_bvpo2ghT0gDzC5a",
+      "bytes": 91672576,
+      "original_path_exists": false
+    },
+    {
+      "file": "stage\\recovery\\sql-cohort-48448-20261130T152119Z\\temp\\etilqs_FLDtO3WSIWBDw2c",
+      "bytes": 139427840,
+      "original_path_exists": false
+    },
+    {
+      "file": "stage\\recovery\\sql-cohort-48448-20261130T152119Z\\temp\\etilqs_OV7dEaEdhqaZUKb",
+      "bytes": 101453824,
+      "original_path_exists": false
+    },
+    {
+      "file": "stage\\recovery\\sql-cohort-48448-20261130T152119Z\\temp\\etilqs_UfCst6rM9m9xKZd",
+      "bytes": 71692288,
+      "original_path_exists": false
+    },
+    {
+      "file": "stage\\recovery\\sql-cohort-48448-20261130T152119Z\\temp\\etilqs_v9iVJOKT67aCYW9",
+      "bytes": 80924672,
+      "original_path_exists": false
+    }
+  ],
+  "source_stamps_before": {
+    "xml_stamps": 19,
+    "cirrus_stamps": 66,
+    "input_ledger_sha256": "7454d947461100faf8605d3ef1e8730809fac2a798eac596533a304bb5636144"
+  },
+  "source_stamps_after": {
+    "xml_stamps": 19,
+    "cirrus_stamps": 66,
+    "input_ledger_sha256": "7454d947461100faf8605d3ef1e8730809fac2a798eac596533a304bb5636144"
+  }
+}

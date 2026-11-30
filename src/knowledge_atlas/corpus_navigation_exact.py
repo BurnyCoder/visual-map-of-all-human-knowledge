@@ -11,7 +11,7 @@ from __future__ import annotations
 import argparse
 from bisect import bisect_right
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from contextlib import closing
+from contextlib import closing, contextmanager
 import hashlib
 import json
 from pathlib import Path
@@ -22,6 +22,7 @@ import time
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from knowledge_atlas.corpus import part_name, part_number, result_dir, source_provenance, stage_dir
+from knowledge_atlas.corpus_census import REVISION_FLAG, verified_navigation_stream
 from knowledge_atlas.corpus_fetch import DEFAULT_ROOT, atomic_json, now
 from knowledge_atlas.corpus_navigation import PAIR, TAG, collect
 
@@ -78,23 +79,40 @@ def category_catalog(root: Path, workers: int) -> tuple[dict, dict]:
     return {"category": TAG, "inputs": records, "sha256": fingerprint}, by_number
 
 
-def expected_set(source: Path, candidates: set) -> tuple[set, int, int]:
-    """Only publisher pairs that match a canonical XML article revision can contribute."""
+def matching_rows(rows, candidates: set) -> tuple[set, int, int]:
+    """Only publisher pairs matching the canonical XML page revision can contribute."""
     expected = set()
     xml_or_previous, publisher_matches = 0, 0
-    with closing(sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True, timeout=90)) as db:
-        for pid, rev, flag in db.execute("SELECT id,rev,disamb FROM source ORDER BY id"):
-            matched = (pid, rev) in candidates
-            xml_or_previous += bool(flag)
-            publisher_matches += matched
-            if flag or matched:
-                expected.add((pid, rev))
+    for pid, rev, flag in rows:
+        matched = (pid, rev) in candidates
+        xml_or_previous += bool(flag)
+        publisher_matches += matched
+        if flag or matched:
+            expected.add((pid, rev))
     return expected, xml_or_previous, publisher_matches
+
+
+def expected_set(root: Path, source: Path, candidates: set) -> tuple[set, int, int, str]:
+    compact = verified_navigation_stream(root, source)
+    if compact is not None:
+        return (*matching_rows(REVISION_FLAG.iter_unpack(compact), candidates), "verified_census_rows")
+    with closing(sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True, timeout=90)) as db:
+        return (*matching_rows(db.execute("SELECT id,rev,disamb FROM source ORDER BY id"), candidates), "authoritative_sqlite")
 
 
 def emitted_set(db: sqlite3.Connection) -> set:
     # substr equality is case-sensitive, exactly matching the public reader's startswith.
     return set(db.execute("SELECT id,rev FROM articles WHERE substr(why,1,?)=?", (len(PREFIX), PREFIX)))
+
+
+def acknowledged_partition(folder: Path, target: Path, number: int, source_digest: str) -> bool:
+    """Only the primary coordinator may acknowledge ownership of a finished range."""
+    manifest = folder / "corpus-manifest.json"
+    if target.with_suffix(".building").exists() or not manifest.is_file():
+        return False
+    published = json.loads(manifest.read_text(encoding="utf-8"))["parts"]
+    return any(item["number"] == number and item["file"] == target.name and item.get("source_audit_pass")
+               and item.get("source_id_sha256") == source_digest for item in published)
 
 
 def certify_part(root: Path, number: int, candidates: set, cache_hash: str) -> dict | None:
@@ -107,6 +125,8 @@ def certify_part(root: Path, number: int, candidates: set, cache_hash: str) -> d
     part = json.loads(part_path.read_text(encoding="utf-8"))
     if not part.get("source_audit_pass") or part["number"] != number:
         raise ValueError(f"Unverified source partition: {target.name}")
+    if not acknowledged_partition(folder, target, number, part["source_id_sha256"]):
+        return None
     proof_dir = folder / "navigation-exact"
     proof_dir.mkdir(exist_ok=True)
     proof_path = proof_dir / part_path.name
@@ -121,7 +141,9 @@ def certify_part(root: Path, number: int, candidates: set, cache_hash: str) -> d
                 and proof["navigation_expected_count"] == proof["navigation_emitted_count"]
                 and proof["navigation_expected_pairs_sha256"] == proof["navigation_emitted_pairs_sha256"]):
             return proof
-    expected, prior, matched = expected_set(stage_dir(root) / "xml" / target.name, candidates)
+    expected, prior, matched, evidence = expected_set(root, stage_dir(root) / "xml" / target.name, candidates)
+    if not acknowledged_partition(folder, target, number, part["source_id_sha256"]):
+        return None
     with closing(sqlite3.connect(target, timeout=90)) as db:
         # SQLite rolls back an interrupted update. A restart before the atomic proof
         # or stamp write re-reads the actual database and safely verifies it again.
@@ -143,7 +165,7 @@ def certify_part(root: Path, number: int, candidates: set, cache_hash: str) -> d
     proof = dict(part=target.name, source_id_sha256=part["source_id_sha256"], cache_set_sha256=cache_hash,
                  database_bytes=status.st_size, database_mtime_ns=status.st_mtime_ns,
                  source_flags_including_previously_matched_categories=prior, matching_publisher_pairs=matched,
-                 publisher_candidate_pairs=len(candidates), **fields)
+                 publisher_candidate_pairs=len(candidates), source_rows_read_from=evidence, **fields)
     atomic_json(proof_path, proof)
     part.update(disambiguations=len(expected), publisher_navigation_checked=True, **fields)
     atomic_json(part_path, part)
@@ -166,7 +188,10 @@ def publish_global(root: Path, catalog: dict, by_number: dict, proofs: dict) -> 
         return False
     for part in parts:
         proof = proofs[part["number"]]
-        actual = (folder / part["file"]).stat()
+        target = folder / part["file"]
+        if target.with_suffix(".building").exists():
+            return False
+        actual = target.stat()
         counts = (part["disambiguations"], part["navigation_expected_count"], part["navigation_emitted_count"],
                   proof["navigation_expected_count"], proof["navigation_emitted_count"])
         digests = (part["navigation_expected_pairs_sha256"], part["navigation_emitted_pairs_sha256"],
@@ -176,9 +201,17 @@ def publish_global(root: Path, catalog: dict, by_number: dict, proofs: dict) -> 
                 or part["source_id_sha256"] != proof["source_id_sha256"] or not part["source_audit_pass"]):
             raise ValueError(f"Final partition differs from its exact navigation proof: {part['file']}")
     audit_name = "navigation-exact-manifest.json"
-    audit = dict(snapshot=doc["snapshot"], checked_utc=now(), exact_set_verified=True, pair_digest_format=PAIR_FORMAT,
-                 category_sources=catalog, partitions=[proofs[n] for n in sorted(proofs)],
-                 flagged_articles=sum(p["navigation_expected_count"] for p in parts))
+    existing_path = folder / audit_name
+    content = dict(snapshot=doc["snapshot"], exact_set_verified=True, pair_digest_format=PAIR_FORMAT,
+                   category_sources=catalog, partitions=[proofs[n] for n in sorted(proofs)],
+                   flagged_articles=sum(p["navigation_expected_count"] for p in parts))
+    if doc.get("navigation_exact_set_verified") and doc.get("publisher_navigation_checked") and existing_path.is_file():
+        existing = json.loads(existing_path.read_bytes())
+        if (doc.get("navigation_exact_audit") == audit_name and doc.get("parts") == parts
+                and doc.get("navigation_exact_verified_at") and doc.get("source_provenance") == "source-manifest.json"
+                and existing == dict(content, checked_utc=doc["navigation_exact_verified_at"])):
+            return True
+    audit = dict(content, checked_utc=now())
     atomic_json(folder / audit_name, audit)
     doc.update(parts=parts, publisher_navigation_checked=True, navigation_exact_set_verified=True, navigation_exact_verified_at=audit["checked_utc"],
                navigation_exact_audit=audit_name, source_provenance="source-manifest.json")
@@ -186,8 +219,35 @@ def publish_global(root: Path, catalog: dict, by_number: dict, proofs: dict) -> 
     return True
 
 
+@contextmanager
+def verification_owner(root: Path):
+    """Serialize the source coordinator and watcher, including after an abrupt exit.
+
+    SQLite releases an unfinished transaction when the process closes. Waiting
+    readers do not touch canonical databases until they acquire ownership.
+    https://www.sqlite.org/lockingv3.html
+    """
+    stage = stage_dir(root)
+    stage.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(stage / "navigation-verifier.sqlite", timeout=30)) as lock:
+        while True:
+            try:
+                lock.execute("BEGIN IMMEDIATE")
+                break
+            except sqlite3.OperationalError as error:
+                if error.sqlite_errorcode not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+                    raise
+        yield
+
+
 def verify(root: Path, workers: int = 2, watch: bool = False) -> bool:
-    """One coordinator writes finished partitions while the importer owns unfinished ones."""
+    """Both entry points share one crash-released lease for all SQL and proof writes."""
+    with verification_owner(root):
+        return _verify_owned(root, workers, watch)
+
+
+def _verify_owned(root: Path, workers: int, watch: bool) -> bool:
+    """Certify acknowledged partitions and publish the final complete edition."""
     (root / "logs").mkdir(parents=True, exist_ok=True)
     if not (result_dir(root) / "source-manifest.json").is_file():
         source_provenance(root)
