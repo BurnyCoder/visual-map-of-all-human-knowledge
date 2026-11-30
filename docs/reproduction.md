@@ -77,6 +77,8 @@ On a Windows machine with a second disk, an optional worker can parse an already
 
 Use `uv run python -m knowledge_atlas.corpus_local_stage --assist` to process available unclaimed shards one at a time. `--scratch` selects another working volume. In the recorded runs, `ssd_free_before` and `ssd_free_after_parse` measure free space on that selected volume, including the bulk disk when it held the working files. The importer can adopt the completed outputs. The timings describe individual shards under varying concurrent load. [Complete staging log](../results/staging-assist.jsonl)
 
+After search extraction and outline assembly, `uv run python -m knowledge_atlas.corpus_local_join --tail` can finish unclaimed ID partitions on the workspace SSD, one at a time. It copies a consistent XML database and the corresponding compressed search projections, runs the same revision join with a memory-backed lookup, and checks the independent census. Only an audited database whose transfer checksum matches is offered on the bulk drive. `--part` selects a single XML lower bound and `--scratch` selects the temporary workspace. [Partition join](../src/knowledge_atlas/corpus_local_join.py) · [Equivalence and failure tests](../tests/test_local_join.py)
+
 ## Repeat the checks
 
 ```powershell

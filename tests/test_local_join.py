@@ -37,6 +37,7 @@ def staged_partition(root):
     bulk = corpus.result_dir(root)
     bulk.mkdir(parents=True)
     atomic_json(bulk/'outline-anchors.json',{'anchors':{}})
+    atomic_json(bulk/'source-manifest.json',{'inputs':[dict(kind='xml',file=name,sha256='a'*64,publisher_sha256='a'*64)]})
     atomic_json(root/'sources.json',{'files':[{'name':name,'kind':'xml'},{'name':shard,'kind':'cirrus'}]})
     return shard
 
@@ -54,6 +55,7 @@ def test_assisted_join_matches_normal_rows_and_preserves_existing_outputs(tmp_pa
         for table in ('articles','redirects'):
             assert actual.execute(f'SELECT * FROM {table} ORDER BY 1').fetchall()==standard.execute(f'SELECT * FROM {table} ORDER BY 1').fetchall()
     assert receipt['source_id_sha256']==expected['sql_id_sha256']
+    assert receipt['census_verified']
     assert assist_partition(root,scratch,10,reserve_bytes=0)['outcome']=='owned'
 
 

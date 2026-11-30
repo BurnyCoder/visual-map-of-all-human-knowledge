@@ -11,6 +11,7 @@ import tempfile
 import time
 
 from .corpus import finish_part, part_name, part_number, result_dir, stage_dir
+from .corpus_census import checkpoint_verified_copy
 from .corpus_fetch import DEFAULT_ROOT, atomic_json, now
 from .corpus_local_stage import digest
 
@@ -102,6 +103,10 @@ def assist_partition(root, scratch, number, *, reserve_bytes=4*GIB):
         observe(root,'joining_on_workspace',number,input_seconds=copied-started,source_sqlite_sha256=source_hash)
         result = finish_part(number,str(work),anchors,search,memory_join=True)
         joined = time.perf_counter()
+        # The same verified copy can discharge the independent XML census before
+        # its temporary directory is freed, avoiding a second bulk-disk read.
+        measurement = checkpoint_verified_copy(root,number,xml,source_stat,source_hash)
+        verified = time.perf_counter()
         new_stat = source.stat()
         if (new_stat.st_size,new_stat.st_mtime_ns) != (source_stat.st_size,source_stat.st_mtime_ns):
             raise ValueError('The staged XML database changed during the assisted join')
@@ -129,7 +134,8 @@ def assist_partition(root, scratch, number, *, reserve_bytes=4*GIB):
         return observe(root,'finished',number,outcome='adopted',articles=result['articles'],redirects=result['redirects'],
                        source_id_sha256=result['source_id_sha256'],source_sqlite_sha256=source_hash,output_sha256=output_hash,
                        output_bytes=built.stat().st_size,input_seconds=copied-started,join_seconds=joined-copied,
-                       transfer_seconds=time.perf_counter()-joined,elapsed_seconds=time.perf_counter()-started)
+                       census_seconds=verified-joined,census_verified=measurement is not None,
+                       transfer_seconds=time.perf_counter()-verified,elapsed_seconds=time.perf_counter()-started)
 
 
 def main():
