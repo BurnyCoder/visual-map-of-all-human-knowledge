@@ -1,0 +1,3 @@
+# Held-out placement and sparse-page audit
+
+Home territory is an editorial classification. Multiple accepted homes allow a partial representation of cross-field topics. Choosing the lowest page ID within each discordant direction makes displayed examples reproducible. The fixed-seed permutation retains the overall frequency of predicted homes. [Johnson, Gerlach & Sáez-Trumper · topic classification](https://arxiv.org/abs/2103.00068) · [Frozen field crosswalk](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/docs/vital-crosswalk.json) · [Placement evaluator and bootstrap](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/src/knowledge_atlas/pack_evaluate.py)

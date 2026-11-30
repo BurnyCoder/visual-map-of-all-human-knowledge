@@ -1,0 +1,3 @@
+# Transformer copying intervention
+
+The calibration/test token-overlap guard detected a shared token in the initial procedure. The corrected run excludes all evaluation-vocabulary IDs before calibration. The source was published before inference resumed. Zeroing a head's vector at the final query measures its conditional contribution on that fixed input. The weakest induction-score control is unmatched on magnitude and other functions. [Published intervention implementation](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/389dc35/scripts/lesson_assets_induction.py) · [Archived intervention outputs](https://github.com/BurnyCoder/visual-map-of-all-human-knowledge/blob/main/public/data/lessons/induction.json)

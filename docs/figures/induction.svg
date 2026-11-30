@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="496" height="172" preserveAspectRatio="xMinYMin meet" viewBox="0 0 496 172" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="496" height="172"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-172)" style="clip-path: url(#clip)">
+		<g transform="">
+			<text x="0" y="158" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(12%,23%,22%); stroke:none;" transform="translate(0,316) scale(1,-1)">Probability of the expected next token (%)</text>
+			<path d="M 30,37 L 488,37 Z" style="stroke: rgb(80%,85%,83%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="19.552" y="34.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(28%,36%,34%); stroke:none;" transform="translate(0,68) scale(1,-1)">0</text>
+			<path d="M 30,68.666667 L 488,68.666667 Z" style="stroke: rgb(80%,85%,83%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="15.104" y="65.66666666666667" style="font-family: Helvetica; font-size: 8px;fill: rgb(28%,36%,34%); stroke:none;" transform="translate(0,131) scale(1,-1)">10</text>
+			<path d="M 30,100.333333 L 488,100.333333 Z" style="stroke: rgb(80%,85%,83%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="15.104" y="97.33333333333334" style="font-family: Helvetica; font-size: 8px;fill: rgb(28%,36%,34%); stroke:none;" transform="translate(0,194) scale(1,-1)">20</text>
+			<path d="M 30,132 L 488,132 Z" style="stroke: rgb(80%,85%,83%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<text x="15.104" y="129.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(28%,36%,34%); stroke:none;" transform="translate(0,258) scale(1,-1)">30</text>
+			<rect x="68.83333333333333" y="37" width="22.0" height="82.35916048288345" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,47%,41%); fill-rule: evenodd;"/>
+			<rect x="93.83333333333333" y="37" width="22.0" height="10.982767244180046" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(68%,30%,20%); fill-rule: evenodd;"/>
+			<rect x="118.83333333333333" y="37" width="21.999999999999986" height="88.85346154371898" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(29%,40%,58%); fill-rule: evenodd;"/>
+			<text x="97.08133333333333" y="24" style="font-family: Helvetica-Bold; font-size: 9px;fill: rgb(12%,23%,22%); stroke:none;" transform="translate(0,48) scale(1,-1)">blue</text>
+			<rect x="221.5" y="37" width="22.0" height="57.97337119777998" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,47%,41%); fill-rule: evenodd;"/>
+			<rect x="246.5" y="37" width="22.0" height="1.100733309673764" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(68%,30%,20%); fill-rule: evenodd;"/>
+			<rect x="271.5" y="37" width="22.0" height="69.19361650943756" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(29%,40%,58%); fill-rule: evenodd;"/>
+			<text x="250.4995" y="24" style="font-family: Helvetica-Bold; font-size: 9px;fill: rgb(12%,23%,22%); stroke:none;" transform="translate(0,48) scale(1,-1)">bird</text>
+			<rect x="374.16666666666663" y="37" width="22.0" height="73.8078643878301" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,47%,41%); fill-rule: evenodd;"/>
+			<rect x="399.16666666666663" y="37" width="22.0" height="43.42401623725891" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(68%,30%,20%); fill-rule: evenodd;"/>
+			<rect x="424.16666666666663" y="37" width="22.0" height="69.17275041341782" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(29%,40%,58%); fill-rule: evenodd;"/>
+			<text x="403.91316666666665" y="24" style="font-family: Helvetica-Bold; font-size: 9px;fill: rgb(12%,23%,22%); stroke:none;" transform="translate(0,48) scale(1,-1)">five</text>
+			<rect x="36" y="3" width="11" height="6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(9%,47%,41%); fill-rule: evenodd;"/>
+			<text x="52" y="2" style="font-family: Helvetica; font-size: 8.5px;fill: rgb(12%,23%,22%); stroke:none;" transform="translate(0,4) scale(1,-1)">Intact</text>
+			<rect x="181" y="3" width="11" height="6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(68%,30%,20%); fill-rule: evenodd;"/>
+			<text x="197" y="2" style="font-family: Helvetica; font-size: 8.5px;fill: rgb(12%,23%,22%); stroke:none;" transform="translate(0,4) scale(1,-1)">Selected head off</text>
+			<rect x="326" y="3" width="11" height="6" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(29%,40%,58%); fill-rule: evenodd;"/>
+			<text x="342" y="2" style="font-family: Helvetica; font-size: 8.5px;fill: rgb(12%,23%,22%); stroke:none;" transform="translate(0,4) scale(1,-1)">Control head off</text>
+		</g>
+	</g>
+</svg>

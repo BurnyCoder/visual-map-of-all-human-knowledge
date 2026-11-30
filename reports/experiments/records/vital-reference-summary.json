@@ -1,0 +1,96 @@
+{
+  "snapshot": "2026-11-01T00:00:00Z",
+  "crosswalk_sha256": "88ccf74b8e11b685bae96dea04167b93baf42d2ecd42dc8b9d04b9b6aba72a63",
+  "sources": [
+    {
+      "field": "People",
+      "title": "Wikipedia:Vital articles/Level 4/People",
+      "revision": 1382971010,
+      "timestamp": "2026-10-31T08:05:24Z",
+      "records": 1916,
+      "unparsed": 0
+    },
+    {
+      "field": "History",
+      "title": "Wikipedia:Vital articles/Level 4/History",
+      "revision": 1382567282,
+      "timestamp": "2026-10-29T08:05:00Z",
+      "records": 699,
+      "unparsed": 0
+    },
+    {
+      "field": "Geography",
+      "title": "Wikipedia:Vital articles/Level 4/Geography",
+      "revision": 1381553470,
+      "timestamp": "2026-10-23T08:04:45Z",
+      "records": 1197,
+      "unparsed": 9
+    },
+    {
+      "field": "Arts",
+      "title": "Wikipedia:Vital articles/Level 4/Arts",
+      "revision": 1382970966,
+      "timestamp": "2026-10-31T08:04:48Z",
+      "records": 703,
+      "unparsed": 0
+    },
+    {
+      "field": "Everyday life",
+      "title": "Wikipedia:Vital articles/Level 4/Everyday life",
+      "revision": 1382970982,
+      "timestamp": "2026-10-31T08:05:02Z",
+      "records": 476,
+      "unparsed": 0
+    },
+    {
+      "field": "Philosophy and religion",
+      "title": "Wikipedia:Vital articles/Level 4/Philosophy and religion",
+      "revision": 1382396815,
+      "timestamp": "2026-10-28T14:05:31Z",
+      "records": 441,
+      "unparsed": 0
+    },
+    {
+      "field": "Society and social sciences",
+      "title": "Wikipedia:Vital articles/Level 4/Society and social sciences",
+      "revision": 1382971031,
+      "timestamp": "2026-10-31T08:05:38Z",
+      "records": 941,
+      "unparsed": 0
+    },
+    {
+      "field": "Biology and health sciences",
+      "title": "Wikipedia:Vital articles/Level 4/Biology and health sciences",
+      "revision": 1381866182,
+      "timestamp": "2026-10-25T08:04:19Z",
+      "records": 1503,
+      "unparsed": 12
+    },
+    {
+      "field": "Physical sciences",
+      "title": "Wikipedia:Vital articles/Level 4/Physical sciences",
+      "revision": 1382618040,
+      "timestamp": "2026-10-29T14:05:34Z",
+      "records": 1109,
+      "unparsed": 0
+    },
+    {
+      "field": "Technology",
+      "title": "Wikipedia:Vital articles/Level 4/Technology",
+      "revision": 1383041117,
+      "timestamp": "2026-10-31T17:50:19Z",
+      "records": 724,
+      "unparsed": 0
+    },
+    {
+      "field": "Mathematics",
+      "title": "Wikipedia:Vital articles/Level 4/Mathematics",
+      "revision": 1381553477,
+      "timestamp": "2026-10-23T08:04:55Z",
+      "records": 300,
+      "unparsed": 0
+    }
+  ],
+  "entries": 10009,
+  "unparsed": 21
+}
