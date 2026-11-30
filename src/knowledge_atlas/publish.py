@@ -19,7 +19,14 @@ from .pack_store import write_json
 
 
 DATASET = "BurnyCoder/visual-map-of-all-human-knowledge"
-ASSETS = ("manifest.json","provenance.json","articles.pmtiles","index/*/*.json","packs/*.bin")
+# Use the same four reader indexes for local auditing and the Hub's upload filter.
+# https://huggingface.co/docs/huggingface_hub/guides/upload#upload-a-folder
+READER_INDEXES = ("cards", "search", "browse", "families")
+ASSETS = (
+    "manifest.json", "provenance.json", "articles.pmtiles",
+    *(f"index/{name}/*.json" for name in READER_INDEXES),
+    *(f"packs/{name}-[0-9]*.bin" for name in READER_INDEXES),
+)
 REPOSITORY = Path(__file__).resolve().parents[2]
 
 

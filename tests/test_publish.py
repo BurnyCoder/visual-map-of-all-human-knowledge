@@ -12,8 +12,13 @@ def test_remote_object_identity_uses_git_or_lfs_representation(tmp_path):
 
 
 def test_only_reader_artifacts_can_be_published(tmp_path):
-    for name in ["manifest.json","articles.pmtiles","provenance.json","packs/cards-0000.bin","index/cards/0.json","scratch/other.bin","unrelated.parquet"]:
+    public = {"manifest.json", "articles.pmtiles", "provenance.json"}
+    for kind in ("cards", "search", "browse", "families"):
+        public.update((f"packs/{kind}-0000.bin", f"index/{kind}/0.json"))
+    local_only = {"scratch/other.bin", "unrelated.parquet", "packs/embeddings-0000.bin",
+                  "index/embeddings/0.json", "packs/cards-0000.building"}
+    for name in public | local_only:
         file=tmp_path/name
         file.parent.mkdir(parents=True,exist_ok=True)
         file.touch()
-    assert set(version_files(tmp_path))=={"manifest.json","articles.pmtiles","provenance.json","packs/cards-0000.bin","index/cards/0.json"}
+    assert set(version_files(tmp_path)) == public
