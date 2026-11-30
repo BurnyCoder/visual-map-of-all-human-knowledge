@@ -12,6 +12,7 @@ from contextlib import closing
 from pathlib import Path
 
 from knowledge_atlas.pack import build_release, source_inventory
+from knowledge_atlas.pack_audit import audit as audit_artifacts
 from knowledge_atlas.pack_catalog import readonly
 from knowledge_atlas.pack_geometry import TerritoryMap
 from knowledge_atlas.pack_evaluate import add_topic_baseline, audit_sample, calculate
@@ -24,6 +25,17 @@ def square(key, west):
     ring = [[west, -2], [west + 4, -2], [west + 4, 2], [west, 2], [west, -2]]
     return {"type": "Feature", "properties": {"id": key, "title": key},
             "geometry": {"type": "Polygon", "coordinates": [ring]}}
+
+
+def certify_navigation(state, pairs=None):
+    """An embedded independent-reference receipt; tests require no separately named sidecar."""
+    state.update(publisher_navigation_checked=True,navigation_exact_set_verified=True)
+    for i,part in enumerate(state["parts"]):
+        rows = (pairs or {}).get(i,[])
+        digest = hashlib.sha256("".join(f"{pid}\t{rev}\n" for pid,rev in sorted(rows)).encode("ascii")).hexdigest()
+        part.update(publisher_navigation_checked=True,navigation_exact_set_verified=True,
+                    navigation_expected_count=len(rows),navigation_emitted_count=len(rows),
+                    navigation_expected_pairs_sha256=digest,navigation_emitted_pairs_sha256=digest)
 
 
 class PackTests(unittest.TestCase):
@@ -104,6 +116,7 @@ class PackTests(unittest.TestCase):
         source = self.corpus / "corpus-manifest.json"
         manifest = json.loads(source.read_text())
         manifest.update(complete=True,expected_parts=2,publisher_navigation_checked=True)
+        certify_navigation(manifest)
         (self.corpus/"outline-anchors.json").write_text('{"anchors":{}}')
         manifest["parts"][0]["source_id_sha256"] = "wrong"
         source.write_text(json.dumps(manifest))
@@ -130,9 +143,15 @@ class PackTests(unittest.TestCase):
             build_release(self.corpus,self.territories,self.out,self.work,max_zoom=5)
         state["publisher_navigation_checked"] = True
         source.write_text(json.dumps(state))
+        with self.assertRaisesRegex(ValueError,"navigation"):
+            build_release(self.corpus,self.territories,self.out,self.work,max_zoom=5)
+        certify_navigation(state)
+        source.write_text(json.dumps(state))
         full = build_release(self.corpus,self.territories,self.out,self.work,max_zoom=5)
         self.assertTrue(full["complete"])
         self.assertTrue(full["publisherNavigationChecked"])
+        self.assertTrue(full["navigationExactSetVerified"])
+        self.assertTrue(all(part["navigationExactSetVerified"] for part in full["parts"]))
 
     def test_placement_is_repeatable_and_inside_holes(self):
         mask = square("culture", 10)
@@ -231,6 +250,28 @@ class PackTests(unittest.TestCase):
         self.assertEqual([row["id"] for row in audit["multiDomain"]["cases"]],[12])
         self.assertEqual(audit["lowLink"]["eligible"],4)
         self.assertTrue(all(not row["evidenceDomains"] for row in audit["lowLink"]["cases"] if row["id"]!=12))
+        # The altered public card is internally self-consistent but cites the wrong
+        # source revision for the correct ID. Preserve valid gzip and directory lengths.
+        index_path = base/"index"/"cards"/"0.json"
+        directory = json.loads(index_path.read_bytes())
+        block_path = base/"packs"/"cards-0000.bin"
+        published = json.loads(gzip.decompress(block_path.read_bytes()))
+        published[0].update(rev=1002,source="https://en.wikipedia.org/w/index.php?oldid=1002")
+        altered = gzip.compress(json.dumps(published).encode(),mtime=0)
+        block_path.write_bytes(altered)
+        directory["pages"][0][4] = len(altered)
+        index_path.write_text(json.dumps(directory))
+        with closing(readonly(self.work/release["version"]/"catalog.sqlite")) as db:
+            corrupted = audit_artifacts(db,base,release["buckets"],5,lambda _:None)
+        self.assertFalse(corrupted["revisionPairs"]["verified"])
+        self.assertFalse(corrupted["disambiguation"]["verified"])
+        self.assertFalse(corrupted["artifactPass"])
+        # Counts and expected/emitted digests agree, but one recorded revision is wrong.
+        # The independent pack readback must detect this without relying on either summary flag.
+        certify_navigation(manifest,{0:[(2,1002),(4,104)],1:[(11,111)]})
+        (self.corpus/"corpus-manifest.json").write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError,"navigation.*digest"):
+            build_release(self.corpus,self.territories,self.out,self.work,catalog=self.catalog,max_zoom=5)
 
     def test_alternate_domains_preserve_evidence_and_change_release_identity(self):
         with closing(sqlite3.connect(self.corpus/"part-1.sqlite")) as db, db:

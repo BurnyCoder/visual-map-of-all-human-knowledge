@@ -54,7 +54,9 @@ Disambiguation cards carry `disambiguation: true` and one of three `navigationPl
 
 For local range testing, run `uv run python -m knowledge_atlas.pack_serve --root D:\AI\knowledge-atlas-20261101\preview-release` and open the returned base URL with `openAtlas`. This service binds to loopback. The full-run evaluation matches the frozen subject crosswalk to the published canonical IDs, writes row-level cases and exclusions to `results/`, and samples the two preregistered audit strata. Synthetic fixtures exercise the entire client and archive code path and use their own temporary databases.
 
-Use `uv run python -m knowledge_atlas.pack --wait-complete` to start packaging automatically once the official corpus has both its complete coverage inventory and its revision-matched disambiguation check. The public release records this second gate as `publisherNavigationChecked`.
+Use `uv run python -m knowledge_atlas.pack --wait-complete` to start packaging once the official corpus has its complete inventory and every partition has certified its navigation membership. For each flagged article, the packer hashes the ASCII page ID, a tab, the revision ID and a newline in ascending page-ID order. It compares its own count and SHA-256 with both expected and emitted values embedded in the source manifest. The public manifest records `publisherNavigationChecked`, `navigationExactSetVerified`, and each partition's three pair digests. Earlier previews remain readable.
+
+The artifact audit repeats this SHA-256 comparison over the decoded public cards for every canonical article and separately for the disambiguation subset. `coverage.revisionPairs` reports the source and published digests. A valid citation URL paired with an incorrect revision fails this gate.
 
 ### Reading the qualitative cases
 
