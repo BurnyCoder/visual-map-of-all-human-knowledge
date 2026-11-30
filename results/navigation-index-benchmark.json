@@ -1,0 +1,64 @@
+{
+  "at": "2026-11-30T16:06:06+00:00",
+  "sqlite_version": "3.53.1",
+  "source": {
+    "captured_at_utc": "2026-11-30T16:03:02.825693+00:00",
+    "original_workspace": "tmp\\corpus-local-join\\join-48234153-yoxy7rlc\\derived\\corpus\\part-048234153.sqlite",
+    "file": "part-048234153.sqlite",
+    "bytes": 373284864,
+    "sha256": "c41386f75b4d1266108a4fbd7fc1487250d76c097283704be02ee07d80100ad8",
+    "source_id_sha256": "3f8d41b23fffff9a2f52143e3ac19d616782e98beb60bc827885dc76454ffa0d",
+    "source_audit_pass": true,
+    "articles": 378411,
+    "redirects": 712986
+  },
+  "scope": "Measure an optional partial index on a private copy of one audited SQL partition.\n\nThe control and candidate use the same case-sensitive prefix predicate. Both\norders alternate on one warmed workspace image. These exploratory timings\ncover the query and materialization of matching page/revision pairs. Acquisition,\ndurable bulk-disk writes and transfer are outside the measured intervals.",
+  "predicate": "substr(why,1,20)='Disambiguation page.'",
+  "plans": {
+    "table_scan": [
+      "SCAN articles"
+    ],
+    "partial_index": [
+      "SCAN articles USING INDEX atlas_navigation_pairs"
+    ]
+  },
+  "added_bytes": 266240,
+  "construction_seconds": 0.886746200005291,
+  "pairs": 13640,
+  "pair_sha256": "81c0a095b521dc950574f61f83e24f16da0e6b56a052d058e09d048eadbec110",
+  "temporary_update_and_rollback_verified": true,
+  "runs": [
+    {
+      "method": "table_scan",
+      "seconds": 0.4546820000105072
+    },
+    {
+      "method": "partial_index",
+      "seconds": 0.0178369999921415
+    },
+    {
+      "method": "partial_index",
+      "seconds": 0.015916200005449355
+    },
+    {
+      "method": "table_scan",
+      "seconds": 0.5417401999875437
+    },
+    {
+      "method": "table_scan",
+      "seconds": 0.5357803000079002
+    },
+    {
+      "method": "partial_index",
+      "seconds": 0.01751420000800863
+    },
+    {
+      "method": "partial_index",
+      "seconds": 0.01564430000144057
+    },
+    {
+      "method": "table_scan",
+      "seconds": 0.5161439999938011
+    }
+  ]
+}

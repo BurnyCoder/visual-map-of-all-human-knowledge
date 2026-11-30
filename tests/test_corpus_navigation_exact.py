@@ -19,6 +19,7 @@ from knowledge_atlas.corpus import id_digest, part_name
 from knowledge_atlas.corpus_census import REVISION_FLAG, census, checkpoint_verified_copy
 from knowledge_atlas.corpus_fetch import atomic_json
 from knowledge_atlas.corpus_navigation import PAIR
+from knowledge_atlas.corpus_navigation_sql import INDEX, install_index
 
 
 class NavigationExactTests(unittest.TestCase):
@@ -81,6 +82,7 @@ class NavigationExactTests(unittest.TestCase):
         self.assertEqual(proof["navigation_expected_pairs_sha256"], expected_hash)
         self.assertEqual(proof["navigation_emitted_pairs_sha256"], expected_hash)
         self.assertEqual(proof["matching_publisher_pairs"], 2)
+        self.assertFalse(proof["navigation_index_present"])
         self.assertEqual(exact.certify_part(self.root, 10, self.candidates, "cache"), proof)
         manifest = self.folder / "corpus-manifest.json"
         atomic_json(manifest, dict(snapshot="2026-11-01", complete=True, expected_parts=1, parts=[self.part]))
@@ -90,6 +92,30 @@ class NavigationExactTests(unittest.TestCase):
         self.assertTrue(json.loads(manifest.read_text())["navigation_exact_set_verified"])
         with patch.object(exact,"atomic_json",side_effect=AssertionError("Unchanged publication was rewritten")):
             self.assertTrue(exact.publish_global(self.root, catalog, {10:set()}, {10:proof}))
+
+    def test_indexed_production_readback_and_rollback_preserve_revision_identity(self):
+        with closing(sqlite3.connect(self.target)) as db:
+            install_index(db)
+            db.commit()
+        original = exact.emitted_set
+        readings = 0
+
+        def interrupt_second_read(connection):
+            nonlocal readings
+            readings += 1
+            if readings == 2:
+                raise InterruptedError("stop before second readback")
+            return original(connection)
+
+        with patch.object(exact,"emitted_set",side_effect=interrupt_second_read), self.assertRaises(InterruptedError):
+            exact.certify_part(self.root,10,self.candidates,"cache")
+        with closing(sqlite3.connect(self.target)) as db:
+            self.assertEqual(original(db),{(10,101),(13,105)})
+        proof=exact.certify_part(self.root,10,self.candidates,"cache")
+        self.assertTrue(proof["navigation_index_present"])
+        self.assertTrue(any(INDEX in row for row in proof["sql_query_plan"]))
+        self.assertEqual(proof["corrected_markers"],1)
+        self.assertEqual(proof["navigation_emitted_pairs_sha256"],exact.pair_hash({(10,101),(11,102),(13,105)}))
 
     def test_interruption_after_database_commit_before_stamp_is_recoverable(self):
         def interrupt_stamp(path, data):

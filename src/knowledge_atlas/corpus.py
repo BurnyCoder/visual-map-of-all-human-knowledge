@@ -31,6 +31,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from knowledge_atlas.corpus_classify import ROOT_OUTLINE, REGIONS, build_anchors, place
 from knowledge_atlas.corpus_fetch import DEFAULT_ROOT, SNAPSHOT, atomic_json, now
+from knowledge_atlas.corpus_navigation_sql import PREFIX as NAVIGATION_PREFIX, install_index
 from knowledge_atlas.corpus_text import AMBIGUOUS, SENSITIVE, canonical_title, display_fields, wiki_fields
 
 
@@ -259,7 +260,7 @@ def finish_part(number: int, root_name: str, anchors: dict, cirrus_names: list[s
             sections = json.loads(sections)
             home, reason = place(title, topics, links, anchors)
             if disamb:
-                reason = "Disambiguation page. " + reason
+                reason = NAVIGATION_PREFIX + " " + reason
             raw_lead = extracted or fallback
             lead, sections, links = display_fields(title, raw_lead, sections, links, ["weapon"] if raw_sensitive or entry_sensitive else [])
             if not lead:
@@ -275,6 +276,8 @@ def finish_part(number: int, root_name: str, anchors: dict, cirrus_names: list[s
             missing += not bool(raw_lead)
             disambs += bool(disamb)
             uncertain += home == "uncertain"
+        if memory_join:
+            install_index(conn)
         conn.commit()
         count = conn.execute("SELECT COUNT(*) FROM articles").fetchone()[0]
         aliases = conn.execute("SELECT COUNT(*) FROM redirects").fetchone()[0]

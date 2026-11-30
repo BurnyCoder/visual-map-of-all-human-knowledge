@@ -22,14 +22,11 @@ import time
 if __package__ in (None, ""):
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from knowledge_atlas.corpus_fetch import atomic_json, now
-from knowledge_atlas.corpus_navigation_exact import PREFIX, emitted_set, pair_hash
+from knowledge_atlas.corpus_navigation_exact import pair_hash
+from knowledge_atlas.corpus_navigation_sql import EMITTED_QUERY, PREDICATE, PREFIX, emitted_set, install_index
 
-# SQLite permits deterministic literal predicates in partial indexes and uses
-# matching query terms to establish implication. https://www.sqlite.org/partialindex.html
-PREDICATE = f"substr(why,1,{len(PREFIX)})='{PREFIX}'"
-INDEX = "atlas_navigation_pairs"
 QUERIES = {"table_scan": f"SELECT id,rev FROM articles NOT INDEXED WHERE {PREDICATE}",
-           "partial_index": f"SELECT id,rev FROM articles WHERE {PREDICATE}"}
+           "partial_index": EMITTED_QUERY}
 
 
 def benchmark(source: Path, receipt: dict, scratch: Path, *, reserve_bytes: int = 4*1024**3) -> dict:
@@ -53,7 +50,7 @@ def benchmark(source: Path, receipt: dict, scratch: Path, *, reserve_bytes: int 
             page_size = db.execute("PRAGMA page_size").fetchone()[0]
             pages_before = db.execute("PRAGMA page_count").fetchone()[0]
             start = time.perf_counter()
-            db.execute(f"CREATE INDEX {INDEX} ON articles(id,rev) WHERE {PREDICATE}")
+            install_index(db)
             db.commit()
             build_seconds = time.perf_counter()-start
             pages_after = db.execute("PRAGMA page_count").fetchone()[0]
