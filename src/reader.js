@@ -23,6 +23,10 @@ export function articlePane(a,data,region,lessons) {
   const path=(a.paths??[])[0];
   const branchSource=path&&data.byTitle.get(data.catalog[path[0]]?.[path[1]]?.wiki);
   const why=esc(a.why).replace(/Wikipedia revision (\d+)/gi,(_,n)=>source(wiki('',n),'Wikipedia revision '+n));
+  // Cite the rule that actually supplied the placement of this kind of page.
+  const placementSource=a.disambiguation
+    ? source('https://en.wikipedia.org/w/index.php?oldid=1378586404','Wikipedia disambiguation guideline')
+    : path?'':source('https://meta.wikimedia.org/w/index.php?oldid=30923401','Wikimedia topic model');
   const dom=region?.properties??{id:a.domain,label:a.domain??'Unplaced',color:'#bbb'};
   const sections=sectionIndex(a).map(s=>`<a href="${pathTo('article',a.id,'section',s.anchor)}">${esc(s.name)} ${icon('next',12)}</a>`);
   const alternates=(a.alternateDomains??[]).filter(x=>data.regions.has(x.domain)).map(x=>{
@@ -34,7 +38,7 @@ export function articlePane(a,data,region,lessons) {
     <h2>${esc(a.title)}</h2><div class="reader-actions">${source(wp,'Wikipedia revision')}<button data-act="share">${icon('share',14)} Share</button></div>
     <p class="reader-intro">${esc(a.lead||'This entry is indexed from the cited Wikipedia revision. The source page gives its available description and navigation.')}</p>
     ${units.length?`<h3>Interactive lessons</h3><div class="link-list">${units.map(l=>`<a class="article-link" href="${pathTo('lesson',l.id)}">${icon('lesson',16)}<span>${esc(l.title)}</span>${icon('next',14)}</a>`).join('')}</div>`:''}
-    <details class="reader-section" open><summary>Why here? ${icon('down',14)}</summary><p>${why}</p>${!path?source('https://meta.wikimedia.org/wiki/Machine_learning_models/Production/Language_agnostic_link-based_article_topic','Wikimedia topic model'):''}${path?`<a class="mini-link" href="${pathTo(path[0]==='routes'?'route':'subject',path[1],path[2],path[3])}">Explore this branch ${icon('arrow',13)}</a>`:''}${(a.paths?.length??0)>1?`<div class="path-chips">${a.paths.slice(1,7).map(([kind,k,f,fam])=>`<a href="${pathTo(kind==='routes'?'route':'subject',k,f,fam)}">${esc(fam||f||k)}</a>`).join('')}</div>`:''}</details>
+    <details class="reader-section" open><summary>Why here? ${icon('down',14)}</summary><p>${why}</p>${placementSource}${path?`<a class="mini-link" href="${pathTo(path[0]==='routes'?'route':'subject',path[1],path[2],path[3])}">Explore this branch ${icon('arrow',13)}</a>`:''}${(a.paths?.length??0)>1?`<div class="path-chips">${a.paths.slice(1,7).map(([kind,k,f,fam])=>`<a href="${pathTo(kind==='routes'?'route':'subject',k,f,fam)}">${esc(fam||f||k)}</a>`).join('')}</div>`:''}</details>
     ${branchSource?`<div class="attribution">Branch context · ${source(wiki(branchSource.title,branchSource.rev),branchSource.title)}</div>`:''}
     ${alternates.length?`<details class="reader-section" open><summary>Other subject memberships ${icon('down',14)}</summary><ul>${alternates.join('')}</ul></details>`:''}
     ${edges.length?`<h3>Cited connections</h3>${edges.map(c=>`<a class="article-link" href="${pathTo('connection',c.id)}">${icon('link',16)}<span>${esc(c.label)}</span>${icon('next',14)}</a>`).join('')}`:''}

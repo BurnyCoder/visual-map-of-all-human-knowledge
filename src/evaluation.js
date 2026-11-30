@@ -15,13 +15,23 @@ function sourceProgress(info) {
     <dt>Article IDs enumerated from XML</dt><dd>${countLabel(info.source_canonical_ids)}</dd>
     <dt>Article records with completed source checks</dt><dd>${countLabel(info.published_articles)}</dd></dl>`;
 }
-function comparison(view,field) {
+export function comparison(view,field) {
   if(!view)return '<p>The held-out comparison runs after every article passes the snapshot coverage checks. The published protocol specifies the baselines, eligible pages and decision rule.</p>';
   const fields=Object.keys(view.perField),selected=fields.includes(field)?field:'';
   const row=selected?view.perField[selected]:view.macro;
-  return `<label class="scope-label">Reference field <select id="eval-field"><option value="">All fields · macro average</option>${fields.map(f=>`<option value="${esc(f)}" ${f===selected?'selected':''}>${esc(f)}</option>`).join('')}</select></label>
-    <div class="comparison-bars">${Object.entries(methods).map(([key,name])=>`<div><span>${name}</span><meter aria-label="${name}" min="0" max="1" value="${row[key]??0}"></meter><strong>${row[key]===null?'No cases':percent(row[key])}</strong></div>`).join('')}</div>
-    <p>${countLabel(selected?row.n:view.n)} held-out pages. The paired 95% interval for the overall change in agreement is ${view.pairedDifference95.map(x=>(x*100).toFixed(2)).join(' to ')} percentage points. The preregistered improvement hypothesis was ${esc(view.decision)} on this reference set.</p>`;
+  const selector=`<label class="scope-label">Reference field <select id="eval-field"><option value="">All fields · macro average</option>${fields.map(f=>`<option value="${esc(f)}" ${f===selected?'selected':''}>${esc(f)}</option>`).join('')}</select></label>`;
+  if(selected&&row.n===0)return selector+'<p>No eligible pages in this reference field.</p>';
+  // Each method's interval and the paired change come from the same saved resamples as the report.
+  const intervals=selected?row.agreement95:view.macro95;
+  const bars=Object.entries(methods).map(([key,name])=>{
+    const ci=intervals?.[key];
+    const band=ci?`<small>95% interval · ${ci.map(percent).join(' to ')}</small>`:'';
+    return `<div><span>${name}</span><meter aria-label="${name}" min="0" max="1" value="${row[key]}"></meter><strong>${percent(row[key])}</strong>${band}</div>`;
+  }).join('');
+  const paired=selected?row.pairedDifference95:view.pairedDifference95;
+  const change=paired?`The paired 95% interval for the change from topics alone to the combined method is ${paired.map(x=>(x*100).toFixed(2)).join(' to ')} percentage points.`:'';
+  const decision=selected?'':` The preregistered improvement hypothesis was ${esc(view.decision)} on this reference set.`;
+  return selector+`<div class="comparison-bars">${bars}</div><p>${countLabel(selected?row.n:view.n)} held-out pages. ${change}${decision}</p>`;
 }
 
 export function mountEvaluation(host,url,publicURL) {
@@ -31,7 +41,7 @@ export function mountEvaluation(host,url,publicURL) {
     const pub=sample.published;
     host.innerHTML=`<p class="list-meta">${sample.mode==='live'?'Live local build':'Published checkpoint'} · ${esc(at)} UTC</p>
       <section><h2>Article coverage</h2><p>${pub?`<b>${countLabel(pub.articles)}</b> articles verified on the public data host · ${pub.complete?'complete snapshot':'partial edition'}.`:'The public release has not yet been measured.'}</p>${sourceProgress(sample.corpus)}</section>
-      <section><h2>Placement agreement</h2>${comparison(sample.evaluation,field)}${source(repo+'/blob/main/reports/preregistration.md','Preregistered analysis')}</section>
+      <section><h2>Placement agreement</h2>${comparison(sample.evaluation,field)}${source(repo+'/blob/main/reports/preregistration.md','Preregistered analysis')} · ${source(repo+'/blob/157dae7/reports/preregistration-disambiguation.md','Disambiguation rule')}</section>
       <section><h2>Reader checks</h2><dl class="measure-pairs">${Object.entries(sample.checks).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${countLabel(v.passed)} / ${countLabel(v.tested)} passed</dd>`).join('')}</dl>
       ${source(repo+'/tree/main/results','Measurements and test cases')}</section>`;
     host.querySelector('#eval-field')?.addEventListener('change',event=>{field=event.target.value;draw();host.querySelector('#eval-field').focus();});
