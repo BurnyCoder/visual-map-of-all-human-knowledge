@@ -1,6 +1,6 @@
 // Diagram controls call the same pure models that the analytical tests exercise.
 import { sample, fixed, rad, bayes, interference, equilibrium, inheritance, feedback, astar, descent, attention } from './models.js';
-import { TEAL, CORAL, BLUE, GOLD, INK, VIOLET, bars, box, circle, drawing, element, legend, line, lineChart, output, pick, range, textAt } from './graphics.js';
+import { TEAL, CORAL, BLUE, GOLD, INK, bars, box, circle, drawing, element, legend, line, lineChart, output, pick, range, textAt } from './graphics.js';
 const percent = n => fixed(n * 100, 1) + '%';
 
 export const stemAI = {

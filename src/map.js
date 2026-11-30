@@ -118,9 +118,11 @@ export class AtlasMap {
     for(const f of this.regions.values()){
       const p=f.properties,[x,y]=t.apply(plane(p.center));
       if(!within([x,y])||!this.showLabels||p.id==='uncertain'&&ratio<2)continue;
-      const font=Math.max(12,Math.min(27,(w<570?16:20)*Math.min(1.25,Math.sqrt(ratio))));
-      pointsLabel(labels,p.label,x,y,'region-title',{fill:p.ink,'font-size':font,'data-region':p.id,'text-anchor':'middle'});
-      taken.push([x-p.label.length*font*.26-3,y-font,x+p.label.length*font*.26+3,y+5]);
+      const smallOverview=w<570&&ratio<1.6;
+      const name=smallOverview?({culture:'Arts',mathematics:'Maths',nature:'Nature','human-activities':'Activities',reference:'Reference'}[p.id]??p.label):p.label;
+      const font=Math.max(11,Math.min(27,(smallOverview?12.5:w<570?16:20)*Math.min(1.25,Math.sqrt(ratio))));
+      pointsLabel(labels,name,x,y,'region-title',{fill:p.ink,'font-size':font,'data-region':p.id,'text-anchor':'middle'});
+      taken.push([x-name.length*font*.26-3,y-font,x+name.length*font*.26+3,y+5]);
     }
     const selected=this.selectedArticle;
     const towns=selected&&this.selectedId?[{...selected,xy:plane([selected.lon,selected.lat])},...this.towns.filter(town=>town.id!==selected.id)]:this.towns;
@@ -131,7 +133,7 @@ export class AtlasMap {
       if(!selected&&ratio<1.5&&i%2===1&&i>30)continue;
       pts.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${radius}" fill="${ink}" opacity="${selected?1:ratio>2?.76:.54}" pointer-events="none"/>`);
       if(selected)pts.push(`<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="${ink}" stroke-width="1.6"/>`);
-      if(!this.showLabels||(!selected&&i>(ratio>4?500:ratio>2?95:24)))continue;
+      if(!this.showLabels||(!selected&&(w<570&&ratio<1.6||i>(ratio>4?500:ratio>2?95:24))))continue;
       const font=ratio>2?12.5:10.5, label=a.title.length>33?a.title.slice(0,31)+'…':a.title;
       const box=[x+4,y-font,x+8+label.length*font*.52,y+3];
       if(selected||!collides(box,taken)){
@@ -152,6 +154,8 @@ export class AtlasMap {
     if(this.gl){
       const center=geographic(t.invert([w/2,h/2]));
       this.gl.jumpTo({center,zoom:Math.log2(t.k*360/128)});
+      const visibility=this.showPoints?'visible':'none';
+      if(this.gl.getLayoutProperty('bulk-articles','visibility')!==visibility)this.gl.setLayoutProperty('bulk-articles','visibility',visibility);
     }
     this.onPosition?.(ratio);
   }

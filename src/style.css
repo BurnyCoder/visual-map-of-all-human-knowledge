@@ -180,4 +180,17 @@ dialog::backdrop{background:#293c345e}
  .map-tools-top{top:11px;left:11px;right:11px}.map-tools-bottom{left:11px;right:11px;bottom:13px}.north-rose{top:60px;right:13px}.north-rose .rose{width:44px;height:44px}.map-key{font-size:8px;gap:6px;padding:5px 7px}.cartouche .map-edition{font-size:6px}.edition-date{font-size:14px}
  .reader{top:auto;bottom:0;left:0;right:0;width:100%;max-height:60%;border-radius:12px 12px 0 0}.reader-body{padding:14px 18px}.reader-body h2{font-size:29px}.page-view{padding:20px 14px}.page-head h1{font-size:37px}.status{padding:0 8px;font-size:9px}.status button{font-size:9px}#status-middle{display:none}.page-grid{grid-template-columns:1fr}.guide-footer{padding-bottom:9px}}
 @media(max-width:400px){.main-nav a{padding:6px}.brand span{font-size:23px}.masthead{padding:0 8px}.map-key{display:none}}
+@media(max-width:799px) and (min-height:600px){
+ .world-home:not(.guide-open){flex-direction:column}
+ .world-home:not(.guide-open) .canvas-area{order:0;min-height:0;flex:1}
+ .world-home:not(.guide-open) #guide{order:1;position:relative;top:auto;left:auto;bottom:auto;transform:none;width:100%;flex:0 0 clamp(208px,34dvh,286px);border:0;border-top:1px solid #b5c3b4;box-shadow:0 -4px 16px #485d4510}
+ .world-home:not(.guide-open) .guide-heading,.world-home:not(.guide-open) .guide-footer{display:none}
+ .world-home:not(.guide-open) .switch-tabs{align-self:flex-start;min-width:225px;margin:10px 13px 4px}
+ .world-home:not(.guide-open) .guide-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 5px;padding:1px 9px 8px}
+ .world-home:not(.guide-open) .guide-list .list-row{min-height:42px;gap:6px;padding:5px 3px}
+ .world-home:not(.guide-open) .guide-list .list-row strong{font-size:11px}
+ .world-home:not(.guide-open) .guide-list .list-row small,.world-home:not(.guide-open) .guide-list .list-row>.icon:last-child{display:none}
+ .world-home:not(.guide-open) .guide-list .tone-icon{height:27px;width:27px;border-radius:8px}
+ .world-home:not(.guide-open) .guide-list .tone-icon svg{height:16px;width:16px}
+}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}

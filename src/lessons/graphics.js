@@ -95,11 +95,6 @@ export function tiles(items) {
   }
   return list;
 }
-export function paragraphs(...lines) {
-  const result = element('div', 'lesson-prose');
-  for (const text of lines) result.append(element('p', '', text));
-  return result;
-}
 export const output = (figure, value, meaning) => ({ figure, value, meaning });
 export const range = (key, label, min, max, step, initial, unit = '') => ({ type: 'range', key, label, min, max, step, initial, unit });
 export const pick = (key, label, options, initial = 0) => ({ type: 'pick', key, label, options, initial });

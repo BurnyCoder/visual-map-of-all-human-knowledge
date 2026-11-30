@@ -154,6 +154,7 @@ async function render(){
   if(!state.data)return;
   const epoch=++state.epoch;state.cleanup?.();state.cleanup=null;
   const parts=parseRoute();state.renderParts=parts;const [kind,key,field,family]=parts;
+  $('.workspace').classList.toggle('world-home',!kind||kind==='content');
   if(kind!=='article'&&kind!=='connection')state.lastBranch=null;
   dismissReader();$('#page').hidden=true;$('#page').replaceChildren();
   $('#layer-menu').hidden=true;state.layerOpen=false;$('.layer-button').setAttribute('aria-expanded','false');

@@ -1,0 +1,97 @@
+/** End-to-end tests use the deployed interface, keyboard, URL history and a failed data request. */
+import assert from 'node:assert/strict';
+import {mkdir, writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {chromium} from 'playwright';
+
+const target=process.argv[2]||'http://127.0.0.1:4174/';
+const browser=await chromium.launch({headless:true,...(process.env.ATLAS_CHROMIUM?{executablePath:process.env.ATLAS_CHROMIUM}:{})});
+const cases=[],errors=[];
+const evidence=resolve('docs/figures');
+await mkdir(evidence,{recursive:true});
+const stamp=()=>new Date().toISOString();
+
+async function check(label,fn,width){
+  try{await fn();cases.push({label,width,status:'pass'});}
+  catch(error){cases.push({label,width,status:'fail',message:error.message.split('\n')[0]});throw error;}
+}
+try{
+  for(const [width,height] of [[1420,860],[390,844]]){
+    const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,isMobile:width<500,hasTouch:width<500});
+    const page=await context.newPage();
+    page.on('pageerror',error=>errors.push({width,message:error.message}));
+    await page.goto(target);
+    await page.locator('.region-title').first().waitFor();
+    await page.evaluate(()=>document.fonts.ready);
+    const root=()=>page.getByRole('link',{name:'Knowledge Atlas, home'}).click();
+    await check('Accessible overview and responsive world map',async()=>{
+      assert.equal(await page.locator('.region').count(),14);
+      assert.ok(await page.locator('.region-title').count()>=13);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await page.screenshot({path:resolve(evidence,width<500?'atlas-phone.png':'atlas-world.png')});
+    },width);
+    await check('All seven specialist entry points lead to article families',async()=>{
+      for(const key of ['stem','ai','philosophy','intelligence','physics','mathematics','futurology']){
+        await root();await page.locator(`#guide a[href="#/route/${key}"]`).click();
+        await page.locator('#guide .branch-rows a').first().click();
+        await page.locator('#guide .branch-rows a').first().click();
+        await page.locator('#guide .branch-rows a[href^="#/article/"]').first().click();
+        await page.locator('#reader a[href*="oldid="]').first().waitFor();
+      }
+    },width);
+    await check('Culture to Twill and back through browser history',async()=>{
+      await root();await page.locator('.region-title[data-region="culture"]').click();
+      await page.locator('#guide a[href$="Textile%20arts"]').click();
+      await page.locator('#guide a[href$="/Weaving"]').click();
+      await page.locator('#guide').getByRole('link',{name:'Twill',exact:true}).click();
+      await page.locator('#reader').getByRole('heading',{name:'Twill',exact:true}).waitFor();
+      assert.match(await page.locator('#reader').innerText(),/diagonal ribs/i);
+      assert.match(await page.locator('#reader a[href*="oldid="]').first().getAttribute('href'),/oldid=\d+/);
+      await page.goBack();await page.locator('#guide h1').getByText('Weaving',{exact:true}).waitFor();
+    },width);
+    await check('Find an article and inspect a sourced cross-field connection',async()=>{
+      await root();await page.locator('[data-act="search"]').click();
+      await page.getByRole('searchbox').fill('Fourier analysis');
+      await page.locator('#search-results').getByRole('link',{name:/Fourier analysis/i}).first().click();
+      await page.locator('#reader a[href="#/connection/fourier-ligo"]').click();
+      await page.locator('#reader a[href*="gwosc.org"]').waitFor();
+      await page.locator('#reader').getByRole('link',{name:'First observation of gravitational waves',exact:true}).click();
+      await page.locator('#reader h2').getByText('First observation of gravitational waves',{exact:true}).waitFor();
+      const deep=page.url();await page.reload();await page.locator('#reader h2').waitFor();
+      assert.equal(page.url(),deep);
+    },width);
+    await check('Map controls and keyboard zoom',async()=>{
+      await root();await page.locator('[data-act="layers"]').click();
+      await page.getByLabel('Terrain contours').uncheck();
+      assert.equal(await page.locator('.relief-lines').isVisible(),false);
+      await page.getByLabel('Terrain contours').check();await page.locator('[data-act="layers"]').click();
+      const initial=Number(await page.locator('.canvas-area').getAttribute('data-scale'));
+      await page.locator('[data-act="zoom-in"]').click();
+      await page.waitForFunction(v=>Number(document.querySelector('.canvas-area').dataset.scale)>v,initial);
+      await page.locator('#map-art').focus();await page.keyboard.press('Home');
+      await page.waitForFunction(()=>Number(document.querySelector('.canvas-area').dataset.scale)===1);
+    },width);
+    await check('Keyboard outline and citation access',async()=>{
+      await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Outline'}).click();
+      await page.getByText('Culture and the arts',{exact:true}).last().click();
+      await page.locator('.outline-territory[open] summary').getByText('Textile arts',{exact:true}).click();
+      await page.locator('.outline-territory[open] summary').getByText('Weaving',{exact:true}).click();
+      await page.locator('.outline-territory[open]').getByRole('link',{name:'Twill',exact:true}).focus();await page.keyboard.press('Enter');
+      await page.locator('#reader h2').getByText('Twill',{exact:true}).waitFor();
+    },width);
+    await check('Bundled cards survive data-host interruption',async()=>{
+      await page.route('https://huggingface.co/**',route=>route.abort());
+      await page.reload();await page.locator('#reader h2').getByText('Twill',{exact:true}).waitFor();
+      await page.goto(new URL('#/article/99999999999',target).href);
+      await page.getByText('Article could not load',{exact:true}).waitFor();
+      await page.getByRole('button',{name:'Retry article'}).waitFor();
+    },width);
+    await context.close();
+  }
+}finally{
+  await browser.close();await mkdir('results',{recursive:true});
+  const report={recorded:stamp(),target,cases,errors};
+  await writeFile('results/atlas-browser.json',JSON.stringify(report,null,2)+'\n');
+  console.log(JSON.stringify({target,passed:cases.filter(c=>c.status==='pass').length,failed:cases.filter(c=>c.status==='fail').length,errors}));
+}
+assert.equal(errors.length,0);

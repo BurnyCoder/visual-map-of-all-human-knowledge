@@ -1,8 +1,8 @@
 // Views of empirical data read versioned static products from lesson_assets.py.
 // Hypothetical curves, observed measurements and archived forecasts are labeled
 // at the point of use; variable-width plots keep the original units visible.
-import { brier, fixed, lightDelay, sample } from './models.js';
-import { BLUE, CORAL, GOLD, INK, TEAL, bars, circle, drawing, element, legend, line, lineChart, output, pick, range, textAt, tiles } from './graphics.js';
+import { brier, fixed, lightDelay } from './models.js';
+import { BLUE, CORAL, TEAL, bars, circle, drawing, element, line, lineChart, output, pick, range, textAt, tiles } from './graphics.js';
 
 const percent = n => fixed(n*100,2)+'%';
 export const assetBase = () => new URL((import.meta.env?.BASE_URL || './') + 'data/lessons/', document.baseURI);

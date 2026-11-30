@@ -1,7 +1,7 @@
 // Scientific demonstrations use direct equations (models.js); measured strain
 // is handled separately in evidence.js to keep simulations visibly identified.
 import { chsh, euler, fixed, fourier, orbit, rad, sample, vortex } from './models.js';
-import { BLUE, CORAL, GOLD, INK, TEAL, circle, drawing, line, lineChart, output, pick, polyline, range, textAt } from './graphics.js';
+import { BLUE, CORAL, GOLD, TEAL, circle, drawing, line, lineChart, output, pick, polyline, range, textAt } from './graphics.js';
 export const physicsMath = {
   orbit:{
     controls:[range('speed','Speed relative to circular orbit',.55,1.30,.05,1),range('angle','True anomaly',0,360,5,50,'°')],
