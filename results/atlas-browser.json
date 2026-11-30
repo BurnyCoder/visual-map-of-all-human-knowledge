@@ -1,5 +1,5 @@
 {
-  "recorded": "2026-11-30T09:47:11.266Z",
+  "recorded": "2026-11-30T10:04:29.070Z",
   "target": "http://127.0.0.1:4174/",
   "cases": [
     {
@@ -18,12 +18,27 @@
       "status": "pass"
     },
     {
+      "label": "Zoomed map labels open fields and topic families",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
       "label": "Find an article and inspect a sourced cross-field connection",
       "width": 1420,
       "status": "pass"
     },
     {
+      "label": "A redirect title opens its canonical article",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
       "label": "Map controls and keyboard zoom",
+      "width": 1420,
+      "status": "pass"
+    },
+    {
+      "label": "Mouse-wheel map zoom",
       "width": 1420,
       "status": "pass"
     },
@@ -63,12 +78,27 @@
       "status": "pass"
     },
     {
+      "label": "Zoomed map labels open fields and topic families",
+      "width": 390,
+      "status": "pass"
+    },
+    {
       "label": "Find an article and inspect a sourced cross-field connection",
       "width": 390,
       "status": "pass"
     },
     {
+      "label": "A redirect title opens its canonical article",
+      "width": 390,
+      "status": "pass"
+    },
+    {
       "label": "Map controls and keyboard zoom",
+      "width": 390,
+      "status": "pass"
+    },
+    {
+      "label": "Two-finger map zoom",
       "width": 390,
       "status": "pass"
     },

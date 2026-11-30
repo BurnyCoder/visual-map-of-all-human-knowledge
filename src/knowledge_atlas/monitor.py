@@ -11,11 +11,14 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
+import subprocess
+import time
 from urllib.parse import urlsplit
 
 from .corpus import status
 from .corpus_fetch import DEFAULT_ROOT, now
 from .pack_store import write_json
+from .publish import DATASET
 
 
 def read_if_present(path):
@@ -60,6 +63,30 @@ def serve(root: Path, results: Path, site: Path, port: int):
         server.serve_forever()
 
 
+def publish_checkpoints(root: Path, results: Path, every: int):
+    """Refresh the small public status record during this build while preserving immutable map files."""
+    output=root/"status"/"build.json"
+    log_path=root/"logs"/"publication-status.jsonl"
+    log_path.parent.mkdir(parents=True,exist_ok=True)
+    while True:
+        doc=snapshot(root,results)
+        write_json(output,doc)
+        result=subprocess.run(["hf","upload",DATASET,str(output),"status/build.json","--type","dataset",
+                               "--commit-message","Refresh measured snapshot build progress","-q"],
+                              capture_output=True,text=True)
+        event={"at":now(),"event":"published" if result.returncode==0 else "retry",
+               "bytes":(doc["corpus"] or {}).get("acquired_bytes"),"receipt":(result.stdout or result.stderr).strip()[-500:]}
+        with log_path.open("a",encoding="utf-8") as log:
+            log.write(json.dumps(event)+"\n")
+        print(json.dumps(event),flush=True)
+        if every==0:
+            result.check_returncode()
+            return
+        if result.returncode==0 and (doc["published"] or {}).get("complete") and doc["evaluation"]:
+            return
+        time.sleep(every if result.returncode==0 else min(60,every))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
@@ -67,9 +94,15 @@ def main():
     parser.add_argument("--site", type=Path, default=Path("dist"))
     parser.add_argument("--save", type=Path, help="Write a frozen JSON snapshot for the published site")
     parser.add_argument("--serve", action="store_true")
+    parser.add_argument("--publish", action="store_true",help="Publish only the aggregated status JSON on Hugging Face")
+    parser.add_argument("--every", type=int, default=0,help="Seconds between public checkpoints, zero for once")
     parser.add_argument("--port", type=int, default=4186)
     args = parser.parse_args()
-    if args.serve:
+    if args.every<0:
+        parser.error("--every must be nonnegative")
+    if args.publish:
+        publish_checkpoints(args.root,args.results,args.every)
+    elif args.serve:
         serve(args.root, args.results, args.site, args.port)
     elif args.save:
         write_json(args.save, snapshot(args.root, args.results))

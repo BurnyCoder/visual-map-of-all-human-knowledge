@@ -4,6 +4,7 @@
 import {select} from 'd3-selection';
 import {zoom, zoomIdentity} from 'd3-zoom';
 import {esc} from './ui.js';
+import {buildLandmarks,visibleLandmarks} from './landmarks.js';
 
 const NS='http://www.w3.org/2000/svg';
 const plane=([lng,lat])=>[600+lng*4,330-4*Math.asinh(Math.tan(lat*Math.PI/180))*180/Math.PI];
@@ -32,7 +33,7 @@ function createMapArt(data) {
     <g class="bathymetry" fill="none">${data.relief.coasts.map((d,i)=>`<path d="${d}" stroke="#799b91" stroke-width="${i===0?1:.7}" opacity="${.36-i*.056}" vector-effect="non-scaling-stroke"/>`).join('')}</g>
     <g class="regions">${land}</g>
     <g class="relief-lines" pointer-events="none" fill="none" stroke="#546b52" stroke-width=".68" opacity=".29">${data.relief.contours.map(d=>`<path d="${d}" vector-effect="non-scaling-stroke"/>`).join('')}</g>
-    <rect x="0" y="0" width="1200" height="670" fill="url(#speckle)" clip-path="url(#coast-clip)" pointer-events="none"/>
+    <rect class="paper-texture" x="0" y="0" width="1200" height="670" fill="url(#speckle)" clip-path="url(#coast-clip)" pointer-events="none"/>
     <g class="routes-overlay" fill="none" stroke="#536e68" stroke-width="1.2" stroke-dasharray="4 5" opacity=".62" pointer-events="none"></g></g>
     <g class="point-overlay"></g><g class="type-overlay"></g>`;
 }
@@ -47,6 +48,8 @@ export class AtlasMap {
     this.roads=this.svg.querySelector('.routes-overlay');
     this.regions=new Map(data.territories.features.map(f=>[f.properties.id,f]));
     this.towns=data.catalog.articles.map(a=>({...a,xy:plane([a.lon,a.lat])})).sort((a,b)=>(townRank.get(a.title)??999)-(townRank.get(b.title)??999)||a.title.localeCompare(b.title));
+    this.landmarks=buildLandmarks(data.catalog,data.byTitle,plane);
+    this.bulkLabels=[];this.bundledIds=new Set(this.towns.map(a=>a.id));
     this.showLinks=true;this.showRelief=true;this.showLabels=true;this.showPoints=true;
     this.transform=zoomIdentity;this.frame=0;
     this.behavior=zoom().scaleExtent([.16,110000]).on('zoom',event=>{
@@ -56,7 +59,8 @@ export class AtlasMap {
     select(this.svg).call(this.behavior).on('dblclick.zoom',null);
     this.svg.addEventListener('click',e=>{
       if(e.defaultPrevented)return;
-      const hit=e.target.closest('[data-article],[data-region],[data-connection]');
+      const hit=e.target.closest('[data-article],[data-region],[data-connection],[data-branch]');
+      if(hit?.dataset.branch){navigate(...JSON.parse(hit.dataset.branch));return;}
       if(hit?.dataset.article){navigate('article',hit.dataset.article);return;}
       if(hit?.dataset.connection){navigate('connection',hit.dataset.connection);return;}
       if(this.gl?.isStyleLoaded()&&this.transform.k>7){
@@ -124,8 +128,19 @@ export class AtlasMap {
       pointsLabel(labels,name,x,y,'region-title',{fill:p.ink,'font-size':font,'data-region':p.id,'text-anchor':'middle'});
       taken.push([x-name.length*font*.26-3,y-font,x+name.length*font*.26+3,y+5]);
     }
-    const selected=this.selectedArticle;
-    const towns=selected&&this.selectedId?[{...selected,xy:plane([selected.lon,selected.lat])},...this.towns.filter(town=>town.id!==selected.id)]:this.towns;
+    if(this.showLabels)for(const mark of visibleLandmarks(this.landmarks,this.guideBranch,ratio)){
+      const [x,y]=t.apply(mark.xy);if(!within([x,y]))continue;
+      const half=mark.name.length*3.7+3;
+      for(const delta of [-14,17,-30,33]){
+        const line=y+delta,box=[x-half,line-13,x+half,line+2];
+        if(collides(box,taken))continue;
+        const el=pointsLabel(labels,mark.name,x,line,'branch-label',{'data-branch':JSON.stringify(mark.path),'text-anchor':'middle',fill:this.regions.get(mark.domain)?.properties.ink??'#345448'});
+        const title=document.createElementNS(NS,'title');title.textContent=(mark.path.length===3?'Field · ':'Topic family · ')+mark.name;el.append(title);
+        taken.push(box);break;
+      }
+    }
+    const selected=this.selectedArticle,locations=ratio>7?[...this.towns,...this.bulkLabels]:this.towns;
+    const towns=selected&&this.selectedId?[{...selected,xy:plane([selected.lon,selected.lat])},...locations.filter(town=>town.id!==selected.id)]:locations;
     for(const [i,a] of towns.entries()){
       const [x,y]=t.apply(a.xy);if(!within([x,y])||!this.showPoints)continue;
       const selected=a.id===this.selectedId, ink=this.regions.get(a.domain)?.properties.ink??'#38594f';
@@ -167,6 +182,21 @@ export class AtlasMap {
       const url='pmtiles://'+api.url(api.manifest.tiles);
       const gl=new maplibre.Map({container:this.host.querySelector('#bulk-map'),style:{version:8,sources:{knowledge:{type:'vector',url}},layers:[{id:'bulk-articles',type:'circle',source:'knowledge','source-layer':'articles',minzoom:3,paint:{'circle-color':'#285646','circle-radius':['interpolate',['linear'],['zoom'],3,1,9,3,14,4],'circle-opacity':.78}}]},attributionControl:false,interactive:false,canvasContextAttributes:{antialias:false,alpha:true},renderWorldCopies:false,center:[0,0],zoom:1});
       gl.on('load',()=>{this.gl=gl;this.draw();});
+      gl.on('idle',()=>{
+        if(this.gl!==gl||!this.showLabels||!this.showPoints||this.transform.k/this.base<=7)return;
+        // Ordinary articles receive readable labels at close zoom even on hosts without a glyph service.
+        const visible=new Map();
+        for(const feature of gl.queryRenderedFeatures({layers:['bulk-articles']})){
+          const {id,title,domain}=feature.properties;
+          if(!this.bundledIds.has(id)&&!visible.has(id)){
+            visible.set(id,{id,title,domain,xy:plane(feature.geometry.coordinates)});
+            if(visible.size>=120)break;
+          }
+        }
+        const candidates=Array.from(visible.values()).sort((a,b)=>a.id-b.id);
+        const signature=candidates.map(a=>a.id+'@'+a.xy.join(',')).join('/');
+        if(signature!==this.bulkSignature){this.bulkSignature=signature;this.bulkLabels=candidates;this.draw();}
+      });
       gl.on('error',e=>onError?.(e.error));
     } catch(error){onError?.(error);}
   }

@@ -21,6 +21,7 @@ export function articlePane(a,data,region,lessons) {
   const edges=data.connections.filter(c=>a.title===c.from||a.title===c.to);
   const units=lessons.filter(l=>data.byTitle.get(l.article)?.id===a.id||l.article===a.title);
   const path=(a.paths??[])[0];
+  const branchSource=path&&data.byTitle.get(data.catalog[path[0]]?.[path[1]]?.wiki);
   const why=esc(a.why).replace(/Wikipedia revision (\d+)/gi,(_,n)=>source(wiki('',n),'Wikipedia revision '+n));
   const dom=region?.properties??{id:a.domain,label:a.domain??'Unplaced',color:'#bbb'};
   const sections=sectionIndex(a).map(s=>`<a href="${pathTo('article',a.id,'section',s.anchor)}">${esc(s.name)} ${icon('next',12)}</a>`);
@@ -34,9 +35,10 @@ export function articlePane(a,data,region,lessons) {
     <p class="reader-intro">${esc(a.lead||'This entry is indexed from the cited Wikipedia revision. The source page gives its available description and navigation.')}</p>
     ${units.length?`<h3>Interactive lessons</h3><div class="link-list">${units.map(l=>`<a class="article-link" href="${pathTo('lesson',l.id)}">${icon('lesson',16)}<span>${esc(l.title)}</span>${icon('next',14)}</a>`).join('')}</div>`:''}
     <details class="reader-section" open><summary>Why here? ${icon('down',14)}</summary><p>${why}</p>${!path?source('https://meta.wikimedia.org/wiki/Machine_learning_models/Production/Language_agnostic_link-based_article_topic','Wikimedia topic model'):''}${path?`<a class="mini-link" href="${pathTo(path[0]==='routes'?'route':'subject',path[1],path[2],path[3])}">Explore this branch ${icon('arrow',13)}</a>`:''}${(a.paths?.length??0)>1?`<div class="path-chips">${a.paths.slice(1,7).map(([kind,k,f,fam])=>`<a href="${pathTo(kind==='routes'?'route':'subject',k,f,fam)}">${esc(fam||f||k)}</a>`).join('')}</div>`:''}</details>
+    ${branchSource?`<div class="attribution">Branch context · ${source(wiki(branchSource.title,branchSource.rev),branchSource.title)}</div>`:''}
     ${alternates.length?`<details class="reader-section" open><summary>Other subject memberships ${icon('down',14)}</summary><ul>${alternates.join('')}</ul></details>`:''}
     ${edges.length?`<h3>Cited connections</h3>${edges.map(c=>`<a class="article-link" href="${pathTo('connection',c.id)}">${icon('link',16)}<span>${esc(c.label)}</span>${icon('next',14)}</a>`).join('')}`:''}
     ${sections.length?`<details class="reader-section"><summary>Wikipedia sections <span>${sections.length} ${icon('down',14)}</span></summary><div class="section-list">${sections.join('')}</div></details>`:''}
     ${related.length?`<details class="reader-section"><summary>Links from the article ${icon('down',14)}</summary><div class="link-list">${related.map(t=>articleLink(t,data)).join('')}</div></details>`:''}
-    <footer class="attribution">Introduction shortened or adapted from ${source(wp,a.title)} by Wikipedia contributors. ${source('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')} · Revision ${Number(a.rev)}.</footer>`;
+    <footer class="attribution">${a.introKind==='reference'||a.introKind==='description'?'Atlas reference note for':'Introduction shortened or adapted from'} ${source(wp,a.title)} by Wikipedia contributors. ${source('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')} · Revision ${Number(a.rev)}.</footer>`;
 }
