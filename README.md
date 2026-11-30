@@ -87,7 +87,7 @@ Open the address printed by Vite. Run `npm run build` for the deployable `dist/`
 
 ## Reproduce the snapshot and paper
 
-The default bulk directory is `D:/AI/knowledge-atlas-20261101`. The downloader and parser can run in separate terminals and resume after interruption. Specify `--root` on another volume. Each XML shard has an upstream SHA-256. The search export has published file sizes and locally recorded SHA-256 hashes. The comparison requires the completed, audited release.
+The default bulk directory is `D:/AI/knowledge-atlas-20261101`. The downloader and parser can run in separate terminals and resume after interruption. Specify `--root` on another volume. Each XML shard has an upstream SHA-256. The search export has published file sizes and locally recorded SHA-256 hashes. The complete source receipt lists the URL, size and digest of every input. [Verified November inputs](results/source-manifest.json)
 
 ```powershell
 uv run python -m knowledge_atlas.corpus_fetch
