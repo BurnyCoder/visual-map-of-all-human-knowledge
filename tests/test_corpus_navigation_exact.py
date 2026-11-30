@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import sqlite3
 import sys
 import tempfile
@@ -14,7 +15,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from knowledge_atlas import corpus_navigation_exact as exact
 from knowledge_atlas.corpus import id_digest, part_name
-from knowledge_atlas.corpus_census import REVISION_FLAG, census
+from knowledge_atlas.corpus_census import REVISION_FLAG, census, checkpoint_verified_copy
 from knowledge_atlas.corpus_fetch import atomic_json
 from knowledge_atlas.corpus_navigation import PAIR
 
@@ -127,6 +128,14 @@ class NavigationExactTests(unittest.TestCase):
                                                       future_revisions=0, source_id_sha256=id_digest(range(10,15))))
         atomic_json(self.folder/"source-manifest.json", dict(snapshot="2026-11-01",cutoff_utc="2026-11-01T00:00:00Z",xml_manifest="publisher",
                     inputs=[dict(kind="xml",file=name,sha256=sha,publisher_sha256=sha,url="https://example.invalid/"+name)]))
+        workspace = self.root/"verified-copy.sqlite"
+        shutil.copyfile(source,workspace)
+        signature = source.stat()
+        copy_hash = hashlib.sha256(workspace.read_bytes()).hexdigest()
+        measured = checkpoint_verified_copy(self.root,10,workspace,signature,copy_hash)
+        self.assertEqual((measured["io_mode"],measured["canonical_ids"]),("verified_workspace_snapshot",5))
+        with self.assertRaisesRegex(ValueError,"differs from verified source"):
+            checkpoint_verified_copy(self.root,10,workspace,signature,"0"*64)
         census(self.root)
         compact = self.root/"stage/census"/source.with_suffix(".revision-flags").name
         payload = compact.read_bytes()
@@ -147,6 +156,8 @@ class NavigationExactTests(unittest.TestCase):
         changed = exact.expected_set(self.root,source,self.candidates)
         self.assertEqual(changed[-1],"authoritative_sqlite")
         self.assertIn((14,106),changed[0])
+        with self.assertRaisesRegex(ValueError,"changed before workspace census"):
+            checkpoint_verified_copy(self.root,10,workspace,signature,copy_hash)
 
 
 if __name__ == "__main__":

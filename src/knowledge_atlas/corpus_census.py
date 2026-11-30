@@ -126,6 +126,71 @@ def verified_navigation_stream(root: Path, source: Path) -> bytes | None:
     return None
 
 
+def source_fingerprint(item: dict, source: dict, stat: os.stat_result) -> dict:
+    return dict(file=item["file"], publisher_sha256=item["publisher_sha256"], source_id_sha256=source["source_id_sha256"],
+                sqlite_bytes=stat.st_size, sqlite_mtime_ns=stat.st_mtime_ns)
+
+
+def validate_measurement(name: str, source: dict, measured: dict) -> None:
+    count, aliases, digest = measured["canonical_ids"], measured["redirects"], measured["staged_sql_id_sha256"]
+    if source["input"] != name or (count, aliases, digest) != (source["articles"], source["redirects"], source["source_id_sha256"]):
+        raise ValueError(f"Staged SQL identity differs from authoritative XML enumeration: {name}")
+    if count + aliases != source["namespace_zero"] or source["future_revisions"]:
+        raise ValueError(f"XML eligibility or revision cutoff discrepancy: {name}")
+
+
+def checkpoint_verified_copy(root: Path, number: int, copied_sqlite: Path, source_stat: os.stat_result, source_hash: str) -> dict | None:
+    """Use a verified workspace snapshot without copying its source from the bulk disk again.
+
+    The caller supplies the original file's stat captured before SQLite-consistent
+    copying and the verified hash of the complete copy. A live WAL leaves this
+    range to the authoritative direct-census path.
+    """
+    original = stage_dir(root) / "xml" / part_name(number)
+    def same_source():
+        current = original.stat()
+        return (current.st_dev,current.st_ino,current.st_size,current.st_mtime_ns) == (source_stat.st_dev,source_stat.st_ino,source_stat.st_size,source_stat.st_mtime_ns)
+    if not same_source():
+        raise ValueError(f"Authoritative SQLite file changed before workspace census: {original.name}")
+    if original.with_name(original.name+"-wal").exists():
+        return None
+    ledger = json.loads((result_dir(root)/"source-manifest.json").read_text(encoding="utf-8"))
+    source = json.loads(original.with_suffix(".json").read_text(encoding="utf-8"))
+    item = next(r for r in ledger["inputs"] if r["kind"]=="xml" and r["file"]==source["input"])
+    bounds = re.search(r"-p(\d+)p(\d+)\.xml\.bz2$",item["file"])
+    if not bounds or int(bounds.group(1))!=number or item["sha256"]!=item["publisher_sha256"]:
+        raise ValueError(f"Invalid publisher evidence: {source['input']}")
+    if copied_sqlite.stat().st_size!=source_stat.st_size or not re.fullmatch(r"[0-9a-f]{64}",source_hash):
+        raise ValueError(f"Invalid workspace snapshot signature: {original.name}")
+    directory = stage_dir(root)/"census"
+    directory.mkdir(parents=True,exist_ok=True)
+    checkpoint = directory/original.with_suffix(".json").name
+    identity = source_fingerprint(item,source,source_stat)
+    if checkpoint.is_file():
+        old = json.loads(checkpoint.read_text(encoding="utf-8"))
+        if old.get("identity")==identity and old.get("measurement",{}).get("source_sqlite_sha256")==source_hash:
+            return old["measurement"]
+    temp = checkpoint.with_suffix(f".workspace-{os.getpid()}.building")
+    try:
+        measured = measure_database(copied_sqlite,navigation_temp=temp)
+        if measured["source_sqlite_sha256"] is None:
+            with copied_sqlite.open("rb") as stream:
+                measured["source_sqlite_sha256"] = hashlib.file_digest(stream,"sha256").hexdigest()
+        if measured["source_sqlite_sha256"]!=source_hash or not same_source():
+            raise ValueError(f"Workspace snapshot differs from verified source identity: {original.name}")
+        validate_measurement(item["file"],source,measured)
+        first,last = measured["observed_canonical_range_inclusive"]
+        if measured["canonical_ids"] and not (number<=first<=last<=int(bounds.group(2))):
+            raise ValueError(f"Workspace IDs exceed publisher range: {original.name}")
+        measured.update(io_mode="verified_workspace_snapshot",source_sqlite_file_id=[source_stat.st_dev,source_stat.st_ino])
+        if measured.get("navigation_stream_sha256"):
+            os.replace(temp,checkpoint.with_suffix(".revision-flags"))
+        atomic_json(checkpoint,{"identity":identity,"measurement":measured})
+        return measured
+    finally:
+        temp.unlink(missing_ok=True)
+
+
 def census(root: Path, *, refresh: bool = False, progress: bool = False) -> dict:
     """Reconcile source-ordered XML identity, SQLite identity and publisher ranges."""
     ledger_path = result_dir(root) / "source-manifest.json"
@@ -152,8 +217,7 @@ def census(root: Path, *, refresh: bool = False, progress: bool = False) -> dict
         source = json.loads(database.with_suffix(".json").read_text(encoding="utf-8"))
         file_stat = database.stat()
         checkpoint = checkpoints / database.with_suffix(".json").name
-        fingerprint = dict(file=name, publisher_sha256=item["publisher_sha256"], source_id_sha256=source["source_id_sha256"],
-                           sqlite_bytes=file_stat.st_size, sqlite_mtime_ns=file_stat.st_mtime_ns)
+        fingerprint = source_fingerprint(item,source,file_stat)
         previous = json.loads(checkpoint.read_text(encoding="utf-8")) if checkpoint.exists() and not refresh else {}
         checked = previous.get("measurement") if previous.get("identity") == fingerprint else None
         fresh_stream = checkpoint.with_suffix(f".{os.getpid()}.building")
@@ -162,10 +226,7 @@ def census(root: Path, *, refresh: bool = False, progress: bool = False) -> dict
             checked = measure_database(database, navigation_temp=fresh_stream)
         count, aliases, digest = checked["canonical_ids"], checked["redirects"], checked["staged_sql_id_sha256"]
         first, last = checked["observed_canonical_range_inclusive"]
-        if source["input"] != name or (count, aliases, digest) != (source["articles"], source["redirects"], source["source_id_sha256"]):
-            raise ValueError(f"Staged SQL identity differs from authoritative XML enumeration: {name}")
-        if count + aliases != source["namespace_zero"] or source["future_revisions"]:
-            raise ValueError(f"XML eligibility or revision cutoff discrepancy: {name}")
+        validate_measurement(name,source,checked)
         if count and not (previous_id < first and low <= first <= last <= high):
             raise ValueError(f"Observed IDs overlap or exceed the publisher range: {name}")
         previous_bound = high
